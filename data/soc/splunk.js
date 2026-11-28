@@ -1,5 +1,5 @@
 "use strict";
-/* ================= OUTILS SOC — Splunk, CrowdStrike Falcon, Microsoft Sentinel =================
+/* ================= OUTILS SOC — Splunk, CrowdStrike Falcon, Microsoft Sentinel, Threat Modeling =================
    Même flux que DevOps : briefing d'Amara, terminal tapé à la main (il débloque
    l'exercice), puis un petit exercice — QCM ou remise en ordre — qui valide la
    leçon et rapporte +20 XP SOC et +10 crédits à 100 %. */
@@ -7,7 +7,8 @@ var socScreen = "map", socSection = "splunk", socLessonId = null, socAnswer = nu
 var SOC_SECTIONS = [
   { key:"splunk", name:"Splunk", icon:"🔍" },
   { key:"falcon", name:"CrowdStrike Falcon", icon:"🦅" },
-  { key:"sentinel", name:"Microsoft Sentinel", icon:"🔷" }
+  { key:"sentinel", name:"Microsoft Sentinel", icon:"🔷" },
+  { key:"threat", name:"Threat Modeling", icon:"🎯" }
 ];
 var SOC_SPLUNK = [
   { id:"SOC-SP1", t:"Ta première recherche : trouver les échecs de connexion",
