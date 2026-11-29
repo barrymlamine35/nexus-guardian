@@ -7,7 +7,7 @@ function renderDojo(){
   if(dojoScreen==="lesson" && dojoLessonId){
     var course = dojoCourseOf(dojoLessonId), LIST = dojoListOf(course), listScreen = dojoListScreen(course);
     if(isGuest() && dojoLessonId!=="SH-01"){
-      dojoScreen = listScreen; dojoLessonId = null; dojoAnswer = null; dojoOrder = []; dojoOrderDone = false;
+      delete dojoQcmOrders[dojoLessonId]; dojoScreen = listScreen; dojoLessonId = null; dojoAnswer = null; dojoOrder = []; dojoOrderDone = false;
       renderDojo();
       demoLockSheet("Cette leçon");
       return;
@@ -30,7 +30,7 @@ function renderDojo(){
     if(L.ex.type==="qcm"){
       if(dojoAnswer===null){
         html += '<div class="jopts">';
-        L.ex.opts.forEach(function(o, oi){ html += '<button data-djopt="'+oi+'">'+esc(o)+'</button>'; });
+        qcmOrderFor(dojoQcmOrders, L.id, L.ex.opts.length).forEach(function(oi){ html += '<button data-djopt="'+oi+'">'+esc(L.ex.opts[oi])+'</button>'; });
         html += '</div>';
       } else {
         var goodQ = dojoAnswer===L.ex.ok;
@@ -61,7 +61,7 @@ function renderDojo(){
     root.innerHTML = html;
     if(L.term) djTermMount(L);
     root.querySelectorAll(".reward .rv").forEach(function(el){ djCountUp(el); });
-    $("djBack").addEventListener("click", function(){ dojoScreen=listScreen; dojoLessonId=null; dojoAnswer=null; dojoOrder=[]; dojoOrderDone=false; renderDojo(); });
+    $("djBack").addEventListener("click", function(){ delete dojoQcmOrders[L.id]; dojoScreen=listScreen; dojoLessonId=null; dojoAnswer=null; dojoOrder=[]; dojoOrderDone=false; renderDojo(); });
     root.querySelectorAll("[data-djopt]").forEach(function(b){
       b.addEventListener("click", function(){
         var oi = +b.getAttribute("data-djopt");
@@ -84,9 +84,9 @@ function renderDojo(){
       if(pct2>=100) sndOk(); else sndBad();
       renderDojo(); window.scrollTo(0,0);
     });
-    var nx = $("djNext"); if(nx) nx.addEventListener("click", function(){ dojoLessonId = LIST[li+1].id; dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; sndTap(); renderDojo(); window.scrollTo(0,0); });
-    var dn = $("djDone"); if(dn) dn.addEventListener("click", function(){ dojoScreen=listScreen; dojoLessonId=null; dojoAnswer=null; dojoOrder=[]; dojoOrderDone=false; renderDojo(); window.scrollTo(0,0); });
-    var ls = $("djList"); if(ls) ls.addEventListener("click", function(){ dojoScreen=listScreen; dojoLessonId=null; dojoAnswer=null; dojoOrder=[]; dojoOrderDone=false; renderDojo(); });
+    var nx = $("djNext"); if(nx) nx.addEventListener("click", function(){ delete dojoQcmOrders[L.id]; dojoLessonId = LIST[li+1].id; dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; sndTap(); renderDojo(); window.scrollTo(0,0); });
+    var dn = $("djDone"); if(dn) dn.addEventListener("click", function(){ delete dojoQcmOrders[L.id]; dojoScreen=listScreen; dojoLessonId=null; dojoAnswer=null; dojoOrder=[]; dojoOrderDone=false; renderDojo(); window.scrollTo(0,0); });
+    var ls = $("djList"); if(ls) ls.addEventListener("click", function(){ delete dojoQcmOrders[L.id]; dojoScreen=listScreen; dojoLessonId=null; dojoAnswer=null; dojoOrder=[]; dojoOrderDone=false; renderDojo(); });
     return;
   }
   /* ---- écran Start Here : liste des leçons ---- */
