@@ -1,6 +1,6 @@
 "use strict";
 /* ================= CLOUD — SOC 2 & Prowler =================
-   Même flux que DevOps et SOC : briefing d'Amara, terminal tapé à la main (il débloque
+   Même flux que DevOps et SOC : briefing de Meckuine Barry, terminal tapé à la main (il débloque
    l'exercice), puis un petit exercice — QCM ou remise en ordre — qui valide la
    leçon et rapporte +20 XP et +10 crédits à 100 %. */
 var CLOUD_SOC2 = [
@@ -21,7 +21,7 @@ var CLOUD_SOC2 = [
   { id:"CL-SC3", t:"Type I ou Type II : photo ou film ?",
     read:["Type I, c'est une photo : l'auditeur regarde tes contrôles à une date précise et dit s'ils sont bien conçus et bien en place ce jour-là. Type II, c'est un film : il vérifie qu'ils ont vraiment fonctionné, jour après jour, pendant toute une période d'observation — en général de 3 à 12 mois.",
       "Et c'est là que les logs deviennent tes meilleurs amis : un contrôle qui marche un jour mais pas les autres ne vaut rien en Type II. Les journaux horodatés, eux, on ne peut pas les réinventer après coup — c'est la preuve que ça a tourné."],
-    term:"$ aws cloudtrail lookup-events --max-results 3\n{\n    \"Events\": [{\n        \"EventName\": \"ConsoleLogin\",\n        \"Username\": \"amara\",\n        \"EventTime\": \"2026-11-28T03:12:04Z\"\n    }]\n}\n$ aws cloudtrail get-trail-status --name audit-trail\n{\n    \"IsLogging\": true,\n    \"LatestDeliveryTime\": \"2026-11-28T03:12:09Z\"\n}",
+    term:"$ aws cloudtrail lookup-events --max-results 3\n{\n    \"Events\": [{\n        \"EventName\": \"ConsoleLogin\",\n        \"Username\": \"meckuine\",\n        \"EventTime\": \"2026-11-28T03:12:04Z\"\n    }]\n}\n$ aws cloudtrail get-trail-status --name audit-trail\n{\n    \"IsLogging\": true,\n    \"LatestDeliveryTime\": \"2026-11-28T03:12:09Z\"\n}",
     ex:{ type:"order", q:"Pour passer d'un Type I à un Type II…",
       items:["Prendre la photo : Type I, contrôles en place à une date", "Faire tourner les contrôles pendant 3 à 12 mois", "Collecter les preuves (logs) tout au long de la période", "L'auditeur teste que ça a vraiment fonctionné : Type II"],
       disp:[1,3,0,2] },
@@ -29,7 +29,7 @@ var CLOUD_SOC2 = [
   { id:"CL-SC4", t:"Le moindre privilège, et la MFA",
     read:["Le critère Sécurité, CC6, parle d'accès logiques. Sa règle d'or s'appelle le moindre privilège : chacun reçoit juste les droits nécessaires à son travail, rien de plus. Un compte avec trop de droits, c'est une porte trop grande — si on le vole, l'attaquant passe avec.",
       "Et la deuxième serrure, c'est la MFA : un mot de passe ne suffit plus, il faut une deuxième preuve — un code sur ton téléphone, par exemple. Prowler vérifie ça tout seul : le compte root a-t-il la MFA ? Et les utilisateurs qui se connectent à la console ?"],
-    term:"$ aws iam list-mfa-devices --user-name amara\n{\n    \"MFADevices\": [{\n        \"UserName\": \"amara\",\n        \"SerialNumber\": \"arn:aws:iam::123456789012:mfa/amara\"\n    }]\n}\n$ prowler aws -c iam_root_mfa_enabled iam_user_mfa_enabled_console_access\nPASS iam_root_mfa_enabled  123456789012  eu-west-1\nFAIL iam_user_mfa_enabled_console_access  amara  eu-west-1\nOverview Results: 50.0% (1) Failed | 50.0% (1) Passed",
+    term:"$ aws iam list-mfa-devices --user-name meckuine\n{\n    \"MFADevices\": [{\n        \"UserName\": \"meckuine\",\n        \"SerialNumber\": \"arn:aws:iam::123456789012:mfa/meckuine\"\n    }]\n}\n$ prowler aws -c iam_root_mfa_enabled iam_user_mfa_enabled_console_access\nPASS iam_root_mfa_enabled  123456789012  eu-west-1\nFAIL iam_user_mfa_enabled_console_access  meckuine  eu-west-1\nOverview Results: 50.0% (1) Failed | 50.0% (1) Passed",
     ex:{ type:"qcm", q:"Le moindre privilège, c'est…",
       opts:["Donner à chacun juste les droits nécessaires à son travail, rien de plus", "Donner à tout le monde les droits admin pour aller plus vite", "Supprimer tous les comptes et n'en garder qu'un seul"], ok:0 },
     why:"Moins de droits = moins de dégâts si un compte est volé ; la MFA ajoute la deuxième serrure." },
@@ -57,7 +57,7 @@ var CLOUD_SOC2 = [
   { id:"CL-SC8", t:"Premier scan : on lance Prowler",
     read:["Avant de scanner, deux choses : tes identifiants AWS doivent être configurés — `aws configure`, ou des variables d'environnement — et le rôle utilisé ne doit avoir que de la lecture : les politiques gérées `SecurityAudit` et `ViewOnlyAccess` suffisent. Prowler lit, il n'écrit jamais.",
       "Pour un premier scan, on commence petit : deux services, `iam` et `s3`, et deux formats, CSV et HTML, dans un dossier `output`. Un scan complet prend du temps — un premier scan lisible vaut mieux qu'un scan complet qu'on n'ose jamais ouvrir."],
-    term:"$ aws sts get-caller-identity\n{\n    \"Account\": \"123456789012\",\n    \"Arn\": \"arn:aws:iam::123456789012:user/amara\"\n}\n$ prowler aws --services iam s3 -M csv html -o output\nScan completed!\nOverview Results:\n  68.0% (34) Failed | 32.0% (16) Passed | 0.0% (0) Muted",
+    term:"$ aws sts get-caller-identity\n{\n    \"Account\": \"123456789012\",\n    \"Arn\": \"arn:aws:iam::123456789012:user/meckuine\"\n}\n$ prowler aws --services iam s3 -M csv html -o output\nScan completed!\nOverview Results:\n  68.0% (34) Failed | 32.0% (16) Passed | 0.0% (0) Muted",
     ex:{ type:"order", q:"Pour lancer ton premier scan…",
       items:["Vérifier tes identifiants avec aws sts get-caller-identity", "Choisir les services : --services iam s3", "Lancer le scan et attendre la fin", "Lire le résumé : combien de PASS, combien de FAIL"],
       disp:[2,0,3,1] },

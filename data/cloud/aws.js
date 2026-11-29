@@ -1,6 +1,6 @@
 "use strict";
 /* ================= CLOUD — AWS =================
-   Même flux que DevOps et SOC : briefing d'Amara, terminal tapé à la main (il débloque
+   Même flux que DevOps et SOC : briefing de Meckuine Barry, terminal tapé à la main (il débloque
    l'exercice), puis un petit exercice — QCM ou remise en ordre — qui valide la
    leçon et rapporte +20 XP et +10 crédits à 100 %. */
 var CLOUD_SECTIONS = [
