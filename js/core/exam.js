@@ -29,13 +29,23 @@ function alertsForVariant(v){
     return c;
   });
 }
-/* Acte 2 : même mécanisme, compte victime s.traore / IP 198.51.100.77. */
+/* Acte 2 : même mécanisme, compte victime k.sow / IP 198.51.100.77. */
 function a2AlertsForVariant(v){
   var cfg = A2_TRI_VARIANTS[v % A2_TRI_VARIANTS.length];
   return A2_ALERTS.map(function(a){
     var c = JSON.parse(JSON.stringify(a));
-    ["t","host","det","why","hint"].forEach(function(k){ if(c[k]) c[k] = c[k].split("s.traore").join(cfg.user).split("198.51.100.77").join(cfg.ip); });
-    if(c.jopts) c.jopts = c.jopts.map(function(o){ return o.split("s.traore").join(cfg.user).split("198.51.100.77").join(cfg.ip); });
+    ["t","host","det","why","hint"].forEach(function(k){ if(c[k]) c[k] = c[k].split("k.sow").join(cfg.user).split("198.51.100.77").join(cfg.ip); });
+    if(c.jopts) c.jopts = c.jopts.map(function(o){ return o.split("k.sow").join(cfg.user).split("198.51.100.77").join(cfg.ip); });
+    return c;
+  });
+}
+/* Acte 3 : même mécanisme, compte victime t.leroy / IP 192.0.2.44. */
+function a3AlertsForVariant(v){
+  var cfg = A3_TRI_VARIANTS[v % A3_TRI_VARIANTS.length];
+  return A3_ALERTS.map(function(a){
+    var c = JSON.parse(JSON.stringify(a));
+    ["t","host","det","why","hint"].forEach(function(k){ if(c[k]) c[k] = c[k].split("t.leroy").join(cfg.user).split("192.0.2.44").join(cfg.ip); });
+    if(c.jopts) c.jopts = c.jopts.map(function(o){ return o.split("t.leroy").join(cfg.user).split("192.0.2.44").join(cfg.ip); });
     return c;
   });
 }
@@ -141,6 +151,57 @@ function a2EmailsForVariant(v){
   list.forEach(function(m){ m._variant = n; });
   return list;
 }
+var A5_PHISH_VARIANTS = [
+  { label:"Variante 1 — Boîte de la Mairie (semaine A)" },
+  { label:"Variante 2 — Nouveaux expéditeurs, mêmes pièges" },
+  { label:"Variante 3 — Autres adresses, autres montants" }
+];
+function a5EmailsForVariant(v){
+  var n = ((v % 3) + 3) % 3;
+  var list = JSON.parse(JSON.stringify(A5_EMAILS));
+  if(n===1){
+    list[0].time = "08:14";
+    list[1].addr = "etat-civil@m4irie-nexus.example"; list[1].time = "08:29";
+    list[1].body = "URGENT : vos frais de dossier de 86 € n'ont pas pu être prélevés. Confirmez vos identifiants dans l'heure, sinon votre dossier sera supprimé.\n\nCliquez sur le lien ci-dessous et ouvrez le document joint pour vérifier vos informations.";
+    list[1].link.real = "hxxp://dossier-secure.example/verifier"; list[1].attach = "Dossier_etat_civil.docm";
+    list[1].hint = "« m4irie-nexus »… avec un 4 à la place du a. Et ce .docm, tu en penses quoi ?";
+    list[1].why = "Domaine usurpé (m4irie-nexus, 4 à la place du a), urgence fabriquée autour d'un montant précis, lien vers un faux site et pièce jointe .docm : phishing classique.";
+    list[2].from = "Mme L. Fabre — Direction des services"; list[2].time = "09:18";
+    list[2].body = "Bonjour à tous,\n\nRéunion des services jeudi à 10h en salle du conseil, comme d'habitude. Ordre du jour : point sur les dossiers en cours.\n\nÀ jeudi,\nL. Fabre";
+    list[3].addr = "maire@mairie-nexus-direction.example"; list[3].time = "09:52";
+    list[3].body = "Je suis en réunion avec un partenaire, je ne peux pas parler. J'ai besoin que vous fassiez un virement de 45 000 €, urgent et confidentiel, aujourd'hui même.\n\nNe le dites à personne, je vous expliquerai après. Répondez-moi vite.";
+    list[3].hint = "Un Maire qui écrit depuis « mairie-nexus-direction » et demande le secret ?";
+    list[3].why = "Fraude au président (BEC) : domaine inventé, urgence, montant précis (45 000 €) et secret exigé. On ne vire jamais sur un simple e-mail.";
+    list[4].from = "Yanis — État civil"; list[4].addr = "collegue@mairie-nexsu.example"; list[4].time = "10:24";
+    list[4].attach = "Photos_fete_ville_2026.zip";
+    list[4].body = "Salut !\n\nVoici les photos de la fête de la ville de la semaine dernière, tout est dans le fichier joint. Il y en a des bonnes !\n\nYanis";
+    list[4].hint = "L'adresse a l'air presque normale. Presque. Relis-la lettre par lettre : « nexsu ».";
+    list[4].why = "Spear phishing : adresse presque identique (mairie-nexsu, lettres inversées) et pièce jointe .zip. Le contenu sympa ne rend pas le fichier sûr.";
+    list[5].time = "11:42";
+  }
+  if(n===2){
+    list[0].time = "07:58";
+    list[1].addr = "etat-civil@mairie-nexsu.example"; list[1].time = "08:41";
+    list[1].body = "URGENT : votre amende de 79 € est en attente de validation. Confirmez vos identifiants dans l'heure, sinon votre dossier sera supprimé.\n\nCliquez sur le lien ci-dessous et ouvrez le document joint pour vérifier vos informations.";
+    list[1].link.real = "hxxp://mairie-dossier.example/connexion"; list[1].attach = "Verification_dossier.docm";
+    list[1].hint = "« nexsu »… des lettres mélangées. Et ce .docm, tu en penses quoi ?";
+    list[1].why = "Domaine usurpé (nexsu, lettres inversées), urgence fabriquée, lien vers un faux site et pièce jointe .docm : phishing classique.";
+    list[2].from = "M. Aubert — Direction des services"; list[2].time = "09:27";
+    list[2].body = "Bonjour à tous,\n\nRéunion des services jeudi à 10h en salle du conseil, comme d'habitude. Ordre du jour : point sur les dossiers en cours.\n\nÀ jeudi,\nM. Aubert";
+    list[3].addr = "maire@mairie-nexus-admin.example"; list[3].time = "10:03";
+    list[3].body = "Je suis en déplacement, injoignable au téléphone. J'ai besoin que vous fassiez un virement de 38 700 €, urgent et confidentiel, aujourd'hui même.\n\nNe le dites à personne, je vous expliquerai après. Répondez-moi vite.";
+    list[3].why = "Fraude au président (BEC) : domaine inventé, urgence, montant précis (38 700 €) et secret exigé. On ne vire jamais sur un simple e-mail.";
+    list[4].from = "Nadia — État civil"; list[4].addr = "collegue@m4irie-nexus.example"; list[4].time = "10:37";
+    list[4].attach = "Fete_ville_photos.zip";
+    list[4].body = "Salut !\n\nVoici les photos de la fête de la ville de la semaine dernière, tout est dans le fichier joint. Il y en a des bonnes !\n\nNadia";
+    list[4].hint = "L'adresse a l'air presque normale. Presque. Ce « 4 » dans « m4irie », tu le vois ?";
+    list[4].why = "Spear phishing : adresse presque identique (m4irie-nexus, avec un 4 à la place du a) et pièce jointe .zip. Le contenu sympa ne rend pas le fichier sûr.";
+    list[5].time = "11:15";
+  }
+  /* Les justifications citent des domaines précis : on les aligne sur la variante. */
+  list.forEach(function(m){ m._variant = n; });
+  return list;
+}
 var DEF_VARIANTS = [
   { label:"Variante 1 — Trafic de la semaine A" },
   { label:"Variante 2 — Autres attaques, mêmes zones" },
@@ -205,6 +266,40 @@ function a2WavesForVariant(v){
     list[5].label = "Exfiltration par DNS";
     list[6].label = "Faux trafic massif — diversion du Collectionneur";
     list[7].label = "Mise à jour des postes des enseignants";
+    list[7].why = "Un pare-feu trop strict sur le réseau interne empêche les postes de se mettre à jour : le service s'effondre.";
+  }
+  return list;
+}
+var A4_DEF_VARIANTS = [
+  { label:"Variante 1 — Trafic de la semaine A" },
+  { label:"Variante 2 — Autres attaques, mêmes zones" },
+  { label:"Variante 3 — Le trafic change de visage" }
+];
+function a4WavesForVariant(v){
+  var n = ((v % 3) + 3) % 3;
+  var list = JSON.parse(JSON.stringify(A4_WAVES));
+  if(n===1){
+    list[0].label = "Passagers sur le Wi-Fi (enregistrement en ligne)";
+    list[1].label = "Scan de ports étendu — 2 000 ports";
+    list[3].label = "Force brute sur SSH";
+    list[3].why = "Le SSH ne doit jamais être exposé : un pare-feu à l'entrée ou avant le réseau interne arrête la force brute.";
+    list[4].label = "Attaque XSS sur la billetterie en ligne";
+    list[4].why = "Le WAF est fait pour ça : il filtre les requêtes Web malveillantes (ici du script injecté) avant qu'elles touchent la billetterie.";
+    list[5].label = "Exfiltration par requêtes DNS longues";
+    list[6].label = "Botnet qui scanne — diversion d'ÉCLIPSE";
+    list[7].label = "Bornes d'enregistrement (mise à jour de 14 h)";
+  }
+  if(n===2){
+    list[0].label = "Voyageurs sur la page de suivi des vols";
+    list[1].label = "Balayage de vulnérabilités externe";
+    list[1].why = "Un pare-feu à l'entrée ferme les ports avant le balayage. Un IDS voit le balayage, mais ne le bloque pas.";
+    list[2].label = "E-mails des prestataires";
+    list[3].label = "Force brute sur VPN";
+    list[3].why = "Le VPN est une porte d'entrée : un pare-feu à l'entrée ou avant le réseau interne arrête la force brute avant qu'elle atteigne les comptes.";
+    list[4].label = "Injection SQL sur la billetterie en ligne";
+    list[5].label = "Exfiltration par DNS";
+    list[6].label = "Faux trafic massif — diversion d'ÉCLIPSE";
+    list[7].label = "Mise à jour des postes des agents";
     list[7].why = "Un pare-feu trop strict sur le réseau interne empêche les postes de se mettre à jour : le service s'effondre.";
   }
   return list;
