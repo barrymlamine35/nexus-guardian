@@ -41,7 +41,7 @@ function renderDevStep(){
     + '<button class="detbtn" id="dvcDet">Voir le code '+(dvc.seen[dvc.idx]?'▴':'▾')+'</button>'
     + '<div class="details'+(dvc.seen[dvc.idx]?' on':'')+'" id="dvcDetails"><span style="font-family:monospace">'+esc(a.code)+'</span><br><br>'+a.det+'</div></div>';
   html += '<div class="alertcard"><span class="tag">Raisonnement</span><div class="jq">Quelle vulnérabilité se cache dans cet extrait ?</div><div class="jopts">';
-  a.opts.forEach(function(o, oi){ html += '<button data-vopt="'+oi+'">'+esc(o)+'</button>'; });
+  qcmOrderFor(dvc.vOrder || (dvc.vOrder={}), dvc.idx, a.opts.length).forEach(function(oi){ html += '<button data-vopt="'+oi+'">'+esc(a.opts[oi])+'</button>'; });
   html += '</div></div>';
   if(S.examMode){
     html += '<div class="examoff">Mode Examen actif — indices désactivés pour cette mission.</div>';
@@ -84,7 +84,7 @@ function renderDevFix(){
   var html = dvcHead();
   html += '<div class="stepct">Correctif '+(dvc.fixIdx+1)+' / '+dvFixes.length+'</div><div class="progressline"><i style="width:'+Math.round(100*(dvItems.length+dvc.fixIdx)/(dvItems.length+dvFixes.length))+'%"></i></div>';
   html += '<div class="alertcard"><span class="tag">Correctif</span><div class="jq">'+f.q+'</div><div class="jopts">';
-  f.opts.forEach(function(o, oi){ html += '<button data-fopt="'+oi+'">'+esc(o)+'</button>'; });
+  qcmOrderFor(dvc.fOrder || (dvc.fOrder={}), dvc.fixIdx, f.opts.length).forEach(function(oi){ html += '<button data-fopt="'+oi+'">'+esc(f.opts[oi])+'</button>'; });
   html += '</div></div>';
   $("view-dev").innerHTML = html;
   $("dvcQuit").addEventListener("click", quitGame);
@@ -120,7 +120,7 @@ function renderDevQcm(){
   var html = dvcHead();
   html += '<div class="stepct">Dernière question — la règle qui protège</div><div class="progressline"><i style="width:100%"></i></div>';
   html += '<div class="alertcard"><span class="tag">Raisonnement</span><div class="jq">'+q.q+'</div><div class="jopts">';
-  q.opts.forEach(function(o, oi){ html += '<button data-qopt="'+oi+'">'+esc(o)+'</button>'; });
+  qcmOrderFor(dvc, "qOrder", q.opts.length).forEach(function(oi){ html += '<button data-qopt="'+oi+'">'+esc(q.opts[oi])+'</button>'; });
   html += '</div></div>';
   $("view-dev").innerHTML = html;
   $("dvcQuit").addEventListener("click", quitGame);

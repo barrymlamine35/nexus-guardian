@@ -82,7 +82,7 @@ function renderBqDec(){
   var html = bqHead();
   html += '<div class="stepct">Décision '+(bq.decIdx+1)+' / '+bqDecisions.length+'</div><div class="progressline"><i style="width:'+Math.round(100*(bqItems.length+bq.decIdx)/(bqItems.length+bqDecisions.length))+'%"></i></div>';
   html += '<div class="alertcard"><span class="tag">Décision — équipe fraude</span><div class="jq">'+d.q+'</div><div class="jopts">';
-  d.opts.forEach(function(o, oi){ html += '<button data-dopt="'+oi+'">'+esc(o)+'</button>'; });
+  qcmOrderFor(bq.decOrder || (bq.decOrder={}), bq.decIdx, d.opts.length).forEach(function(oi){ html += '<button data-dopt="'+oi+'">'+esc(d.opts[oi])+'</button>'; });
   html += '</div></div>';
   $("view-banque").innerHTML = html;
   $("bqQuit").addEventListener("click", quitGame);

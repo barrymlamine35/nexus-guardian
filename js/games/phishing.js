@@ -201,7 +201,7 @@ function renderMail(){
 function askPhJust(i){
   var j = PH_JUST[i];
   var html = '<h3>Raisonnement</h3><p>'+j.q+'</p><div class="sbtns">';
-  j.opts.forEach(function(o, oi){ html += '<button class="btn big" style="text-align:left;justify-content:flex-start" onclick="phJustAnswer('+i+','+oi+')">'+esc(o)+'</button>'; });
+  qcmOrderFor(ph.justOrder || (ph.justOrder={}), i, j.opts.length).forEach(function(oi){ html += '<button class="btn big" style="text-align:left;justify-content:flex-start" onclick="phJustAnswer('+i+','+oi+')">'+esc(j.opts[oi])+'</button>'; });
   html += '</div>';
   sheet(html);
 }

@@ -153,7 +153,7 @@ function renderFrQcm(){
   var html = frHead();
   html += '<div class="stepct">Dernière question — préserver les preuves</div><div class="progressline"><i style="width:100%"></i></div>';
   html += '<div class="alertcard"><span class="tag">Raisonnement</span><div class="jq">'+q.q+'</div><div class="jopts">';
-  q.opts.forEach(function(o, oi){ html += '<button data-qopt="'+oi+'">'+esc(o)+'</button>'; });
+  qcmOrderFor(fr, "qcmOrder", q.opts.length).forEach(function(oi){ html += '<button data-qopt="'+oi+'">'+esc(q.opts[oi])+'</button>'; });
   html += '</div></div>';
   $("view-forensics").innerHTML = html;
   $("frQuit").addEventListener("click", quitGame);

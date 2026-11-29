@@ -97,7 +97,7 @@ function renderTriJustify(){
   var html = '<div class="ghead"><button class="quit" id="triQuit" aria-label="Quitter">✕</button><div class="ttl">'+g.name+' — '+g.lieu+'</div><div class="timer" id="triTimer">3:00</div></div>';
   html += '<div class="timetrack"><i id="triTimeBar" style="width:100%"></i></div><div class="stepct">Alerte '+(tri.idx+1)+' / '+tri.alerts.length+' — justification</div><div class="progressline"><i style="width:'+Math.round(100*tri.idx/tri.alerts.length)+'%"></i></div>';
   html += '<div class="alertcard"><span class="tag">Raisonnement</span><div class="jq">'+a.jq+'</div><div class="jopts">';
-  a.jopts.forEach(function(o, oi){ html += '<button data-jopt="'+oi+'">'+esc(o)+'</button>'; });
+  qcmOrderFor(tri.justOrder || (tri.justOrder={}), tri.idx, a.jopts.length).forEach(function(oi){ html += '<button data-jopt="'+oi+'">'+esc(a.jopts[oi])+'</button>'; });
   html += '</div></div>';
   $("view-tri").innerHTML = html;
   $("triQuit").addEventListener("click", quitGame);
