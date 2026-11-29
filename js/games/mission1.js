@@ -631,9 +631,13 @@ var CARD_ORIGIN = { "C4-03":"A", "C4-04":"A", "C2-03":"B", "C3-02":"C" };
 function m1SuiteHtml(variant){
   var L = M1_LINKS[variant]; if(!L) return "";
   var html = '<div class="card"><h3>Suite conseillée — dans le Pack Security+</h3><p>Ce que tu viens de jouer se révise là-bas, tout de suite :</p>';
+  /* Le Pack se charge à la demande (js/core/lazy.js) : sans lui, SCENARIOS n'existe
+     pas encore — on affiche les ids seuls, le titre apparaîtra une fois chargé. */
+  var hasPack = (typeof SCENARIOS !== "undefined");
   L.scen.forEach(function(sid){
-    var sc = SCENARIOS.filter(function(x){ return x.id===sid; })[0];
+    var sc = hasPack ? SCENARIOS.filter(function(x){ return x.id===sid; })[0] : null;
     if(sc) html += '<button class="btn big" style="width:100%;margin:6px 0;text-align:left;justify-content:flex-start" data-suite-scen="'+sid+'">Scénario '+sid+' · '+esc(sc.t)+'</button>';
+    else html += '<button class="btn big" style="width:100%;margin:6px 0;text-align:left;justify-content:flex-start" data-suite-scen="'+sid+'">Scénario '+sid+' — ouvrir dans le Pack Security+</button>';
   });
   L.cards.forEach(function(cid){
     html += '<button class="btn big" style="width:100%;margin:6px 0;text-align:left;justify-content:flex-start" data-suite-card="'+cid+'">Carte '+cid+' — la revoir maintenant</button>';
@@ -685,11 +689,15 @@ function finishM1(variant, title, score, axes, fb, cards, examKey){
   window.scrollTo(0,0);
   $("m1Home").addEventListener("click", function(){ show("missions"); });
   $("m1Replay").addEventListener("click", function(){ startM1(variant); });
+  /* Repli si lazy.js est absent (fichier tout-en-un dist) : le Pack y est déjà
+     en ligne, on appelle le rendu direct. Sur le site, lazy.js est toujours là. */
+  function m1OpenScen(sid){ if(typeof lazyOpenScenInPack === "function") lazyOpenScenInPack(sid); else openScenInPack(sid); }
+  function m1OpenCard(cid){ if(typeof lazyOpenCardInPack === "function") lazyOpenCardInPack(cid); else openCardInPack(cid); }
   $("view-cold").querySelectorAll("[data-suite-scen]").forEach(function(b){
-    b.addEventListener("click", function(){ sndTap(); openScenInPack(b.getAttribute("data-suite-scen")); });
+    b.addEventListener("click", function(){ sndTap(); m1OpenScen(b.getAttribute("data-suite-scen")); });
   });
   $("view-cold").querySelectorAll("[data-suite-card]").forEach(function(b){
-    b.addEventListener("click", function(){ sndTap(); openCardInPack(b.getAttribute("data-suite-card")); });
+    b.addEventListener("click", function(){ sndTap(); m1OpenCard(b.getAttribute("data-suite-card")); });
   });
   if(score>=60) sndOk(); else sndBad();
 }
