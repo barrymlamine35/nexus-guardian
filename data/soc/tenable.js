@@ -1,6 +1,6 @@
 "use strict";
 /* ================= OUTILS SOC — Tenable =================
-   Même flux que les autres parcours SOC : briefing d'Amara, terminal tapé
+   Même flux que les autres parcours SOC : briefing de Meckuine Barry, terminal tapé
    à la main (il débloque l'exercice), puis un petit exercice — QCM ou remise
    en ordre — qui valide la leçon et rapporte +20 XP SOC et +10 crédits à
    100 %. Côté terminal : la CLI nessuscli (agent et scanner) et l'API

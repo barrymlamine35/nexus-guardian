@@ -1,6 +1,6 @@
 "use strict";
 /* ================= OUTILS SOC — Splunk, CrowdStrike Falcon, Microsoft Sentinel, Threat Modeling, SentinelOne, Tenable =================
-   Même flux que DevOps : briefing d'Amara, terminal tapé à la main (il débloque
+   Même flux que DevOps : briefing de Meckuine Barry, terminal tapé à la main (il débloque
    l'exercice), puis un petit exercice — QCM ou remise en ordre — qui valide la
    leçon et rapporte +20 XP SOC et +10 crédits à 100 %. */
 var socScreen = "map", socSection = "splunk", socLessonId = null, socAnswer = null, socOrder = [], socOrderDone = false;
