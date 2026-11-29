@@ -7,6 +7,12 @@ var GAMES = {
     briefing:"Six e-mails attendent dans la boîte d'Atlas Logistics. Certains sont propres, d'autres non. Ouvre-les, examine-les, et décide. Et si Kevin de la Compta appelle : dis-lui de ne toucher à rien. — Cdt. Amara Keïta" },
   defense:{ name:"Défense réseau", lieu:"Quartier Réseau", domaine:"reseau", domLabel:"Réseau", xpBase:150,
     briefing:"Atlas Logistics refait son réseau. Tu as 12 000 € pour placer tes défenses, ensuite le trafic arrive : du vrai, du faux, et une diversion signée ÉCLIPSE. Protège sans bloquer le travail. — Cdt. Amara Keïta" },
+  tri2:{ name:"Tri d'alertes", lieu:"Le SOC — Université de Nexus City", domaine:"soc", domLabel:"SOC", xpBase:150,
+    briefing:"Nuit de jeudi à vendredi, veille de la rentrée. Huit alertes de l'Université de Nexus City viennent de tomber sur la console, et la relève est à 04h00. Quelque part là-dedans, quelqu'un est déjà entré. — Cdt. Amara Keïta" },
+  phish2:{ name:"Chasse au phishing", lieu:"QG Aegis — Université", domaine:"soc", domLabel:"SOC", xpBase:120,
+    briefing:"Six e-mails dans la boîte de l'université. Certains sont propres, d'autres non — et l'un d'eux a déjà fait ouvrir une porte. Ouvre-les, examine-les, et décide. — Cdt. Amara Keïta" },
+  defense2:{ name:"Défense réseau", lieu:"Campus — Réseau universitaire", domaine:"reseau", domLabel:"Réseau", xpBase:150,
+    briefing:"L'université refait son réseau avant la rentrée. Tu as 12 000 € pour placer tes défenses, ensuite le trafic arrive : des étudiants, des enseignants, et une diversion signée par celui qui a déjà volé les données. Protège sans bloquer la rentrée. — Cdt. Amara Keïta" },
   forensics:{ name:"Analyse de preuves", lieu:"Labo Forensics", domaine:"soc", domLabel:"SOC", xpBase:150,
     briefing:"Le poste du chef d'équipe est saisi et son image est sur le banc, bloqueur en écriture en place. Dix artefacts à classer, une nuit à remettre en ordre, et une question qui fait tenir un dossier : qu'est-ce qu'on préserve en premier ? — Cdt. Amara Keïta" },
   banque:{ name:"Fraude aux virements", lieu:"La Banque", domaine:"soc", domLabel:"SOC", xpBase:150,
@@ -41,6 +47,32 @@ var ALERTS = [
     jq:"Quel indice justifie ton choix ?", jopts:["Le titre de l'alerte est très long", "La règle arrive deux minutes après la compromission", "La règle copie tous les e-mails vers une adresse externe inconnue"], jok:2 },
   { t:"PowerShell encodé", host:"PC du chef d'équipe", time:"03:40", det:"PowerShell lancé avec le paramètre -EncodedCommand, hors heures de bureau, sans tâche planifiée associée.", ans:"vp", crit:false,
     hint:"Du code encodé, à 03:40, sans raison planifiée…", why:"PowerShell encodé à 03:40, sans tâche planifiée : exécution suspecte, typique d'une attaque." }
+];
+/* Acte 2 — Université de Nexus City : même ordre imposé qu'à l'Acte 1
+   (0-1-2 faux positifs, 3 à escalader, 4-5-6 la chaîne, 7 vrai positif).
+   Compte victime s.traore, IP attaquante 198.51.100.77 : les variantes
+   les remplacent par substitution de chaînes (voir a2AlertsForVariant). */
+var A2_ALERTS = [
+  { t:"Sauvegarde nocturne des serveurs de recherche", host:"srv-backup-02", time:"02:00", det:"Tâche « backup-full » lancée par le compte de service svc-backup. 12 Go de données de recherche copiés, destination interne.", ans:"fp", crit:false,
+    hint:"Regarde qui lance la tâche, et à quelle heure.", why:"Tâche planifiée, compte de service connu, horaire habituel : rien d'anormal." },
+  { t:"Mise à jour du portail étudiant", host:"Poste de la scolarité", time:"02:40", det:"Correctifs signés CampusSoft, installés pendant la fenêtre de maintenance de nuit. Redémarrage programmé à 04h30.", ans:"fp", crit:false,
+    hint:"Des correctifs signés CampusSoft, en pleine fenêtre de maintenance…", why:"Correctifs signés, fenêtre de maintenance habituelle : comportement normal. (Piège volontaire : la vraie mise à jour est légitime — c'est la fausse, envoyée par e-mail, qui ne l'est pas.)" },
+  { t:"Scan interne de vulnérabilités", host:"scanner-vuln", time:"01:30", det:"Balayage hebdomadaire lancé par l'équipe sécurité de l'université, depuis l'outil officiel, sur les plages internes.", ans:"fp", crit:false,
+    hint:"Un scan peut aussi venir de chez nous.", why:"Scanner officiel de l'équipe sécurité de l'université, créneau hebdomadaire connu." },
+  { t:"Connexion impossible — deux pays", host:"Compte s.traore", time:"03:05", det:"Connexion depuis la France, puis 20 minutes plus tard depuis un autre pays. Le trajet est physiquement impossible.", ans:"esc", crit:false,
+    hint:"20 minutes entre deux pays. Possible, ça ?", why:"Deux pays en 20 minutes : voyage impossible. À escalader pour vérifier auprès de l'utilisatrice avant de conclure.",
+    jq:"Quelle information pourrait te faire changer d'avis ?", jopts:["L'utilisatrice confirme être en déplacement et passer par un VPN", "L'adresse IP source change entre les deux connexions", "L'alerte est arrivée pendant la nuit"], jok:0 },
+  { t:"Rafale d'échecs de connexion", host:"Compte s.traore", time:"03:12", det:"Événement 4625 répété 287 fois en 4 minutes. IP source : 198.51.100.77.", ans:"vp", crit:true,
+    hint:"287 échecs en 4 minutes, ce n'est pas une faute de frappe.", why:"287 échecs 4625 en 4 minutes depuis la même IP : une force brute en cours.",
+    jq:"Quel indice justifie ton choix ?", jopts:["287 échecs 4625 en 4 minutes, depuis la même IP", "L'alerte est arrivée à 03:12, en pleine nuit", "Le compte appartient à une doctorante"], jok:0 },
+  { t:"Connexion réussie", host:"Compte s.traore", time:"03:12", det:"Événement 4624. IP source : 198.51.100.77 — la même que la rafale d'échecs. MFA non activée sur ce compte.", ans:"vp", crit:true,
+    hint:"Compare l'IP avec celle de l'alerte précédente.", why:"Un 4624 juste après 287 échecs, depuis la même IP et sans MFA : la force brute a réussi.",
+    jq:"Quel indice justifie ton choix ?", jopts:["L'heure : 03:12, personne ne travaille", "Un 4624 depuis la même IP juste après la rafale d'échecs, sans MFA", "Le compte n'a pas de photo de profil"], jok:1 },
+  { t:"Copie massive vers un stockage externe", host:"Compte s.traore", time:"03:14", det:"12 Go de données de recherche copiés vers un stockage cloud externe inconnu, deux minutes après la connexion réussie.", ans:"vp", crit:true,
+    hint:"Deux minutes après la connexion réussie. Coïncidence ?", why:"Deux minutes après la compromission, 12 Go de données de recherche partent vers un stockage externe inconnu : l'exfiltration.",
+    jq:"Quel indice justifie ton choix ?", jopts:["Le volume copié est important", "La copie part deux minutes après la compromission", "12 Go de données de recherche copiés vers un stockage externe inconnu"], jok:2 },
+  { t:"PowerShell encodé", host:"Poste de la doctorante", time:"03:47", det:"PowerShell lancé avec le paramètre -EncodedCommand par le programme d'installation de la mise à jour CampusSoft, hors heures de bureau, sans tâche planifiée associée.", ans:"vp", crit:false,
+    hint:"Un installateur qui lance du code encodé, à 03:47…", why:"Un installateur qui lance PowerShell avec du code encodé, à 03:47 : la fausse mise à jour CampusSoft n'était pas une mise à jour." }
 ];
 /* Artefacts du poste saisi (PC du chef d'équipe, compte j.martin) : ans = mal (malveillant) / ben (bénin) / verif (à vérifier). */
 var FORENSICS_ITEMS = [
@@ -290,6 +322,38 @@ var EMAILS = [
     spf:"Réussi", dkim:"Réussi", dmarc:"Réussi", legit:true,
     hint:"Aucune action demandée, ton neutre, domaine interne.", why:"Information interne, ton neutre, aucune action urgente demandée, en-têtes propres : e-mail légitime." }
 ];
+/* Acte 2 — Université de Nexus City : 6 e-mails, ordre imposé
+   (0, 2, 5 légitimes ; 1, 3, 4 piégés). Domaine réel : univ-nexus.example. */
+var A2_EMAILS = [
+  { from:"Service Scolarité", addr:"scolarite@univ-nexus.example", time:"08:05", subj:"Vos relevés de notes sont disponibles",
+    body:"Bonjour,\n\nVos relevés de notes du semestre sont disponibles sur le portail étudiant.\n\nLe service Scolarité",
+    link:{ label:"Ouvrir le portail étudiant", shown:"univ-nexus.example/portail", real:"https://univ-nexus.example/portail" },
+    spf:"Réussi", dkim:"Réussi", dmarc:"Réussi", legit:true,
+    hint:"Compare le domaine de l'adresse à celui du lien, lettre par lettre.", why:"Expéditeur et lien sur le vrai domaine univ-nexus.example, en-têtes propres : e-mail légitime." },
+  { from:"Service Scolarité", addr:"scolarite@univ-nexu5.example", time:"08:21", subj:"URGENT – validez votre inscription",
+    body:"URGENT : une erreur a été détectée sur votre inscription. Confirmez vos identifiants dans l'heure, sinon votre inscription sera annulée.\n\nCliquez sur le lien ci-dessous et ouvrez le document joint pour vérifier vos informations.",
+    link:{ label:"Valider maintenant", shown:"univ-nexus.example/inscription", real:"hxxp://inscription-verif.example/login" },
+    attach:"Inscription_2026.docm",
+    spf:"Échec", dkim:"Absent", dmarc:"Échec", legit:false,
+    hint:"« nexu5 »… avec un 5. Et ce .docm, tu en penses quoi ?", why:"Domaine usurpé (nexu5 avec un 5), urgence fabriquée, lien vers un faux site et pièce jointe .docm : phishing classique." },
+  { from:"Pr. Claire Vasseur", addr:"c.vasseur@univ-nexus.example", time:"09:12", subj:"Réunion du laboratoire jeudi 10h",
+    body:"Bonjour à tous,\n\nRéunion du laboratoire jeudi à 10h en salle 204, comme d'habitude. Ordre du jour : point sur les thèses en cours.\n\nÀ jeudi,\nC. Vasseur",
+    spf:"Réussi", dkim:"Réussi", dmarc:"Réussi", legit:true,
+    hint:"Aucun lien, aucune pièce jointe, aucune urgence. Ça arrive aussi.", why:"Expéditrice interne connue, aucun lien ni pièce jointe, ton normal : e-mail légitime." },
+  { from:"La Présidente", addr:"presidente@univ-nexus-admin.example", time:"09:47", subj:"Virement urgent et confidentiel",
+    body:"Je suis en réunion avec un mécène, je ne peux pas parler. J'ai besoin que vous fassiez un virement urgent et confidentiel aujourd'hui même.\n\nNe le dites à personne, je vous expliquerai après. Répondez-moi vite.",
+    spf:"Échec", dkim:"Absent", dmarc:"Échec", legit:false,
+    hint:"Une Présidente qui écrit depuis « univ-nexus-admin » et demande le secret ?", why:"Fraude au président (BEC) : domaine inventé, urgence, demande de virement et secret exigé. On ne vire jamais sur un simple e-mail." },
+  { from:"Inès — Doctorat", addr:"i.marchand@univ-nexu.example", time:"10:19", subj:"Photos du colloque",
+    body:"Salut !\n\nVoici les photos du colloque de la semaine dernière, tout est dans le fichier joint. Il y en a des bonnes !\n\nInès",
+    attach:"Photos_colloque.zip",
+    spf:"Réussi", dkim:"Absent", dmarc:"Échec", legit:false,
+    hint:"L'adresse a l'air presque normale. Presque. Compte les « s ».", why:"Spear phishing : adresse presque identique (univ-nexu, sans le s final) et pièce jointe .zip. Le contenu sympa ne rend pas le fichier sûr." },
+  { from:"Service IT", addr:"it@univ-nexus.example", time:"11:35", subj:"Maintenance planifiée du Wi-Fi samedi",
+    body:"Bonjour,\n\nLe Wi-Fi du campus sera en maintenance samedi entre 6h et 8h. Aucune action de votre part n'est nécessaire.\n\nLe service IT",
+    spf:"Réussi", dkim:"Réussi", dmarc:"Réussi", legit:true,
+    hint:"Aucune action demandée, ton neutre, domaine interne.", why:"Information interne, ton neutre, aucune action urgente demandée, en-têtes propres : e-mail légitime." }
+];
 var TOOLS = {
   fw:{ name:"Pare-feu", cost:3000, icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 12h7v7M10 5v7h5v7M15 12h6"/></svg>' },
   ids:{ name:"IDS", cost:2500, icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>' },
@@ -312,6 +376,19 @@ var WAVES = [
   { type:"mal", label:"Exfiltration par DNS", target:"interne", blockers:{"interne:vlan":1,"pont:fw":1,"interne:ids":0.5,"pont:ids":0.5}, why:"La segmentation (VLAN) cloisonne le réseau interne : les données ne sortent plus librement, même par DNS." },
   { type:"mal", label:"Scan massif — diversion d'ÉCLIPSE", target:"entree", blockers:{"entree:fw":1,"entree:ids":0.5}, why:"Le scan massif fait du bruit pour attirer l'œil ailleurs. Le traiter à l'entrée évite de se disperser." },
   { type:"legit", label:"Navigation des employés", target:"interne", ownBlock:"interne:fw", why:"Un pare-feu trop strict sur le réseau interne empêche les employés de travailler : le service s'effondre." }
+];
+/* Acte 2 — Université de Nexus City : 8 vagues, ordre imposé
+   (0, 2, 7 légitimes ; 1, 3, 4, 5, 6 attaques — la vague 6 est la diversion).
+   Outils, emplacements et budget inchangés (12 000 €). */
+var A2_WAVES = [
+  { type:"legit", label:"Étudiants sur le portail", target:"web", ownBlock:"web:fw", why:"Les étudiants passent par le portail : un pare-feu posé dessus les bloque comme des intrus." },
+  { type:"mal", label:"Scan de ports", target:"entree", blockers:{"entree:fw":1,"entree:ids":0.5}, why:"Un pare-feu à l'entrée ferme les ports avant le scan. Un IDS voit le scan, mais ne le bloque pas." },
+  { type:"legit", label:"E-mails des enseignants", target:"mail", ownBlock:"mail:fw", why:"Le courrier des enseignants arrive sur le serveur Mail : un pare-feu posé dessus coupe le service." },
+  { type:"mal", label:"Force brute sur le VPN universitaire", target:"interne", blockers:{"entree:fw":1,"pont:fw":1,"entree:ids":0.5,"pont:ids":0.5}, why:"Le VPN ne doit jamais être exposé sans protection : un pare-feu à l'entrée ou avant le réseau interne arrête la force brute." },
+  { type:"mal", label:"Injection sur le portail étudiant", target:"web", blockers:{"web:waf":1,"web:ids":0.5,"entree:ids":0.5,"web:fw":0.5}, why:"Le WAF est fait pour ça : il filtre les requêtes Web malveillantes avant qu'elles touchent le portail." },
+  { type:"mal", label:"Exfiltration vers un stockage externe", target:"interne", blockers:{"interne:vlan":1,"pont:fw":1,"interne:ids":0.5,"pont:ids":0.5}, why:"La segmentation (VLAN) cloisonne les serveurs de recherche : les données ne sortent plus librement, même par un canal autorisé." },
+  { type:"mal", label:"Fausse mise à jour CampusSoft — diversion", target:"entree", blockers:{"entree:fw":1,"entree:ids":0.5}, why:"Des centaines de postes téléchargent la fausse mise à jour en même temps : le bruit attire tous les regards pendant que les données sortent ailleurs. On le traite à l'entrée, sans se disperser." },
+  { type:"legit", label:"Cours en ligne des étudiants", target:"interne", ownBlock:"interne:fw", why:"Un pare-feu trop strict sur le réseau interne empêche les étudiants de suivre leurs cours : le service s'effondre." }
 ];
 var DEXDATA = [
   { id:"phishing", name:"Phishing", txt:"E-mail frauduleux qui imite un expéditeur de confiance pour voler des identifiants ou faire ouvrir une pièce jointe piégée." },
@@ -342,7 +419,9 @@ var DEXDATA = [
   { id:"notification", name:"Notification réglementaire", txt:"Quand une fuite touche des données personnelles, le régulateur attend d'être prévenu dans un délai légal. On notifie avec les faits vérifiés, puis on complète : attendre la fin de l'enquête, c'est s'exposer à des sanctions." },
   { id:"rancon", name:"Ne jamais payer la rançon", txt:"Payer une rançon ne garantit rien : ni la récupération des données, ni leur non-publication — et l'argent finance la prochaine attaque. La seule réponse qui tient : des sauvegardes testées, et une restauration vérifiée." },
   { id:"iam", name:"IAM — moindre privilège", txt:"Identity and Access Management : qui peut faire quoi, dans le cloud. Le moindre privilège, c'est donner à chaque compte seulement les droits dont il a besoin — un compte de service qui lit des rapports n'a pas besoin d'être administrateur." },
-  { id:"stockage", name:"Stockage public", txt:"Un stockage cloud accessible à tout le monde sur Internet, sans authentification : l'erreur la plus simple et la plus grave. On restreint l'accès, on audite qui a déjà regardé, et on vérifie les partages régulièrement." }
+  { id:"stockage", name:"Stockage public", txt:"Un stockage cloud accessible à tout le monde sur Internet, sans authentification : l'erreur la plus simple et la plus grave. On restreint l'accès, on audite qui a déjà regardé, et on vérifie les partages régulièrement." },
+  { id:"supply", name:"Chaîne d'approvisionnement", txt:"Attaquer non pas la cible, mais l'un de ses fournisseurs : un logiciel de confiance, une mise à jour, un prestataire. La fausse mise à jour CampusSoft est entrée par la porte de service — on ne sécurise pas que son propre réseau, on vérifie aussi ceux qui y entrent." },
+  { id:"exfil", name:"Exfiltration", txt:"Sortir les données de l'organisation vers l'extérieur — ici 12 Go de recherche vers un stockage inconnu. Elle suit presque toujours la compromission d'un compte : la repérer, c'est surveiller ce qui sort, pas seulement ce qui entre." }
 ];
 var DEX_JUST = []; /* ids des fiches débloquées pendant cette session : surbrillance unique, jamais sauvegardée */
 var TRI_VARIANTS = [
@@ -350,10 +429,20 @@ var TRI_VARIANTS = [
   { user:"s.bernard", ip:"203.0.113.77", label:"Variante 2 — Compte s.bernard" },
   { user:"a.diallo", ip:"203.0.113.99", label:"Variante 3 — Compte a.diallo" }
 ];
+/* Acte 2 : les trois comptes sont des doctorantes du même laboratoire,
+   pour que les textes restent valables quelle que soit la variante. */
+var A2_TRI_VARIANTS = [
+  { user:"s.traore", ip:"198.51.100.77", label:"Variante 1 — Compte s.traore" },
+  { user:"l.fontaine", ip:"198.51.100.134", label:"Variante 2 — Compte l.fontaine" },
+  { user:"y.benali", ip:"198.51.100.201", label:"Variante 3 — Compte y.benali" }
+];
 var EXAM_NOTES = {
   tri:"À l'examen (SY0-701), ça tombe comme ça : « Un analyste SOC reçoit 312 événements 4625 suivis d'un 4624, tous depuis la même adresse IP, sur un compte sans MFA. Quelle est la première action ? » Réponse attendue : <b>traiter l'incident comme une compromission confirmée</b> — contenir le compte et escalader. Le piège classique : répondre « faux positif » parce qu'un seul 4624, pris isolément, ressemble à une connexion normale. L'examen teste la corrélation, pas l'alerte seule.",
   phish:"À l'examen (SY0-701), ça tombe comme ça : « Un employé reçoit un e-mail du PDG demandant un virement urgent et confidentiel. L'adresse d'expédition est pdg@entreprise-support.example et les contrôles SPF et DMARC échouent. De quel type d'attaque s'agit-il ? » Réponse attendue : <b>fraude au président (BEC), une forme d'ingénierie sociale</b>. Le piège : se focaliser sur la pièce jointe ou le lien — ici, il n'y en a pas, et c'est justement le signe.",
   defense:"À l'examen (SY0-701), ça tombe comme ça : « Une entreprise veut que son serveur Web public reste accessible, sans exposer son réseau interne en cas de compromission. Où place-t-on ce serveur ? » Réponse attendue : <b>dans une DMZ, derrière un pare-feu</b> — et un WAF devant lui pour filtrer les attaques applicatives. Le piège : confondre IDS et pare-feu. Un IDS détecte et alerte ; il ne bloque pas le trafic à lui tout seul.",
+  tri2:"À l'examen (SY0-701), ça tombe comme ça : « Un analyste SOC voit 287 événements 4625 suivis d'un 4624 depuis la même adresse IP, puis une copie de 12 Go vers un stockage externe inconnu. Que conclure ? » Réponse attendue : <b>compromission confirmée et exfiltration en cours</b> — contenir le compte, couper le transfert, escalader. Le piège classique : traiter chaque alerte séparément et classer la copie comme « un transfert volumineux normal ». L'examen teste la corrélation, pas l'alerte seule.",
+  phish2:"À l'examen (SY0-701), ça tombe comme ça : « Un employé reçoit un e-mail de la présidence demandant un virement urgent et confidentiel de 32 000 €, depuis un domaine qui n'appartient pas à l'organisation, SPF et DMARC en échec. De quoi s'agit-il ? » Réponse attendue : <b>fraude au président (BEC), une forme d'ingénierie sociale</b>. Le piège : chercher la pièce jointe ou le lien — ici, il n'y en a pas, et c'est justement le signe.",
+  defense2:"À l'examen (SY0-701), ça tombe comme ça : « Une université veut que son portail étudiant reste accessible sans exposer ses serveurs de recherche en cas de compromission. Où place-t-on le portail, et comment protège-t-on la recherche ? » Réponse attendue : <b>le portail dans une DMZ, derrière un pare-feu et un WAF — et les serveurs de recherche segmentés en VLAN</b>. Le piège : confondre IDS et pare-feu. Un IDS détecte et alerte ; il ne bloque pas le trafic à lui tout seul.",
   clinique:"À l'examen (SY0-701), ça tombe comme ça : « Après un ransomware, une organisation découvre que ses sauvegardes n'ont jamais été testées et que la restauration échoue. Quelle mesure aurait évité cette situation ? » Réponse attendue : <b>tester régulièrement les restaurations, dans le cadre d'une stratégie de sauvegarde type 3-2-1</b>. Le piège : « augmenter la fréquence des sauvegardes » — sauvegarder plus souvent un système qu'on ne sait pas restaurer ne protège de rien.",
   mairie:"À l'examen (SY0-701), ça tombe comme ça : « Le site web d'une collectivité est défiguré un vendredi soir. Quelle est la séquence correcte ? » Réponse attendue : <b>contenir (basculer sur une copie saine), préserver les journaux comme preuves, puis communiquer des faits vérifiés</b>. Le piège : « ne rien dire tant que l'enquête n'est pas terminée » — à l'examen comme dans la vraie vie, le silence laisse la rumeur décider à ta place.",
   finale:"À l'examen (SY0-701), ça tombe comme ça : « Pendant un incident, un scan massif monopolise l'équipe, tandis qu'un journal montre une unique connexion réussie anormale. Que prioriser ? » Réponse attendue : <b>la connexion réussie</b> — le scan peut être une diversion, et la réponse à incident commence par identifier le vecteur d'entrée réel. Le piège : traiter le signal le plus bruyant en premier. En sécurité des opérations, le signal faible est souvent le vrai incident.",
