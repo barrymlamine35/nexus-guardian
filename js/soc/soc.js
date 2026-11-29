@@ -1,7 +1,7 @@
 "use strict";
 /* ================= Outils SOC — Splunk, CrowdStrike Falcon, Microsoft Sentinel, Threat Modeling, SentinelOne, Tenable =================
    Même flux que DevOps (js/devops/devops.js) : carte → liste des leçons →
-   leçon (briefing d'Amara + terminal tapé à la main qui débloque l'exercice
+   leçon (briefing de Meckuine Barry + terminal tapé à la main qui débloque l'exercice
    + QCM / remise en ordre avec le pourquoi). +20 XP SOC et +10 crédits à
    100 %. Progression dans S.soc. En démo, les leçons sont verrouillées. */
 function socData() {
