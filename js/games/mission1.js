@@ -252,9 +252,10 @@ function renderM1A(){
     html += '</div>';
     html += '<h2 style="margin-bottom:2px">Boîte mail de j.mbaye</h2>';
     html += '<div class="card mailview"><div class="from">De : <b>Service Paie</b><br>paie@atlas-l0gistics.example · 22:41</div><div class="subj">URGENT : confirmez votre paie</div><div class="body">Un document de paie, reçu à 22:41 — quelques heures avant que Word ne lance PowerShell sur CE-07. Le domaine expéditeur s\'écrit « l0gistics », avec un zéro.</div></div>';
-    html += '<div class="jopts">'
-      + '<button data-corr="link">Relier cet e-mail à l\'alerte : c\'est le point d\'entrée probable</button>'
-      + '<button data-corr="skip">Aucun lien évident — passer à la décision</button></div>';
+    var corrOpts = [{k:"link", t:"Relier cet e-mail à l'alerte : c'est le point d'entrée probable"}, {k:"skip", t:"Aucun lien évident — passer à la décision"}];
+    html += '<div class="jopts">';
+    qcmOrderFor(m1, "m1Order_corr", 2).forEach(function(oi){ html += '<button data-corr="'+corrOpts[oi].k+'">'+corrOpts[oi].t+'</button>'; });
+    html += '</div>';
     $("view-cold").innerHTML = html;
     msTypeEl($("m1Tw"), 'Regarde le calendrier de maintenance. Cette sauvegarde est prévue. Cherche ce qui n\'est écrit nulle part.');
     msTypeEl($("m1TwB"), 'PowerShell lancé par Word, à 3 h du matin. Qui a ouvert quoi, et d\'où ça vient ?');
@@ -275,10 +276,10 @@ function renderM1A(){
     html += nightBarHtml();
     html += '<div class="stepct">Phase 2 · Corrélation</div>';
     html += '<div class="card"><div class="mentor"><div class="ava">MB</div><div><div class="who">Cdt. Meckuine Barry</div><div class="txt">« <span class="ms-tw typing" id="m1Tw"></span> »</div></div></div></div>';
-    html += '<div class="jq">Quel indice relie l\'e-mail de 22:41 à l\'alerte de 03:09 ?</div><div class="jopts">'
-      + '<button data-cq2="0">Le processus parent de PowerShell est WINWORD.EXE, et le document joint à cet e-mail a été ouvert sur CE-07</button>'
-      + '<button data-cq2="1">L\'alerte PowerShell est la plus récente des trois</button>'
-      + '<button data-cq2="2">L\'objet de l\'e-mail contient le mot URGENT, comme beaucoup d\'alertes</button></div>';
+    var cq2Opts = ["Le processus parent de PowerShell est WINWORD.EXE, et le document joint à cet e-mail a été ouvert sur CE-07", "L'alerte PowerShell est la plus récente des trois", "L'objet de l'e-mail contient le mot URGENT, comme beaucoup d'alertes"];
+    html += '<div class="jq">Quel indice relie l\'e-mail de 22:41 à l\'alerte de 03:09 ?</div><div class="jopts">';
+    qcmOrderFor(m1, "m1Order_corrq", 3).forEach(function(oi){ html += '<button data-cq2="'+oi+'">'+cq2Opts[oi]+'</button>'; });
+    html += '</div>';
     $("view-cold").innerHTML = html;
     msTypeEl($("m1Tw"), 'Pourquoi celle-là ? Un seul indice suffit.');
     m1BindQuit();
@@ -299,10 +300,10 @@ function renderM1A(){
     html += '<div class="card"><div class="mentor"><div class="ava">MB</div><div><div class="who">Cdt. Meckuine Barry</div><div class="txt">« <span class="ms-tw typing" id="m1TwB"></span> »</div></div></div></div>';
     html += '<div class="timer" id="m1D1Timer" style="text-align:center;font-size:20px">1:00</div>';
     html += '<div class="timetrack"><i id="m1D1Bar" style="width:100%"></i></div>';
-    html += '<div class="jq">CE-07 exécute du code inconnu et parle à un domaine créé il y a deux jours. Tu fais quoi ?</div><div class="jopts">'
-      + '<button data-d1="iso">Isoler CE-07 du réseau, maintenant</button>'
-      + '<button data-d1="obs">Observer dix minutes pour en apprendre plus</button>'
-      + '<button data-d1="dom">Bloquer seulement le domaine maj-service-paie.example</button></div>';
+    var d1Opts = [{k:"iso", t:"Isoler CE-07 du réseau, maintenant"}, {k:"obs", t:"Observer dix minutes pour en apprendre plus"}, {k:"dom", t:"Bloquer seulement le domaine maj-service-paie.example"}];
+    html += '<div class="jq">CE-07 exécute du code inconnu et parle à un domaine créé il y a deux jours. Tu fais quoi ?</div><div class="jopts">';
+    qcmOrderFor(m1, "m1Order_d1", 3).forEach(function(oi){ html += '<button data-d1="'+d1Opts[oi].k+'">'+d1Opts[oi].t+'</button>'; });
+    html += '</div>';
     $("view-cold").innerHTML = html;
     msTypeEl($("m1Tw"), 'Si vous coupez le quai 4, j\'ai six cents colis qui attendent. Vous êtes sûrs ?');
     msTypeEl($("m1TwB"), 'Tu as soixante secondes. Il n\'y a pas de réponse parfaite : il y en a une que tu sais défendre.');
@@ -327,15 +328,15 @@ function renderM1A(){
     html += '<div class="stepct">Phase 3 · Décision n°1 — conséquence</div>';
     html += '<div class="conseq ms-enter">'+(m1.d1Timeout ? "Le chrono est tombé à zéro : sans décision, l'observation s'est imposée d'elle-même. " : "")+consA[m1.d1]+'</div>';
     if(m1.d1Just < 0){
-      html += '<div class="jq">Quel indice défend ton choix ?</div><div class="jopts">'
-        + '<button data-dj="0">Le processus parent : WINWORD.EXE a lancé PowerShell — un document Office ne fait pas ça tout seul</button>'
-        + '<button data-dj="1">L\'heure : 03h09, tout l\'entrepôt dort</button>'
-        + '<button data-dj="2">Le volume inhabituel de la sauvegarde de 03:00</button></div>';
+      var djOpts = ["Le processus parent : WINWORD.EXE a lancé PowerShell — un document Office ne fait pas ça tout seul", "L'heure : 03h09, tout l'entrepôt dort", "Le volume inhabituel de la sauvegarde de 03:00"];
+      html += '<div class="jq">Quel indice défend ton choix ?</div><div class="jopts">';
+      qcmOrderFor(m1, "m1Order_dj", 3).forEach(function(oi){ html += '<button data-dj="'+oi+'">'+djOpts[oi]+'</button>'; });
+      html += '</div>';
     } else if(m1.d1Mind < 0){
-      html += '<div class="jq">Qu\'est-ce qui te ferait changer d\'avis ?</div><div class="jopts">'
-        + '<button data-dm="0">Si un second poste montre le même processus parent, j\'élargis le confinement</button>'
-        + '<button data-dm="1">Rien : une décision prise ne se discute plus</button>'
-        + '<button data-dm="2">Si Inès insiste assez fort au téléphone</button></div>';
+      var dmOpts = ["Si un second poste montre le même processus parent, j'élargis le confinement", "Rien : une décision prise ne se discute plus", "Si Inès insiste assez fort au téléphone"];
+      html += '<div class="jq">Qu\'est-ce qui te ferait changer d\'avis ?</div><div class="jopts">';
+      qcmOrderFor(m1, "m1Order_dm", 3).forEach(function(oi){ html += '<button data-dm="'+oi+'">'+dmOpts[oi]+'</button>'; });
+      html += '</div>';
     } else {
       html += '<button class="btn primary big" id="m1ToEnq">Passer à l\'enquête</button>';
     }
@@ -362,10 +363,10 @@ function renderM1A(){
     });
     html += '</div>';
     html += '<div class="card"><div class="mentor"><div class="ava">LZ</div><div><div class="who">Léo « Zéro » — hacker éthique</div><div class="txt">« Si j\'étais l\'attaquant, je laisserais une tâche planifiée. Je dis ça, je dis rien. »</div></div></div></div>';
-    html += '<div class="jq">Le journal élargi montre que Joël a transféré le document à k.diallo — et que CE-03 a lancé le même PowerShell à 03:10. Tu fais quoi ?</div><div class="jopts">'
-      + '<button data-enq="widen">Élargir l\'enquête : isoler aussi CE-03 et lister tous les destinataires du document</button>'
-      + '<button data-enq="focus">Rester sur CE-07 : c\'est le poste d\'origine, ça suffit</button>'
-      + '<button data-enq="restore">Restaurer CE-07 tout de suite pour relancer le quai 4</button></div>';
+    var enqOpts = [{k:"widen", t:"Élargir l'enquête : isoler aussi CE-03 et lister tous les destinataires du document"}, {k:"focus", t:"Rester sur CE-07 : c'est le poste d'origine, ça suffit"}, {k:"restore", t:"Restaurer CE-07 tout de suite pour relancer le quai 4"}];
+    html += '<div class="jq">Le journal élargi montre que Joël a transféré le document à k.diallo — et que CE-03 a lancé le même PowerShell à 03:10. Tu fais quoi ?</div><div class="jopts">';
+    qcmOrderFor(m1, "m1Order_enq", 3).forEach(function(oi){ html += '<button data-enq="'+enqOpts[oi].k+'">'+enqOpts[oi].t+'</button>'; });
+    html += '</div>';
     $("view-cold").innerHTML = html;
     m1BindQuit();
     document.querySelectorAll("#view-cold [data-enq]").forEach(function(b){
@@ -541,7 +542,7 @@ function renderM1V(){
     html += nightBarHtml();
     html += '<div class="stepct">Phase 3 · Décision n°1</div>';
     html += '<div class="jq">'+d.dec1q+'</div><div class="jopts">';
-    d.dec1.forEach(function(o, oi){ html += '<button data-vd1="'+oi+'">'+esc(o.txt)+'</button>'; });
+    qcmOrderFor(m1.vOrder || (m1.vOrder={}), "dec1", d.dec1.length).forEach(function(oi){ html += '<button data-vd1="'+oi+'">'+esc(d.dec1[oi].txt)+'</button>'; });
     html += '</div>';
     $("view-cold").innerHTML = html;
     m1BindQuit();
@@ -556,7 +557,7 @@ function renderM1V(){
     html += '<div class="stepct">Phase 3 · Décision n°1 — conséquence</div>';
     html += '<div class="conseq ms-enter">'+d.dec1[m1.vdec1].conseq+'</div>';
     html += '<div class="jq">'+d.justq+'</div><div class="jopts">';
-    d.justopts.forEach(function(o, oi){ html += '<button data-vj="'+oi+'">'+esc(o)+'</button>'; });
+    qcmOrderFor(m1.vOrder || (m1.vOrder={}), "just", d.justopts.length).forEach(function(oi){ html += '<button data-vj="'+oi+'">'+esc(d.justopts[oi])+'</button>'; });
     html += '</div>';
     $("view-cold").innerHTML = html;
     m1BindQuit();
@@ -570,7 +571,7 @@ function renderM1V(){
     html += nightBarHtml();
     html += '<div class="stepct">Phase 4 · '+(m1.variant==="B" ? "Le paiement de 8 h" : "La réponse à Kevin")+'</div>';
     html += '<div class="jq">'+d.dec2q+'</div><div class="jopts">';
-    d.dec2.forEach(function(o, oi){ html += '<button data-vd2="'+oi+'">'+esc(o.txt)+'</button>'; });
+    qcmOrderFor(m1.vOrder || (m1.vOrder={}), "dec2", d.dec2.length).forEach(function(oi){ html += '<button data-vd2="'+oi+'">'+esc(d.dec2[oi].txt)+'</button>'; });
     html += '</div>';
     $("view-cold").innerHTML = html;
     m1BindQuit();

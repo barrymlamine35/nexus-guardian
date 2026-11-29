@@ -25,7 +25,7 @@ function renderDelayed(){
     html += '<div class="ghead"><div class="ttl">Épreuve différée — Clinique Saint-Roch</div></div>';
     html += '<div class="stepct">Situation '+(delayed.idx+1)+' / '+DELAYED_Q.length+' · aucun indice, aucune aide : c\'est le principe</div><div class="progressline"><i style="width:'+Math.round(100*delayed.idx/DELAYED_Q.length)+'%"></i></div>';
     html += '<div class="alertcard"><div class="body" style="font-size:15.5px">'+q.q+'</div><div class="jopts">';
-    q.opts.forEach(function(o, oi){ html += '<button data-dq="'+oi+'">'+esc(o)+'</button>'; });
+    qcmOrderFor(delayed.order || (delayed.order={}), delayed.idx, q.opts.length).forEach(function(oi){ html += '<button data-dq="'+oi+'">'+esc(q.opts[oi])+'</button>'; });
     html += '</div></div>';
   } else {
     var good = 0;

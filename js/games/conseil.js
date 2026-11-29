@@ -31,7 +31,7 @@ function renderCnStep(){
   var html = cnHead();
   html += '<div class="stepct">Décision '+(cn.idx+1)+' / '+cnItems.length+'</div><div class="progressline"><i style="width:'+Math.round(100*cn.idx/cnItems.length)+'%"></i></div>';
   html += '<div class="alertcard"><span class="tag">Décision — '+(d.group==="crise" ? 'Crise immédiate' : 'Gouvernance')+'</span><div class="jq">'+d.q+'</div><div class="jopts">';
-  d.opts.forEach(function(o, oi){ html += '<button data-dopt="'+oi+'">'+esc(o)+'</button>'; });
+  qcmOrderFor(cn.order || (cn.order={}), cn.idx, d.opts.length).forEach(function(oi){ html += '<button data-dopt="'+oi+'">'+esc(d.opts[oi])+'</button>'; });
   html += '</div></div>';
   $("view-conseil").innerHTML = html;
   $("cnQuit").addEventListener("click", quitGame);

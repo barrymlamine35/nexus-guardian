@@ -154,7 +154,7 @@ function renderCamp(){
     if(camp.id==="clinique") html += '<div class="orgline"><div class="ol"><span>Confiance de Saint-Roch</span><span>'+S.campaign.trust.clinique+' / 100</span></div><div class="trustbar"><i style="width:'+S.campaign.trust.clinique+'%"></i></div></div>';
     var fxNote = camp.id==="finale" ? finaleNote(camp.idx) : campEffectNote(camp.id, camp.idx);
     html += '<div class="alertcard"><div class="body" style="font-size:15.5px">'+q.q+'</div>'+(q.impact?'<div class="conseq" style="margin:10px 0 0">'+q.impact+'</div>':'')+(fxNote?'<div class="conseq" style="margin:10px 0 0">'+fxNote+'</div>':'')+'<div class="jopts">';
-    q.opts.forEach(function(o, oi){ html += '<button data-cq="'+oi+'">'+esc(o)+'</button>'; });
+    qcmOrderFor(camp.qOrder || (camp.qOrder={}), camp.idx, q.opts.length).forEach(function(oi){ html += '<button data-cq="'+oi+'">'+esc(q.opts[oi])+'</button>'; });
     html += '</div></div>';
     $("view-campaign").innerHTML = html;
     $("campQuit").addEventListener("click", function(){ msClearType(); show("missions"); });

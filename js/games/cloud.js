@@ -85,7 +85,7 @@ function renderCglFix(){
   var html = cglHead();
   html += '<div class="stepct">Remédiation '+(cgl.fixIdx+1)+' / '+cglFixes.length+'</div><div class="progressline"><i style="width:'+Math.round(100*(cglItems.length+cgl.fixIdx)/(cglItems.length+cglFixes.length))+'%"></i></div>';
   html += '<div class="alertcard"><span class="tag">Remédiation</span><div class="jq">'+f.q+'</div><div class="jopts">';
-  f.opts.forEach(function(o, oi){ html += '<button data-fopt="'+oi+'">'+esc(o)+'</button>'; });
+  qcmOrderFor(cgl.fOrder || (cgl.fOrder={}), cgl.fixIdx, f.opts.length).forEach(function(oi){ html += '<button data-fopt="'+oi+'">'+esc(f.opts[oi])+'</button>'; });
   html += '</div></div>';
   $("view-cloud").innerHTML = html;
   $("cglQuit").addEventListener("click", quitGame);
@@ -121,7 +121,7 @@ function renderCglQcm(){
   var html = cglHead();
   html += '<div class="stepct">Dernière question — qui sécurise quoi</div><div class="progressline"><i style="width:100%"></i></div>';
   html += '<div class="alertcard"><span class="tag">Raisonnement</span><div class="jq">'+q.q+'</div><div class="jopts">';
-  q.opts.forEach(function(o, oi){ html += '<button data-qopt="'+oi+'">'+esc(o)+'</button>'; });
+  qcmOrderFor(cgl, "qOrder", q.opts.length).forEach(function(oi){ html += '<button data-qopt="'+oi+'">'+esc(q.opts[oi])+'</button>'; });
   html += '</div></div>';
   $("view-cloud").innerHTML = html;
   $("cglQuit").addEventListener("click", quitGame);
