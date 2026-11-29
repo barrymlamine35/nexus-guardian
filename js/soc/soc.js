@@ -1,5 +1,5 @@
 "use strict";
-/* ================= Outils SOC — Splunk, CrowdStrike Falcon, Microsoft Sentinel =================
+/* ================= Outils SOC — Splunk, CrowdStrike Falcon, Microsoft Sentinel, Threat Modeling, SentinelOne, Tenable =================
    Même flux que DevOps (js/devops/devops.js) : carte → liste des leçons →
    leçon (briefing d'Amara + terminal tapé à la main qui débloque l'exercice
    + QCM / remise en ordre avec le pourquoi). +20 XP SOC et +10 crédits à
@@ -9,7 +9,9 @@ function socData() {
     splunk: SOC_SPLUNK,
     falcon: SOC_FALCON,
     sentinel: SOC_SENTINEL,
-    threat: SOC_THREAT
+    threat: SOC_THREAT,
+    sentinelone: SOC_SENTINELONE,
+    tenable: SOC_TENABLE
   };
 }
 function socDone(L) { return !!(S.soc && S.soc.done && S.soc.done[L.id]); }
@@ -27,7 +29,7 @@ function renderSoc() {
       var list = d[sec.key] || [], done = socDoneCount(sec.key), total = list.length;
       return '<button class="djtile" onclick="socOpenList(\'' + sec.key + '\')"><span class="djic">' + sec.icon + '</span><b>' + esc(sec.name) + '</b><span class="djsub">' + done + ' / ' + total + ' leçons · terminal</span></button>';
     }).join("");
-    v.innerHTML = '<div class="screen"><div class="secttl">Outils SOC <span style="color:var(--muted);font-size:12px">· Splunk, Falcon, Sentinel, Threat Modeling</span></div>' +
+    v.innerHTML = '<div class="screen"><div class="secttl">Outils SOC <span style="color:var(--muted);font-size:12px">· Splunk, Falcon, Sentinel, Threat Modeling, SentinelOne, Tenable</span></div>' +
       '<p class="sub">Les outils et les méthodes qui reviennent dans les offres SOC — tu les apprends en tapant les vraies commandes, comme un analyste.</p>' +
       '<div class="djgrid">' + tiles + '</div></div>';
   } else if (socScreen === "list") {
@@ -39,7 +41,7 @@ function renderSoc() {
       return '<div class="ljtile" onclick="socOpenLesson(\'' + L.id + '\')"><div class="ljmain"><b>' + esc(L.id) + ' — ' + esc(L.t) + '</b><span class="ljsub">terminal + exercice · +20 XP · +10 crédits</span></div>' + tag + '</div>';
     }).join("");
     v.innerHTML = '<div class="screen"><div class="secttl">' + sec.icon + ' ' + esc(sec.name) + '</div>' +
-      '<p class="sub">' + (socSection === "splunk" ? "Requêtes SPL et Enterprise Security : chercher, compter, corréler." : socSection === "falcon" ? "Détections, tri, isolement et Real Time Response sur Falcon." : socSection === "threat" ? "Modélisation des menaces et architecture sécurité : STRIDE, diagrammes de flux, contrôles et évaluation d'architectures." : "Requêtes KQL, incidents et automatisations dans Microsoft Sentinel.") + '</p>' +
+      '<p class="sub">' + (socSection === "splunk" ? "Requêtes SPL et Enterprise Security : chercher, compter, corréler." : socSection === "falcon" ? "Détections, tri, isolement et Real Time Response sur Falcon." : socSection === "threat" ? "Modélisation des menaces et architecture sécurité : STRIDE, diagrammes de flux, contrôles et évaluation d'architectures." : socSection === "sentinelone" ? "Agent, Deep Visibility et règles STAR sur SentinelOne." : socSection === "tenable" ? "Scans Nessus, CVSS, VPR et suivi des corrections avec Tenable." : "Requêtes KQL, incidents et automatisations dans Microsoft Sentinel.") + '</p>' +
       '<button class="btn ghost" onclick="socScreen=\'map\';renderSoc()">← Toutes les sections</button>' +
       '<div class="ljlist">' + rows + '</div></div>';
   } else if (socScreen === "lesson") {
