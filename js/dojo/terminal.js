@@ -4,8 +4,6 @@
    dojoAnswer / dojoOrder). Les sorties des commandes de la leçon reprennent
    EXACTEMENT le texte du champ term de la leçon — rien n'est inventé. */
 var djTerm = null, djTypeFinish = null;
-var DJ_REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-function djNormCmd(s){ return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
 function djTermParse(term){
   var clean = String(term).replace(/<span class="tdim">[\s\S]*?<\/span>/g, "").replace(/<[^>]*>/g, "");
   var lines = clean.split("\n"), cmds = [], cur = null;
@@ -180,72 +178,12 @@ function djTermMount(L){
     b.addEventListener("click", function(){ djTermSubmit(L, st.chips[+b.getAttribute("data-djchip")]); });
   });
 }
-function djCountUp(el){
-  var m = String(el.textContent).match(/^(\+?)(\d+)(.*)$/); if(!m) return;
-  var plus = m[1], target = parseInt(m[2], 10), suf = m[3] || "";
-  if(DJ_REDUCED || target === 0) return;
-  var t0 = null;
-  function frame(ts){
-    if(!t0) t0 = ts;
-    var p = Math.min(1, (ts - t0) / 400);
-    el.textContent = plus + Math.round(target * (1 - Math.pow(1 - p, 2))) + suf;
-    if(p < 1) requestAnimationFrame(frame); else el.textContent = plus + target + suf;
-  }
-  requestAnimationFrame(frame);
-}
 /* Compte animé du gros score d'examen / simulation : l'élément porte data-pct. */
-function pkScoreCount(el){
-  if(!el) return;
-  var target = parseInt(el.getAttribute("data-pct") || "0", 10);
-  if(DJ_REDUCED || !target){ return; }
-  var t0 = null;
-  function frame(ts){
-    if(!t0) t0 = ts;
-    var p = Math.min(1, (ts - t0) / 500);
-    var v = Math.round(target * (1 - Math.pow(1 - p, 2)));
-    el.childNodes[0].nodeValue = String(v);
-    if(p < 1) requestAnimationFrame(frame);
-    else { el.childNodes[0].nodeValue = String(target); }
-  }
-  requestAnimationFrame(frame);
-}
 /* Machine à écrire générique (missions) : même rythme que le terminal du Dojo.
    Plusieurs frappes simultanées possibles ; msClearType() arrête tout. */
-var msTypeTimers = [];
-function msTypeEl(el, txt, onDone){
-  if(!el) return;
-  if(DJ_REDUCED || !txt){ el.textContent = txt || ""; el.classList.remove("typing"); if(onDone) onDone(); return; }
-  var i = 0, step = txt.length > 220 ? 6 : 2, finished = false, timer = null;
-  function finish(){ if(finished) return; finished = true;
-    if(timer){ clearInterval(timer); }
-    el.textContent = txt; el.classList.remove("typing"); if(onDone) onDone(); }
-  el.addEventListener("click", finish);
-  timer = setInterval(function(){
-    i += step; el.textContent = txt.slice(0, i);
-    if(i >= txt.length) finish();
-  }, 10);
-  msTypeTimers.push(timer);
-}
-function msClearType(){ msTypeTimers.forEach(function(t){ clearInterval(t); }); msTypeTimers = []; }
 /* Compte animé du gros score des debriefs missions / campagne (premier nœud texte de .scorebig). */
-function msScoreCount(root){
-  if(!root) return;
-  var el = root.querySelector(".scorebig"); if(!el || !el.childNodes[0]) return;
-  var target = parseInt(el.childNodes[0].nodeValue, 10);
-  if(isNaN(target) || DJ_REDUCED || target === 0) return;
-  var t0 = null;
-  function frame(ts){
-    if(!t0) t0 = ts;
-    var p = Math.min(1, (ts - t0) / 400);
-    el.childNodes[0].nodeValue = String(Math.round(target * (1 - Math.pow(1 - p, 2))));
-    if(p < 1) requestAnimationFrame(frame); else el.childNodes[0].nodeValue = String(target);
-  }
-  requestAnimationFrame(frame);
-}
 /* Apparition décalée des lignes du pourquoi dans un debrief. */
-function msStaggerWhy(root){
-  if(!root) return;
-  root.querySelectorAll(".whyitem").forEach(function(w, i){
-    w.classList.add("ms-stagger"); w.style.animationDelay = (i*60)+"ms";
-  });
-}
+/* Utilitaires partagés déplacés dans js/core/ui.js (allègement 2026-11-29) :
+   DJ_REDUCED, djNormCmd, djCountUp, pkScoreCount, msTypeEl, msClearType,
+   msScoreCount, msStaggerWhy — utilisés par le cœur (missions, debriefs) et
+   par les terminaux DevOps / SOC / Cloud, ils doivent exister au démarrage. */
