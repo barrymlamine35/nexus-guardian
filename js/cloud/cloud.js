@@ -1,7 +1,7 @@
 "use strict";
 /* ================= Cloud — AWS, Terraform, SOC 2 & Prowler =================
    Même flux que Outils SOC (js/soc/soc.js) : carte → liste des leçons →
-   leçon (briefing d'Amara + terminal tapé à la main qui débloque l'exercice
+   leçon (briefing de Meckuine Barry + terminal tapé à la main qui débloque l'exercice
    + QCM / remise en ordre avec le pourquoi). +20 XP SOC et +10 crédits à
    100 %. Progression dans S.cloud. En démo, les leçons sont verrouillées.
    Nommage : `cloudlessons` partout (view, nav, fonctions) car `view-cloud`
