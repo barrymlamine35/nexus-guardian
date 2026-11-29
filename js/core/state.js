@@ -90,6 +90,8 @@ function save(){
     if(!saveFailed){ saveFailed = true; setTimeout(function(){ toast("Progression non enregistrée sur cet appareil — stockage indisponible. Elle reste en mémoire pour cette session."); }, 60); }
   }
   renderTop();
+  /* Synchro cloud : le hook vit ici, pas aux 92 points d'appel de save(). */
+  if(typeof syncOnSave === "function"){ try{ syncOnSave(); }catch(e){} }
 }
 function saveStateText(){
   return saveFailed ? "Progression non enregistrée sur cet appareil — stockage indisponible. Elle reste en mémoire pour cette session, mais peut se perdre si tu fermes le jeu."
@@ -212,13 +214,37 @@ function applyDemoMigration(demo){
   save();
   try{ localStorage.removeItem(DEMO_KEY); }catch(e){}
 }
+var demoMigWaits = 0;
+var DEMO_MIG_WAIT_MS = 1200; /* délai entre deux vérifications du cloud */
+var DEMO_MIG_MAX_WAITS = 50; /* ~60 s d'attente max, puis abandon silencieux */
+function demoMigResetWaits(){ demoMigWaits = 0; }
 function maybeOfferDemoMigration(){
   var d = demoSaveExists();
   if(!d) return;
   if(hasRealProgress(S)) return; /* un compte avec une progression ne se fait jamais écraser */
+  /* Synchro cloud : si le compte a déjà une progression dans le cloud, on
+     ne propose jamais la migration démo. Tant que le cloud n'a pas
+     répondu, on attend sa réponse — proposer quand même risquerait
+     d'écraser une vraie progression cloud (nouveau téléphone, lecture
+     lente). Après ~60 s sans réponse, on abandonne silencieusement :
+     ne pas proposer vaut mieux qu'écraser. Le compteur repart de zéro
+     à chaque connexion (demoMigResetWaits, appelée par syncOnAuth). */
+  if(typeof syncCloudHasProgress === "function" && syncCloudHasProgress()) return;
+  if(typeof syncCloudKnown === "function" && !syncCloudKnown()){
+    if((demoMigWaits = (demoMigWaits || 0) + 1) < DEMO_MIG_MAX_WAITS){
+      setTimeout(function(){ maybeOfferDemoMigration(); }, DEMO_MIG_WAIT_MS);
+    }
+    return;
+  }
   var xp = (d.xp.soc||0) + (d.xp.reseau||0);
   sheet('<h3>Garder ma progression démo ?</h3><p>Tu as déjà joué en démo sur cet appareil.</p><p><b>'+esc(d.alias)+'</b> · XP total : <b>'+xp+'</b> · Crédits : <b>'+d.credits+'</b></p><div class="sbtns"><button class="btn primary big" id="dmYes">Oui, garder ma progression</button><button class="btn big" id="dmNo">Non, repartir de zéro</button></div>');
   $("dmYes").addEventListener("click", function(){
+    /* Re-vérification au clic : entre l'affichage de la feuille et le
+       clic, le cloud a pu répondre — ou la fusion adopter une
+       progression. Dans ce cas la migration s'annule, sans rien
+       écraser, et la sauvegarde démo reste en place. */
+    if(hasRealProgress(S)){ closeSheet(); return; }
+    if(typeof syncCloudHasProgress === "function" && syncCloudHasProgress()){ closeSheet(); return; }
     applyDemoMigration(d);
     closeSheet();
     toast("Progression démo récupérée.");
