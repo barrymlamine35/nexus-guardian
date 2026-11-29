@@ -25,6 +25,39 @@ function renderMissions(){
       + '<button class="btn primary big" data-act="play" data-game="'+id+'">'+(S.plays[id]>0?'Rejouer':'Commencer')+'</button></div>';
   });
   if(camp2Done>=3) html += '<div class="card"><h3>Campagne SOC — Acte 2 terminée</h3><p>L\'incident de l\'Université est bouclé : tri, phishing, défense. Le Collectionneur a pris 12 Go de recherche — mais il n\'aura pas la suite. La maîtrise, elle, se confirmera à l\'épreuve différée.</p></div>';
+  var camp3Done = ["tri3","for3","bq3"].filter(function(g){ return S.best[g]>0; }).length;
+  html += '<h2>Campagne SOC — Acte 3 · Analyste SOC confirmé</h2><p class="sub">Transports de Nexus City · '+camp3Done+' / 3 missions terminées</p>';
+  html += '<p class="sub">Un prestataire vend l\'accès au réseau billettique. Trois missions, mêmes règles que les autres actes, autre histoire.</p>';
+  html += '<div class="campsteps"><i class="'+(S.best.tri3>0?"done":"")+'"></i><i class="'+(S.best.for3>0?"done":"")+'"></i><i class="'+(S.best.bq3>0?"done":"")+'"></i></div>';
+  ["tri3","for3","bq3"].forEach(function(id, n){
+    var g = GAMES[id], dg = dailyGame()===id;
+    html += '<div class="card"><div class="row between"><span class="tag '+g.domaine+'">Étape '+(n+1)+' · '+g.domLabel+'</span>'+(dg?'<span class="tag ms-daily">Mission du jour</span>':'')+(S.best[id]>0?'<span class="tag done">Meilleur : '+S.best[id]+' / 100</span>':'')+'</div>'
+      + '<h3 style="margin-top:8px">'+g.name+'</h3><p>'+g.lieu+' · XP de base : '+g.xpBase+(S.plays[id]>0?' · Jouée '+S.plays[id]+' fois':'')+(S.plays[id]>0 && id==="tri3" ? ' · Variante suivante : '+(S.plays[id]%3+1)+' / 3 — paramètres différents, récompense pleine' : '')+'</p>'
+      + '<button class="btn primary big" data-act="play" data-game="'+id+'">'+(S.plays[id]>0?'Rejouer':'Commencer')+'</button></div>';
+  });
+  if(camp3Done>=3) html += '<div class="card"><h3>Campagne SOC — Acte 3 terminée</h3><p>L\'incident des Transports est bouclé : tri, preuves, virements. L\'initié a vendu l\'accès — mais la porte est fermée, et l\'acheteur n\'aura pas la suite. La maîtrise, elle, se confirmera à l\'épreuve différée.</p></div>';
+  var camp4Done = ["rg4","cn4","def4"].filter(function(g){ return S.best[g]>0; }).length;
+  html += '<h2>Campagne SOC — Acte 4 · Responsable SOC</h2><p class="sub">Aéroport de Nexus City · '+camp4Done+' / 3 missions terminées</p>';
+  html += '<p class="sub">ÉCLIPSE chiffre la billetterie et demande 180 000 €. Trois missions, mêmes règles que les autres actes, autre histoire.</p>';
+  html += '<div class="campsteps"><i class="'+(S.best.rg4>0?"done":"")+'"></i><i class="'+(S.best.cn4>0?"done":"")+'"></i><i class="'+(S.best.def4>0?"done":"")+'"></i></div>';
+  ["rg4","cn4","def4"].forEach(function(id, n){
+    var g = GAMES[id], dg = dailyGame()===id;
+    html += '<div class="card"><div class="row between"><span class="tag '+g.domaine+'">Étape '+(n+1)+' · '+g.domLabel+'</span>'+(dg?'<span class="tag ms-daily">Mission du jour</span>':'')+(S.best[id]>0?'<span class="tag done">Meilleur : '+S.best[id]+' / 100</span>':'')+'</div>'
+      + '<h3 style="margin-top:8px">'+g.name+'</h3><p>'+g.lieu+' · XP de base : '+g.xpBase+(S.plays[id]>0?' · Jouée '+S.plays[id]+' fois':'')+(S.plays[id]>0 && id==="def4" ? ' · Variante suivante : '+(S.plays[id]%3+1)+' / 3 — paramètres différents, récompense pleine' : '')+'</p>'
+      + '<button class="btn primary big" data-act="play" data-game="'+id+'">'+(S.plays[id]>0?'Rejouer':'Commencer')+'</button></div>';
+  });
+  if(camp4Done>=3) html += '<div class="card"><h3>Campagne SOC — Acte 4 terminée</h3><p>L\'incident de l\'aéroport est bouclé : flux, décisions, défense. ÉCLIPSE n\'a pas eu sa rançon — et la billetterie repart sur des sauvegardes testées. La maîtrise, elle, se confirmera à l\'épreuve différée.</p></div>';
+  var camp5Done = ["dev5","cl5","ph5"].filter(function(g){ return S.best[g]>0; }).length;
+  html += '<h2>Campagne SOC — Acte 5 · CISO</h2><p class="sub">Mairie de Nexus City · '+camp5Done+' / 3 missions terminées</p>';
+  html += '<p class="sub">Une mise à jour piégée chez le prestataire, 120 000 habitants concernés. Trois missions, mêmes règles que les autres actes, autre histoire.</p>';
+  html += '<div class="campsteps"><i class="'+(S.best.dev5>0?"done":"")+'"></i><i class="'+(S.best.cl5>0?"done":"")+'"></i><i class="'+(S.best.ph5>0?"done":"")+'"></i></div>';
+  ["dev5","cl5","ph5"].forEach(function(id, n){
+    var g = GAMES[id], dg = dailyGame()===id;
+    html += '<div class="card"><div class="row between"><span class="tag '+g.domaine+'">Étape '+(n+1)+' · '+g.domLabel+'</span>'+(dg?'<span class="tag ms-daily">Mission du jour</span>':'')+(S.best[id]>0?'<span class="tag done">Meilleur : '+S.best[id]+' / 100</span>':'')+'</div>'
+      + '<h3 style="margin-top:8px">'+g.name+'</h3><p>'+g.lieu+' · XP de base : '+g.xpBase+(S.plays[id]>0?' · Jouée '+S.plays[id]+' fois':'')+(S.plays[id]>0 && id==="ph5" ? ' · Variante suivante : '+(S.plays[id]%3+1)+' / 3 — paramètres différents, récompense pleine' : '')+'</p>'
+      + '<button class="btn primary big" data-act="play" data-game="'+id+'">'+(S.plays[id]>0?'Rejouer':'Commencer')+'</button></div>';
+  });
+  if(camp5Done>=3) html += '<div class="card"><h3>Campagne SOC — Acte 5 terminée</h3><p>L\'incident de la Mairie est bouclé : code, cloud, e-mails. L\'Intégrateur a perdu son certificat volé — et les données des habitants restent chez elles. Cinq actes, de stagiaire à CISO : la ville est entre de bonnes mains, Darkman. La maîtrise, elle, se confirmera à l\'épreuve différée.</p></div>';
   html += '<h2>Labo Forensics</h2><p class="sub"><span class="tag soc">Analyse de preuves</span></p><p class="sub">Le poste saisi est sur le banc : 10 artefacts à classer, une frise à remettre en ordre, et la question qui fait tenir un dossier — quoi préserver en premier.</p>';
   var fg = GAMES.forensics, fdg = dailyGame()==="forensics";
   html += '<div class="card"><div class="row between"><span class="tag '+fg.domaine+'">SOC</span>'+(fdg?'<span class="tag ms-daily">Mission du jour</span>':'')+(S.best.forensics>0?'<span class="tag done">Meilleur : '+S.best.forensics+' / 100</span>':'')+'</div>'
