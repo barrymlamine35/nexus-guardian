@@ -72,11 +72,12 @@ function initAuth(){
   firebase.auth().onAuthStateChanged(function(user){
     FBUser = user;
     if(user){
-      if(!gameEntered){ gameEntered = true; enterGame(); maybeOfferDemoMigration(); }
+      if(!gameEntered){ gameEntered = true; enterGame(); if(typeof syncOnAuth === "function"){ try{ syncOnAuth(user); }catch(e){} } maybeOfferDemoMigration(); }
       else if(curView==="profil") renderProfil();
       else if(curView==="menu") renderMenu();
     } else {
       gameEntered = false;
+      if(typeof syncOnAuth === "function"){ try{ syncOnAuth(null); }catch(e){} }
       show("auth");
     }
   });
