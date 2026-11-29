@@ -1,6 +1,6 @@
 "use strict";
 /* ================= DEVOPS — Docker, Kubernetes, GitLab CI/CD =================
-   Même flux que le Dojo : briefing d'Amara, terminal tapé à la main (il débloque
+   Même flux que le Dojo : briefing de Meckuine Barry, terminal tapé à la main (il débloque
    l'exercice), puis un petit exercice — QCM ou remise en ordre — qui valide la
    leçon et rapporte +20 XP SOC et +10 crédits à 100 %. */
 var devopsScreen = "map", devopsSection = "docker", devopsLessonId = null, devopsAnswer = null, devopsOrder = [], devopsOrderDone = false;
