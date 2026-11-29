@@ -12,6 +12,77 @@ function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
    l'ordre des boutons fait partie de l'exercice. */
 function qcmOrder(n){ var a=[]; for(var i=0;i<n;i++) a.push(i); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function qcmOrderFor(store, key, n){ if(!store[key] || store[key].length!==n) store[key]=qcmOrder(n); return store[key]; }
+/* ---- Utilitaires partagés (déplacés depuis js/dojo/terminal.js, allègement 2026-11-29) ----
+   Ces aides sont utilisées par le cœur (missions, debriefs, Profil) ET par les sections
+   chargées à la demande (terminaux DevOps / SOC / Cloud, Pack) : elles vivent donc ici,
+   dans le cœur chargé au démarrage, et non plus dans le terminal du Dojo. */
+var DJ_REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function djNormCmd(s){ return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+function djCountUp(el){
+  var m = String(el.textContent).match(/^(\+?)(\d+)(.*)$/); if(!m) return;
+  var plus = m[1], target = parseInt(m[2], 10), suf = m[3] || "";
+  if(DJ_REDUCED || target === 0) return;
+  var t0 = null;
+  function frame(ts){
+    if(!t0) t0 = ts;
+    var p = Math.min(1, (ts - t0) / 400);
+    el.textContent = plus + Math.round(target * (1 - Math.pow(1 - p, 2))) + suf;
+    if(p < 1) requestAnimationFrame(frame); else el.textContent = plus + target + suf;
+  }
+  requestAnimationFrame(frame);
+}
+function pkScoreCount(el){
+  if(!el) return;
+  var target = parseInt(el.getAttribute("data-pct") || "0", 10);
+  if(DJ_REDUCED || !target){ return; }
+  var t0 = null;
+  function frame(ts){
+    if(!t0) t0 = ts;
+    var p = Math.min(1, (ts - t0) / 500);
+    var v = Math.round(target * (1 - Math.pow(1 - p, 2)));
+    el.childNodes[0].nodeValue = String(v);
+    if(p < 1) requestAnimationFrame(frame);
+    else { el.childNodes[0].nodeValue = String(target); }
+  }
+  requestAnimationFrame(frame);
+}
+var msTypeTimers = [];
+function msTypeEl(el, txt, onDone){
+  if(!el) return;
+  if(DJ_REDUCED || !txt){ el.textContent = txt || ""; el.classList.remove("typing"); if(onDone) onDone(); return; }
+  var i = 0, step = txt.length > 220 ? 6 : 2, finished = false, timer = null;
+  function finish(){ if(finished) return; finished = true;
+    if(timer){ clearInterval(timer); }
+    el.textContent = txt; el.classList.remove("typing"); if(onDone) onDone(); }
+  el.addEventListener("click", finish);
+  timer = setInterval(function(){
+    i += step; el.textContent = txt.slice(0, i);
+    if(i >= txt.length) finish();
+  }, 10);
+  msTypeTimers.push(timer);
+}
+function msClearType(){ msTypeTimers.forEach(function(t){ clearInterval(t); }); msTypeTimers = []; }
+function msScoreCount(root){
+  if(!root) return;
+  var el = root.querySelector(".scorebig"); if(!el || !el.childNodes[0]) return;
+  var target = parseInt(el.childNodes[0].nodeValue, 10);
+  if(isNaN(target) || DJ_REDUCED || target === 0) return;
+  var t0 = null;
+  function frame(ts){
+    if(!t0) t0 = ts;
+    var p = Math.min(1, (ts - t0) / 400);
+    el.childNodes[0].nodeValue = String(Math.round(target * (1 - Math.pow(1 - p, 2))));
+    if(p < 1) requestAnimationFrame(frame); else el.childNodes[0].nodeValue = String(target);
+  }
+  requestAnimationFrame(frame);
+}
+function msStaggerWhy(root){
+  if(!root) return;
+  root.querySelectorAll(".whyitem").forEach(function(w, i){
+    w.classList.add("ms-stagger"); w.style.animationDelay = (i*60)+"ms";
+  });
+}
+
 var toastT=null;
 function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("on");},2600); }
 function sheet(html){ $("sheet").innerHTML=html; $("overlay").classList.add("on"); }
