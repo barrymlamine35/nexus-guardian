@@ -1,4 +1,5 @@
 "use strict";
+var devopsQcmOrders = {}; /* ordre mélangé des QCM, par leçon — vidé quand on quitte la leçon */
 function devopsListOf(section){ return section==="docker" ? DEVOPS_DOCKER : (section==="k8s" ? DEVOPS_K8S : (section==="gitlab" ? DEVOPS_GITLAB : DEVOPS_SECOPS)); }
 function devopsSectionMeta(section){ for(var i=0;i<DEVOPS_SECTIONS.length;i++){ if(DEVOPS_SECTIONS[i].key===section) return DEVOPS_SECTIONS[i]; } return DEVOPS_SECTIONS[0]; }
 function devopsCountOf(section){ var n=0; devopsListOf(section).forEach(function(l){ if(S.devops.done[l.id]) n++; }); return n; }
@@ -39,7 +40,7 @@ function renderDevOps(){
   /* ---- écran leçon ---- */
   if(devopsScreen==="lesson" && devopsLessonId){
     if(isGuest()){
-      devopsScreen = "map"; devopsLessonId = null; devopsAnswer = null; devopsOrder = []; devopsOrderDone = false;
+      delete devopsQcmOrders[devopsLessonId]; devopsScreen = "map"; devopsLessonId = null; devopsAnswer = null; devopsOrder = []; devopsOrderDone = false;
       renderDevOps();
       demoLockSheet("DevOps");
       return;
@@ -64,7 +65,7 @@ function renderDevOps(){
         if(L.ex.type==="qcm"){
           if(devopsAnswer===null){
             html += '<div class="jopts">';
-            L.ex.opts.forEach(function(o, oi){ html += '<button data-dvopt="'+oi+'">'+esc(o)+'</button>'; });
+            qcmOrderFor(devopsQcmOrders, L.id, L.ex.opts.length).forEach(function(oi){ html += '<button data-dvopt="'+oi+'">'+esc(L.ex.opts[oi])+'</button>'; });
             html += '</div>';
           } else {
             var goodQ = devopsAnswer===L.ex.ok;
@@ -95,7 +96,7 @@ function renderDevOps(){
       root.innerHTML = html;
       dvTermMount(L);
       root.querySelectorAll(".reward .rv").forEach(function(el){ djCountUp(el); });
-      $("dvBack").addEventListener("click", function(){ devopsScreen="list"; devopsLessonId=null; devopsAnswer=null; devopsOrder=[]; devopsOrderDone=false; renderDevOps(); });
+      $("dvBack").addEventListener("click", function(){ delete devopsQcmOrders[L.id]; devopsScreen="list"; devopsLessonId=null; devopsAnswer=null; devopsOrder=[]; devopsOrderDone=false; renderDevOps(); });
       root.querySelectorAll("[data-dvopt]").forEach(function(b){
         b.addEventListener("click", function(){
           var oi = +b.getAttribute("data-dvopt");
@@ -118,9 +119,9 @@ function renderDevOps(){
         if(pct2>=100) sndOk(); else sndBad();
         renderDevOps(); window.scrollTo(0,0);
       });
-      var nx = $("dvNext"); if(nx) nx.addEventListener("click", function(){ devopsLessonId = LIST[li+1].id; devopsAnswer = null; devopsOrder = []; devopsOrderDone = false; sndTap(); renderDevOps(); window.scrollTo(0,0); });
-      var dn = $("dvDone"); if(dn) dn.addEventListener("click", function(){ devopsScreen="list"; devopsLessonId=null; devopsAnswer=null; devopsOrder=[]; devopsOrderDone=false; renderDevOps(); window.scrollTo(0,0); });
-      var ls = $("dvList"); if(ls) ls.addEventListener("click", function(){ devopsScreen="list"; devopsLessonId=null; devopsAnswer=null; devopsOrder=[]; devopsOrderDone=false; renderDevOps(); });
+      var nx = $("dvNext"); if(nx) nx.addEventListener("click", function(){ delete devopsQcmOrders[L.id]; devopsLessonId = LIST[li+1].id; devopsAnswer = null; devopsOrder = []; devopsOrderDone = false; sndTap(); renderDevOps(); window.scrollTo(0,0); });
+      var dn = $("dvDone"); if(dn) dn.addEventListener("click", function(){ delete devopsQcmOrders[L.id]; devopsScreen="list"; devopsLessonId=null; devopsAnswer=null; devopsOrder=[]; devopsOrderDone=false; renderDevOps(); window.scrollTo(0,0); });
+      var ls = $("dvList"); if(ls) ls.addEventListener("click", function(){ delete devopsQcmOrders[L.id]; devopsScreen="list"; devopsLessonId=null; devopsAnswer=null; devopsOrder=[]; devopsOrderDone=false; renderDevOps(); });
       return;
     }
   }
