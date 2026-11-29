@@ -29,6 +29,7 @@ function show(view){
   if(view==="dojo") renderDojo();
   if(view==="devops") renderDevOps();
   if(view==="soc") renderSoc();
+  if(view==="cloudlessons") renderCloudLessons();
   if(view==="missions") renderMissions();
   if(view==="profil") renderProfil();
   if(view==="menu") renderMenu();
