@@ -124,6 +124,7 @@ var PARCOURS = [
 ];
 var CARD_INTERVALS = [1,3,7,14,30];
 var packTab = "home", packScenId = null, packScenAnswer = null, packCardFilter = "due", packCardIdx = 0, packCardFlipped = false, pkSkipEnter = false;
+var packScenOrders = {}; /* ordre mélangé des scénarios, par scénario — vidé quand on quitte le scénario */
 var packExam = null;
 function cardState(id){
   if(!S.pack.cards[id]) S.pack.cards[id] = { lv:0, due:0, n:0 };
@@ -142,7 +143,7 @@ function cardListForFilter(){
 function scenDoneCount(){ return Object.keys(S.pack.scen).length; }
 function cardsReviewedCount(){ return Object.keys(S.pack.cards).filter(function(k){ return S.pack.cards[k].n>0; }).length; }
 function openScenInPack(scenId){
-  packTab = "scen"; packScenId = scenId; packScenAnswer = null;
+  packTab = "scen"; packScenId = scenId; delete packScenOrders[scenId]; packScenAnswer = null;
   show("pack");
 }
 function openCardInPack(cardId){

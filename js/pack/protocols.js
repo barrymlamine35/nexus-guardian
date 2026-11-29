@@ -270,7 +270,7 @@ function renderPack(){
       html += '<div class="alertcard pk-enter"><span class="tag soc">'+sc.id+' · '+esc(sc.t)+'</span>'+(SCEN_ORIGIN[sc.id] ? '<br><span class="origin">Vu dans la Mission 1 — variante '+SCEN_ORIGIN[sc.id]+'</span>' : '')+'<div class="body" style="font-size:15.5px;margin-top:8px">'+sc.sit+'</div>';
       if(packScenAnswer===null){
         html += '<div class="jopts">';
-        sc.opts.forEach(function(o, oi){ html += '<button data-so="'+oi+'">'+esc(o)+'</button>'; });
+        qcmOrderFor(packScenOrders, sc.id, sc.opts.length).forEach(function(oi){ html += '<button data-so="'+oi+'">'+esc(sc.opts[oi])+'</button>'; });
         html += '</div>';
       } else {
         var good = packScenAnswer===sc.ok;
@@ -279,7 +279,7 @@ function renderPack(){
       }
       html += '</div>';
       root.innerHTML = html;
-      $("pkBack").addEventListener("click", function(){ packScenId = null; packScenAnswer = null; renderPack(); });
+      $("pkBack").addEventListener("click", function(){ delete packScenOrders[packScenId]; packScenId = null; packScenAnswer = null; renderPack(); });
       root.querySelectorAll("[data-so]").forEach(function(b){
         b.addEventListener("click", function(){
           var oi = +b.getAttribute("data-so");
@@ -302,7 +302,7 @@ function renderPack(){
         });
       });
       var cl = $("pkCardLink"); if(cl) cl.addEventListener("click", function(){ openCardInPack(sc.card); });
-      var sl2 = $("pkScenList"); if(sl2) sl2.addEventListener("click", function(){ packScenId = null; packScenAnswer = null; renderPack(); });
+      var sl2 = $("pkScenList"); if(sl2) sl2.addEventListener("click", function(){ delete packScenOrders[packScenId]; packScenId = null; packScenAnswer = null; renderPack(); });
       return;
     }
     html += '<div class="ghead"><button class="quit" id="pkBack" aria-label="Retour">‹</button><div class="ttl">Scénarios éclair</div></div>';
@@ -317,7 +317,7 @@ function renderPack(){
     root.innerHTML = html;
     $("pkBack").addEventListener("click", function(){ packTab="home"; renderPack(); });
     root.querySelectorAll("[data-scen]").forEach(function(b){
-      b.addEventListener("click", function(){ packScenId = b.getAttribute("data-scen"); packScenAnswer = null; sndTap(); renderPack(); window.scrollTo(0,0); });
+      b.addEventListener("click", function(){ packScenId = b.getAttribute("data-scen"); delete packScenOrders[packScenId]; packScenAnswer = null; sndTap(); renderPack(); window.scrollTo(0,0); });
     });
     return;
   }
@@ -406,7 +406,7 @@ function renderPack(){
   }
 }
 function startPackExam(){
-  packExam = { idx:0, answers:{}, fwOrder:[], phase:"q" };
+  packExam = { idx:0, answers:{}, fwOrder:[], phase:"q", qOrder:{} };
   packTab = "exam";
   show("pack");
 }
@@ -415,10 +415,11 @@ function renderPackExam(root){
   if(!packExam){ packTab = "home"; renderPack(); return; }
   if(packExam.phase==="q"){
     var q = EXAMQ[packExam.idx];
+    var qOrd = qcmOrderFor(packExam.qOrder, packExam.idx, q.opts.length);
     html += '<div class="ghead"><button class="quit" id="pkBack" aria-label="Quitter">✕</button><div class="ttl">Mini-examen blanc</div></div>';
     html += '<div class="stepct">Question '+(packExam.idx+1)+' / 10 · Sans aide, comme le jour J</div><div class="progressline"><i style="width:'+Math.round(100*packExam.idx/11)+'%"></i></div>';
     html += '<div class="alertcard pk-enter"><div class="jq">'+q.q+'</div><div class="jopts">';
-    q.opts.forEach(function(o, oi){ html += '<button data-eq="'+oi+'"'+(packExam.answers[packExam.idx]===oi?' style="border-color:var(--cyan);background:rgba(0,209,255,.10)"':'')+'>'+String.fromCharCode(65+oi)+'. '+esc(o)+'</button>'; });
+    qOrd.forEach(function(oi, pos){ html += '<button data-eq="'+oi+'"'+(packExam.answers[packExam.idx]===oi?' style="border-color:var(--cyan);background:rgba(0,209,255,.10)"':'')+'>'+String.fromCharCode(65+pos)+'. '+esc(q.opts[oi])+'</button>'; });
     html += '</div></div>';
     html += '<button class="btn primary big" id="pkEqNext" style="margin-top:12px" '+(packExam.answers[packExam.idx]===undefined?"disabled":"")+'>'+(packExam.idx>=9 ? "Passer à la simulation pare-feu" : "Question suivante")+'</button>';
     root.innerHTML = html;
@@ -475,9 +476,11 @@ function renderPackExam(root){
     + '<p style="margin:8px 0 0">Simulation : 1 point par règle bien placée, 1 point pour la règle par défaut en dernier. Ordre attendu : web DMZ autorisé (443), RDP refusé, navigation employés autorisée, refus par défaut en dernier.</p></div>';
   html += '<div class="reward djpop"><div class="rw"><div class="rv" style="color:var(--cyan)">+30 XP</div><div class="rl">SOC</div></div><div class="rw"><div class="rv" style="color:var(--orange)">+15</div><div class="rl">Crédits</div></div></div>';
   html += '<div class="card"><h3>Corrections — et la carte à revoir pour chaque question</h3>';
+  /* Lettres affichées = positions mélangées vues par le joueur, pas les index d'origine. */
+  var pkDispLetter = function(qi, orig){ var o = packExam.qOrder && packExam.qOrder[qi]; return String.fromCharCode(65 + (o ? o.indexOf(orig) : orig)); };
   EXAMQ.forEach(function(q, i){
     var mine = packExam.answers[i], good = mine===q.ok;
-    html += whyRow(good, good?"ok":"ko", "Q"+(i+1)+" — "+q.q, "Bonne réponse : "+String.fromCharCode(65+q.ok)+". "+q.opts[q.ok]+(good ? "" : " · Ta réponse : "+(mine===undefined?"—":String.fromCharCode(65+mine)+". "+q.opts[mine]))+" "+q.why)
+    html += whyRow(good, good?"ok":"ko", "Q"+(i+1)+" — "+q.q, "Bonne réponse : "+pkDispLetter(i, q.ok)+". "+q.opts[q.ok]+(good ? "" : " · Ta réponse : "+(mine===undefined?"—":pkDispLetter(i, mine)+". "+q.opts[mine]))+" "+q.why)
       + '<div style="margin:2px 0 10px"><button class="btn" data-review-card="'+q.card+'">Revoir la carte '+q.card+'</button></div>';
   });
   html += '</div>';
