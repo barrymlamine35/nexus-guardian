@@ -10,7 +10,7 @@ function campChaptersDone(){ var n=0; if(atlasDone()) n++; if(S.campaign.done.cl
 function finaleUnlocked(){ return atlasDone() && S.campaign.done.clinique && S.campaign.done.mairie; }
 var CAMP_SCENARIOS = {
   clinique:{ org:"clinique", orgName:"Clinique Saint-Roch", title:"Chapitre 2 — La Clinique Saint-Roch",
-    intro:"Saint-Roch ne peut pas « éteindre et attendre » : les urgences tournent jour et nuit. Même console, mêmes réflexes qu'à Atlas — mais chaque décision pèse sur des soins en cours. Amara : « Là-bas, protéger ne veut jamais dire tout bloquer. »",
+    intro:"Saint-Roch ne peut pas « éteindre et attendre » : les urgences tournent jour et nuit. Même console, mêmes réflexes qu'à Atlas — mais chaque décision pèse sur des soins en cours. Meckuine Barry : « Là-bas, protéger ne veut jamais dire tout bloquer. »",
     questions:[
       { q:"Serveur d'imagerie, 21 h 40 : des centaines de fichiers se renomment en quelques minutes et une note de rançon apparaît sur le partage. Les urgences, elles, tournent sur un autre système.",
         opts:["Redémarrer le serveur d'imagerie pour « casser » le chiffrement", "Isoler le serveur d'imagerie du réseau, préserver les preuves et vérifier les sauvegardes avant tout", "Attendre la fin de la nuit : l'imagerie peut attendre"],
@@ -51,7 +51,7 @@ var CAMP_SCENARIOS = {
         ok:1, why:"Voyage impossible : la présence de l'agent prouve seulement qu'il n'a pas voyagé — pas que son compte est sain. On escalade, on vérifie, on force la réinitialisation si besoin.", t:[-6,6,-8] }
     ] },
   finale:{ org:"finale", orgName:"Nexus City — les trois organisations", title:"Finale — La nuit d'ÉCLIPSE",
-    intro:"Même nuit, même heure : Atlas, Saint-Roch et la Mairie s'allument en même temps sur la console d'Aegis. ÉCLIPSE frappe les trois organisations que tu as protégées — ou essayé de protéger. Amara : « On applique ce qu'on a appris. Organisation par organisation. »",
+    intro:"Même nuit, même heure : Atlas, Saint-Roch et la Mairie s'allument en même temps sur la console d'Aegis. ÉCLIPSE frappe les trois organisations que tu as protégées — ou essayé de protéger. Meckuine Barry : « On applique ce qu'on a appris. Organisation par organisation. »",
     questions:[
       { q:"22 h 03 : un scan massif bombarde les trois organisations en même temps. Beaucoup de bruit, partout. Pendant ce temps, un journal signale une unique connexion réussie, discrète, sur un compte de la mairie.",
         opts:["Concentrer toute l'équipe sur le scan : c'est le plus gros signal", "Traiter le scan à l'entrée, et regarder d'abord la connexion réussie discrète : le bruit sert souvent de diversion", "Éteindre les trois organisations par précaution"],
