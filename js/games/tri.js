@@ -4,8 +4,8 @@ var tri = null, triTimer = null;
 function startTri(resume, opts){
   opts = opts || {};
   var gid = (resume && resume.data && resume.data.gameId) || opts.gameId || "tri";
-  var variants = opts.variants || (gid==="tri2" ? A2_TRI_VARIANTS : TRI_VARIANTS);
-  var alertsFn = opts.alertsFn || (gid==="tri2" ? a2AlertsForVariant : alertsForVariant);
+  var variants = opts.variants || (gid==="tri3" ? A3_TRI_VARIANTS : gid==="tri2" ? A2_TRI_VARIANTS : TRI_VARIANTS);
+  var alertsFn = opts.alertsFn || (gid==="tri3" ? a3AlertsForVariant : gid==="tri2" ? a2AlertsForVariant : alertsForVariant);
   tri = resume && resume.data ? resume.data : { idx:0, answers:[], seen:[], hintUsed:[], justAnswers:{}, hintCount:0, variant:(S.plays[gid] % 3), start:Date.now(), elapsed:0 };
   if(tri.variant===undefined) tri.variant = 0;
   if(!tri.justAnswers) tri.justAnswers = {};
@@ -56,7 +56,7 @@ function renderTriStep(){
   if(S.examMode){
     html += '<div class="examoff">Mode Examen actif — indices désactivés pour cette mission.</div>';
   } else {
-    html += '<button class="hintbtn" id="triHint">Indice d\'Amara — '+(tri.hintCount===0 ? '<b>aide essentielle gratuite</b>' : '<b>15 crédits</b>')+'</button><div class="hintbox" id="triHintBox">« <span class="ms-tw" id="triHintTw">'+(tri.hintUsed[tri.idx]?a.hint:'')+'</span> »</div>';
+    html += '<button class="hintbtn" id="triHint">Indice de Meckuine Barry — '+(tri.hintCount===0 ? '<b>aide essentielle gratuite</b>' : '<b>15 crédits</b>')+'</button><div class="hintbox" id="triHintBox">« <span class="ms-tw" id="triHintTw">'+(tri.hintUsed[tri.idx]?a.hint:'')+'</span> »</div>';
   }
   $("view-tri").innerHTML = html;
   $("triQuit").addEventListener("click", quitGame);
@@ -136,7 +136,7 @@ function finishTri(timeout){
     if(a.jq) extra = tri.justAnswers && tri.justAnswers[i] ? " Justification : la bonne preuve a été citée." : " Justification : la preuve citée n'était pas la décisive — relis les détails.";
     why += whyRow(good, good?"ok":"ko", (i+1)+". "+a.t+" — toi : "+lbl, a.why + extra);
   });
-  if(chain===3) why += '<p style="color:var(--mut);font-size:14px">Les alertes 5, 6 et 7 ne sont pas trois problèmes séparés : reliées, elles forment <b style="color:var(--txt)">un seul incident</b> — force brute, compromission, puis exfiltration.</p>';
+  if(chain===3) why += '<p style="color:var(--mut);font-size:14px">Les alertes 5, 6 et 7 ne sont pas trois problèmes séparés : reliées, elles forment <b style="color:var(--txt)">un seul incident</b> — '+(tri.gameId==="tri3" ? 'connexions répétées hors horaires, connexion réussie depuis la même IP, puis transferts réguliers vers l\'extérieur.' : 'force brute, compromission, puis exfiltration.')+'</p>';
   if(capped) why += '<p style="color:var(--red);font-weight:700;font-size:14px">Note plafonnée : une alerte critique de la chaîne d\'attaque est restée sans réponse.</p>';
   var seenCount = tri.seen.filter(Boolean).length;
   finishMission._newDex = [];
@@ -163,6 +163,14 @@ function finishTri(timeout){
          lieu de « Force brute » ; les alertes 0 et 7 gardent leurs
          déblocages existants (sauvegarde, cheval de Troie). */
       if(chain===3 && unlockDex("exfil")) finishMission._newDex.push("exfil");
+      if(tri.answers[0]==="fp" && unlockDex("backup")) finishMission._newDex.push("backup");
+      if(tri.answers[7]==="vp" && unlockDex("trojan")) finishMission._newDex.push("trojan");
+    } else if(tri.gameId==="tri3"){
+      /* Acte 3 (spec §6.7) : la chaîne débloque « Exfiltration lente »
+         au lieu de « Force brute » — les petits transferts réguliers
+         sont la signature ; les alertes 0 et 7 gardent leurs
+         déblocages existants (sauvegarde, cheval de Troie). */
+      if(chain===3 && unlockDex("lowslow")) finishMission._newDex.push("lowslow");
       if(tri.answers[0]==="fp" && unlockDex("backup")) finishMission._newDex.push("backup");
       if(tri.answers[7]==="vp" && unlockDex("trojan")) finishMission._newDex.push("trojan");
     } else {

@@ -225,10 +225,10 @@ function renderM1A(){
   if(m1.step==="intro"){
     html += '<div class="ghead"><div class="ttl">Atlas Logistics — entrepôt de nuit</div></div>';
     html += '<div class="clock">03:12</div><p class="sub" style="text-align:center">Écran noir, bruit d\'entrepôt au loin. Ton téléphone vibre. Tu as 45 minutes de temps de jeu (accéléré) avant la relève de 04h00.</p>';
-    html += '<div class="card"><div class="mentor"><div class="ava">AK</div><div><div class="who">Cdt. Amara Keïta — appel entrant</div><div class="txt">« <span class="ms-tw typing" id="m1Tw"></span> »</div></div></div></div>';
+    html += '<div class="card"><div class="mentor"><div class="ava">MB</div><div><div class="who">Cdt. Meckuine Barry — appel entrant</div><div class="txt">« <span class="ms-tw typing" id="m1Tw"></span> »</div></div></div></div>';
     html += '<button class="btn primary big" id="m1Go">Décrocher — voir les trois alertes</button>';
     $("view-cold").innerHTML = html;
-    msTypeEl($("m1Tw"), 'Recrue ? Désolée pour l\'heure. Atlas Logistics, entrepôt de nuit. Trois alertes viennent de tomber. Dis-moi par laquelle tu commencerais.');
+    msTypeEl($("m1Tw"), 'Darkman ? Désolé pour l\'heure. Atlas Logistics, entrepôt de nuit. Trois alertes viennent de tomber. Dis-moi par laquelle tu commencerais.');
     $("m1Go").addEventListener("click", function(){ m1.step="tri"; sndTap(); renderM1(); });
     return;
   }
@@ -241,9 +241,9 @@ function renderM1A(){
     html += nightBarHtml();
     html += '<div class="stepct">Phase 2 · Corrélation — d\'où vient ce PowerShell ?</div>';
     if(m1.tri.classified[0] !== "fp"){
-      html += '<div class="card"><div class="mentor"><div class="ava">AK</div><div><div class="who">Cdt. Amara Keïta</div><div class="txt">« <span class="ms-tw typing" id="m1Tw"></span> »</div></div></div></div>';
+      html += '<div class="card"><div class="mentor"><div class="ava">MB</div><div><div class="who">Cdt. Meckuine Barry</div><div class="txt">« <span class="ms-tw typing" id="m1Tw"></span> »</div></div></div></div>';
     }
-    html += '<div class="card"><div class="mentor"><div class="ava">AK</div><div><div class="who">Cdt. Amara Keïta</div><div class="txt">« <span class="ms-tw typing" id="m1TwB"></span> »</div></div></div></div>';
+    html += '<div class="card"><div class="mentor"><div class="ava">MB</div><div><div class="who">Cdt. Meckuine Barry</div><div class="txt">« <span class="ms-tw typing" id="m1TwB"></span> »</div></div></div></div>';
     html += '<div class="alertcard"><span class="tag">Alerte SIEM — détail</span><div class="at">PowerShell encodé lancé depuis Office</div><div class="meta"><span>Source : <b>CE-07</b></span><span>Heure : <b>03:09</b></span></div><div class="details on">Processus parent de powershell.exe : <b style="color:var(--txt)">WINWORD.EXE</b>. Un document Word a lancé PowerShell. Reste à trouver le document — et comment il est arrivé.</div></div>';
     html += '<h2 style="margin-bottom:2px">Journal de la nuit</h2><div class="jlog">';
     M1_JOURNAL.filter(function(j){ return !j.late; }).forEach(function(j){
@@ -274,7 +274,7 @@ function renderM1A(){
     html += m1Head("Mission 1 — Alerte à 03h12");
     html += nightBarHtml();
     html += '<div class="stepct">Phase 2 · Corrélation</div>';
-    html += '<div class="card"><div class="mentor"><div class="ava">AK</div><div><div class="who">Cdt. Amara Keïta</div><div class="txt">« <span class="ms-tw typing" id="m1Tw"></span> »</div></div></div></div>';
+    html += '<div class="card"><div class="mentor"><div class="ava">MB</div><div><div class="who">Cdt. Meckuine Barry</div><div class="txt">« <span class="ms-tw typing" id="m1Tw"></span> »</div></div></div></div>';
     html += '<div class="jq">Quel indice relie l\'e-mail de 22:41 à l\'alerte de 03:09 ?</div><div class="jopts">'
       + '<button data-cq2="0">Le processus parent de PowerShell est WINWORD.EXE, et le document joint à cet e-mail a été ouvert sur CE-07</button>'
       + '<button data-cq2="1">L\'alerte PowerShell est la plus récente des trois</button>'
@@ -296,7 +296,7 @@ function renderM1A(){
     html += nightBarHtml();
     html += '<div class="stepct">Phase 3 · Décision n°1 — le chrono tourne</div>';
     html += '<div class="card"><div class="mentor"><div class="ava">IR</div><div><div class="who">Inès Roussel — Exploitation, au téléphone</div><div class="txt">« <span class="ms-tw typing" id="m1Tw"></span> »</div></div></div></div>';
-    html += '<div class="card"><div class="mentor"><div class="ava">AK</div><div><div class="who">Cdt. Amara Keïta</div><div class="txt">« <span class="ms-tw typing" id="m1TwB"></span> »</div></div></div></div>';
+    html += '<div class="card"><div class="mentor"><div class="ava">MB</div><div><div class="who">Cdt. Meckuine Barry</div><div class="txt">« <span class="ms-tw typing" id="m1TwB"></span> »</div></div></div></div>';
     html += '<div class="timer" id="m1D1Timer" style="text-align:center;font-size:20px">1:00</div>';
     html += '<div class="timetrack"><i id="m1D1Bar" style="width:100%"></i></div>';
     html += '<div class="jq">CE-07 exécute du code inconnu et parle à un domaine créé il y a deux jours. Tu fais quoi ?</div><div class="jopts">'
@@ -355,7 +355,7 @@ function renderM1A(){
     html += nightBarHtml();
     html += '<div class="stepct">Phase 4 · Enquête — qui d\'autre est touché ?</div>';
     html += '<div class="card"><div class="mentor"><div class="ava">JM</div><div><div class="who">Joël Mbaye — quai 4, au téléphone</div><div class="txt">« Allô ? C\'est Joël, quai 4. Mon terminal rame depuis tout à l\'heure. Oui, j\'ai ouvert un document de paie… Il y a un problème ? »</div></div></div></div>';
-    html += '<div class="card"><div class="mentor"><div class="ava">AK</div><div><div class="who">Cdt. Amara Keïta</div><div class="txt">« Bien. Maintenant : qui d\'autre a reçu ce message ? »</div></div></div></div>';
+    html += '<div class="card"><div class="mentor"><div class="ava">MB</div><div><div class="who">Cdt. Meckuine Barry</div><div class="txt">« Bien. Maintenant : qui d\'autre a reçu ce message ? »</div></div></div></div>';
     html += '<h2 style="margin-bottom:2px">Journal de la nuit — vue élargie</h2><div class="jlog">';
     M1_JOURNAL.forEach(function(j){
       html += '<div class="jl'+(j.late?' newrow':'')+'"><b>'+j.time+'</b><span>'+j.src+' — '+j.txt+'</span></div>';
@@ -382,7 +382,7 @@ function renderM1A(){
     html += m1Head("Mission 1 — Alerte à 03h12");
     html += nightBarHtml();
     html += '<div class="stepct">Phase 5 · Éradication — dans quel ordre ?</div>';
-    html += '<div class="card"><div class="mentor"><div class="ava">AK</div><div><div class="who">Cdt. Amara Keïta</div><div class="txt">« On ne restaure pas tant qu\'on n\'a pas compris comment il compte revenir. »</div></div></div></div>';
+    html += '<div class="card"><div class="mentor"><div class="ava">MB</div><div><div class="who">Cdt. Meckuine Barry</div><div class="txt">« On ne restaure pas tant qu\'on n\'a pas compris comment il compte revenir. »</div></div></div></div>';
     html += '<p class="sub">L\'enquête a trouvé la persistance : un compte de service exposé et une tâche planifiée « MajService » qui relancerait l\'attaque. Touche les actions dans l\'ordre où tu les ferais.</p>';
     M1_ERAD.forEach(function(a){
       var pos = m1.eradOrder.indexOf(a.id);
@@ -494,7 +494,7 @@ function finishM1A(){
   } else {
     fb.push({ ok:true, cls:"ok", title:"Message à la direction", txt:"Cinq lignes factuelles : le fait vérifié, l'impact métier, l'étendue, la demande, et ce qu'on ne sait pas encore. C'est exactement le format qu'attend une direction à 4 h du matin." });
   }
-  fb.push({ ok:true, cls:"ok", title:"Cdt. Amara Keïta", txt:"« Tu as compris quelque chose et tu as agi : c'est ça, le métier. Bienvenue chez Aegis. »" });
+  fb.push({ ok:true, cls:"ok", title:"Cdt. Meckuine Barry", txt:"« Tu as compris quelque chose et tu as agi : c'est ça, le métier. Bienvenue chez Aegis. »" });
   finishM1("A", "Mission 1 — Alerte à 03h12 · Variante A", score, [
     { label:"Détection", got:detection, max:25 },
     { label:"Réaction", got:reaction, max:25 },
@@ -512,7 +512,7 @@ function renderM1V(){
     html += '<div class="clock">03:12</div><p class="sub" style="text-align:center">'+d.org+'. Tu as 45 minutes de temps de jeu (accéléré) avant la relève de 04h00.</p>';
     html += '<div class="card"><span class="tag soc">Mission 1</span><h3 style="margin-top:8px;font-size:19px">'+d.title+'</h3><p style="color:var(--txt)">'+d.intro+'</p></div>';
     html += '<div class="card"><div class="mentor"><div class="ava">'+(m1.variant==="B"?"NP":"KM")+'</div><div><div class="who">'+d.charName+'</div><div class="txt">« '+d.charQuote+' »</div></div></div>'
-      + (d.charReply ? '<div class="mentor" style="margin-top:10px"><div class="ava">AK</div><div><div class="who">Cdt. Amara Keïta</div><div class="txt">« <span class="ms-tw typing" id="m1Tw"></span> »</div></div></div>' : '')
+      + (d.charReply ? '<div class="mentor" style="margin-top:10px"><div class="ava">MB</div><div><div class="who">Cdt. Meckuine Barry</div><div class="txt">« <span class="ms-tw typing" id="m1Tw"></span> »</div></div></div>' : '')
       + '</div>';
     html += '<button class="btn primary big" id="m1Go">Voir les trois alertes</button>';
     $("view-cold").innerHTML = html;
@@ -610,7 +610,7 @@ function finishM1V(){
     if(m1.vdec1===0) fb.push({ ok:false, cls:"mid", title:"Propagation", txt:"Deux autres postes étaient déjà touchés : la segmentation du segment Bureaux aurait borné l'incident dès le départ." });
     if(m1.vdec2===2) fb.push({ ok:false, cls:"mid", title:"Culture du signalement", txt:"Kevin avait bien fait de prévenir. Le blâme apprend aux gens à se taire — et un SOC sans signalements est un SOC aveugle." });
   }
-  fb.push({ ok:true, cls:"ok", title:"Cdt. Amara Keïta", txt:"« Tu as compris quelque chose et tu as agi : c'est ça, le métier. Bienvenue chez Aegis. »" });
+  fb.push({ ok:true, cls:"ok", title:"Cdt. Meckuine Barry", txt:"« Tu as compris quelque chose et tu as agi : c'est ça, le métier. Bienvenue chez Aegis. »" });
   finishM1(m1.variant, "Mission 1 — "+d.title, score, [
     { label:"Détection", got:detection, max:25 },
     { label:"Réaction", got:reaction, max:25 },
@@ -664,7 +664,7 @@ function finishM1(variant, title, score, axes, fb, cards, examKey){
   axes.forEach(function(b){
     html += '<div class="breakrow"><div class="bl"><span>'+b.label+'</span><span>'+b.got+' / '+b.max+'</span></div><div class="breakbar"><i style="width:'+Math.round(100*b.got/b.max)+'%"></i></div></div>';
   });
-  html += '<p style="margin:8px 0 0">Paliers : 85 et plus, excellent · 70 à 84, solide · 50 à 69, à consolider · moins de 50, à retenter. Une réussite avec plusieurs aides fait avancer l\'histoire, mais ne compte pas comme preuve de maîtrise — les aides utilisées sont affichées ici : <b style="color:var(--txt)">'+(S.examMode ? "aucune (Mode Examen)" : "aide essentielle d\'Amara intégrée au guidage")+'</b>.</p></div>';
+  html += '<p style="margin:8px 0 0">Paliers : 85 et plus, excellent · 70 à 84, solide · 50 à 69, à consolider · moins de 50, à retenter. Une réussite avec plusieurs aides fait avancer l\'histoire, mais ne compte pas comme preuve de maîtrise — les aides utilisées sont affichées ici : <b style="color:var(--txt)">'+(S.examMode ? "aucune (Mode Examen)" : "aide essentielle de Meckuine Barry intégrée au guidage")+'</b>.</p></div>';
   html += '<div class="reward djpop"><div class="rw"><div class="rv" style="color:var(--cyan)">+'+xp+' XP</div><div class="rl">SOC'+(first?' · 1re fois ×1,5':'')+'</div></div><div class="rw"><div class="rv" style="color:var(--orange)">+'+credits+'</div><div class="rl">Crédits</div></div></div>';
   newCards.forEach(function(id){
     var cd = DEXDATA.filter(function(x){ return x.id===id; })[0];

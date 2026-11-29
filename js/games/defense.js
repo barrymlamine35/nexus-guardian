@@ -19,18 +19,27 @@ var A2_NODES = [
   { t:"Serveurs de recherche", s:"thèses · données" },
   { t:"Scolarité", s:"inscriptions · frais" }
 ];
+/* Acte 4 — Aéroport de Nexus City (spec §10.10). */
+var A4_NODES = [
+  { t:"Trafic entrant", s:"passagers · compagnies · attaquants" },
+  { t:"Billetterie en ligne", s:"billets · embarquement" },
+  { t:"Messagerie", s:"compagnies · agents" },
+  { t:"Salles d'embarquement", s:"écrans · bornes" },
+  { t:"Serveurs de billetterie", s:"réservations · données passagers" },
+  { t:"Accueil", s:"enregistrement · bagages" }
+];
 var def = null;
 function startDefense(resume, opts){
   opts = opts || {};
   var gid = (resume && resume.data && resume.data.gameId) || opts.gameId || "defense";
-  var variants = opts.variants || (gid==="defense2" ? A2_DEF_VARIANTS : DEF_VARIANTS);
-  var wavesFn = opts.wavesFn || (gid==="defense2" ? a2WavesForVariant : wavesForVariant);
+  var variants = opts.variants || (gid==="def4" ? A4_DEF_VARIANTS : gid==="defense2" ? A2_DEF_VARIANTS : DEF_VARIANTS);
+  var wavesFn = opts.wavesFn || (gid==="def4" ? a4WavesForVariant : gid==="defense2" ? a2WavesForVariant : wavesForVariant);
   def = resume && resume.data ? resume.data : { placed:{}, selTool:null, hintUsed:false, variant:(S.plays[gid] % 3), start:Date.now() };
   if(def.variant===undefined) def.variant = 0;
   if(!def.start) def.start = Date.now();
   def.gameId = gid;
   def.variants = variants;
-  def.nodes = opts.nodes || (gid==="defense2" ? A2_NODES : DEF_NODES);
+  def.nodes = opts.nodes || (gid==="def4" ? A4_NODES : gid==="defense2" ? A2_NODES : DEF_NODES);
   def.waves = wavesFn(def.variant);
   S.inProgress = { game:gid, data:def }; save();
   show("defense");
@@ -70,7 +79,7 @@ function renderDefense(running){
   if(S.examMode){
     html += '<div class="examoff">Mode Examen actif — indices désactivés pour cette mission.</div>';
   } else {
-    html += '<button class="hintbtn" id="defHint">Indice d\'Amara — <b>aide essentielle gratuite</b></button><div class="hintbox" id="defHintBox">« <span class="ms-tw" id="defHintTw">'+(def.hintUsed?'Chaque équipement a sa place : le WAF protège le Web, le VLAN cloisonne l\'interne, le pare-feu garde les entrées. Un IDS voit tout… mais ne bloque rien tout seul.':'')+'</span> »</div>';
+    html += '<button class="hintbtn" id="defHint">Indice de Meckuine Barry — <b>aide essentielle gratuite</b></button><div class="hintbox" id="defHintBox">« <span class="ms-tw" id="defHintTw">'+(def.hintUsed?'Chaque équipement a sa place : le WAF protège le Web, le VLAN cloisonne l\'interne, le pare-feu garde les entrées. Un IDS voit tout… mais ne bloque rien tout seul.':'')+'</span> »</div>';
   }
   html += '<div id="waveZone"></div>';
   html += '<button class="btn primary big" id="defLaunch" style="margin-top:14px" '+(running?'disabled':'')+'>Lancer les vagues de trafic</button>';
@@ -194,8 +203,10 @@ function finishDefense(outcomes, service){
   ], why, function(){
     /* Acte 2 : le doc ne prévoit aucune fiche Cyberdex propre à la
        défense du campus — les deux fiches de l'acte se débloquent
-       dans le tri (exfil) et le phishing (supply). */
-    if(def.gameId==="defense2") return;
+       dans le tri (exfil) et le phishing (supply). Idem Acte 4 : les
+       deux fiches de l'acte se débloquent dans la chasse (doublext)
+       et les décisions (continuite), plus la garantie de fin d'acte. */
+    if(def.gameId==="defense2" || def.gameId==="def4") return;
     if(unlockDex("segment")) finishMission._newDex.push("segment");
     if(unlockDex("privilege")) finishMission._newDex.push("privilege");
     if(unlockDex("cloud")) finishMission._newDex.push("cloud");

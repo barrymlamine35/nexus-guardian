@@ -12,12 +12,19 @@ var A2_PH_JUST = {
   3:{ q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret", "La Présidente ne signe pas de son prénom"], jok:1 },
   4:{ q:"Quel indice justifie ton choix ?", opts:["Inès écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est univ-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 }
 };
+/* Acte 5 — justifications de la variante 1 (spec §15.7 ; variantes 2 et 3
+   réécrites dans startPhish, comme pour PH_JUST). */
+var A5_PH_JUST = {
+  1:{ q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : mairie-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 },
+  3:{ q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret", "Le Maire ne signe pas de son prénom"], jok:1 },
+  4:{ q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est mairie-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 }
+};
 var ph = null;
 function startPhish(resume, opts){
   opts = opts || {};
   var gid = (resume && resume.data && resume.data.gameId) || opts.gameId || "phish";
-  var variants = opts.variants || (gid==="phish2" ? A2_PHISH_VARIANTS : PHISH_VARIANTS);
-  var emailsFn = opts.emailsFn || (gid==="phish2" ? a2EmailsForVariant : emailsForVariant);
+  var variants = opts.variants || (gid==="ph5" ? A5_PHISH_VARIANTS : gid==="phish2" ? A2_PHISH_VARIANTS : PHISH_VARIANTS);
+  var emailsFn = opts.emailsFn || (gid==="ph5" ? a5EmailsForVariant : gid==="phish2" ? a2EmailsForVariant : emailsForVariant);
   ph = resume && resume.data ? resume.data : { results:{}, cur:null, linkSeen:{}, hdrSeen:{}, clicked:{}, hintUsed:{}, just:{}, hintCount:0, variant:(S.plays[gid] % 3), start:Date.now() };
   if(!ph.just) ph.just = {};
   if(ph.hintCount===undefined) ph.hintCount = 0;
@@ -27,7 +34,21 @@ function startPhish(resume, opts){
   ph.variants = variants;
   ph.emails = emailsFn(ph.variant);
   /* Justifications alignées sur les domaines de la variante en cours */
-  if(gid==="phish2"){
+  if(gid==="ph5"){
+    if(ph.variant===1){
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : m4irie-nexus, avec un 4 à la place du a", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret de 45 000 €", "Le Maire ne signe pas de son prénom"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Yanis écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est mairie-nexsu, lettres inversées, et la pièce jointe est un .zip inattendu"], jok:2 };
+    } else if(ph.variant===2){
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : mairie-nexsu, avec des lettres inversées", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret de 38 700 €", "Le Maire ne signe pas de son prénom"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Nadia écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est m4irie-nexus, avec un 4 à la place du a, et la pièce jointe est un .zip inattendu"], jok:2 };
+    } else {
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : mairie-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret", "Le Maire ne signe pas de son prénom"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est mairie-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 };
+    }
+  } else if(gid==="phish2"){
     if(ph.variant===1){
       PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : unIv-nexus, avec un I majuscule à la place du l", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
       PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret de 21 600 €", "La Présidente ne signe pas de son prénom"], jok:1 };
@@ -109,7 +130,7 @@ function renderMail(){
     if(S.examMode){
       html += '<div class="examoff">Mode Examen actif — indices désactivés pour cette mission.</div>';
     } else {
-      html += '<button class="hintbtn" id="mHint">Indice d\'Amara — '+((ph.hintCount||0)===0 ? '<b>aide essentielle gratuite</b>' : '<b>15 crédits</b>')+'</button><div class="hintbox" id="mHintBox">« <span class="ms-tw" id="mHintTw">'+(ph.hintUsed[i]?m.hint:'')+'</span> »</div>';
+      html += '<button class="hintbtn" id="mHint">Indice de Meckuine Barry — '+((ph.hintCount||0)===0 ? '<b>aide essentielle gratuite</b>' : '<b>15 crédits</b>')+'</button><div class="hintbox" id="mHintBox">« <span class="ms-tw" id="mHintTw">'+(ph.hintUsed[i]?m.hint:'')+'</span> »</div>';
     }
   }
   $("view-phish").innerHTML = html;
@@ -250,6 +271,15 @@ function finishPhish(){
          mise à jour CampusSoft (e-mail 1), sans clic, débloque
          « Chaîne d'approvisionnement ». */
       if(mails[1] && (ph.results[1]==="signaler"||ph.results[1]==="quarantaine") && !ph.clicked[1] && unlockDex("supply")) finishMission._newDex.push("supply");
+    } else if(ph.gameId==="ph5"){
+      /* Acte 5 (spec §16.7) : l'e-mail 1 signalé ou mis en quarantaine
+         sans clic débloque « Certificat compromis » — la mise à jour
+         piégée de CitéSoft, signée avec un certificat volé, est
+         entrée par un e-mail comme celui-ci. Pas de « Cheval de
+         Troie » ici : la fiche est remplacée par « Certificat
+         compromis ». */
+      if(unlockDex("phishing")) finishMission._newDex.push("phishing");
+      if(mails[1] && (ph.results[1]==="signaler"||ph.results[1]==="quarantaine") && !ph.clicked[1] && unlockDex("certif")) finishMission._newDex.push("certif");
     } else {
       if(unlockDex("phishing")) finishMission._newDex.push("phishing");
       if(mails[1] && (ph.results[1]==="signaler"||ph.results[1]==="quarantaine") && !ph.clicked[1] && unlockDex("trojan")) finishMission._newDex.push("trojan");
