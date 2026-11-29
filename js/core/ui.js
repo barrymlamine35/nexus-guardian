@@ -2,6 +2,16 @@
 /* ================= UI UTILS ================= */
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+/* ---- Mélange des QCM au rendu (correctif bug « bonne réponse toujours en B ») ----
+   qcmOrder(n) : permutation aléatoire de 0..n-1 (Fisher–Yates), neuve à chaque appel.
+   qcmOrderFor(store, key, n) : même permutation, mémorisée par question dans `store`
+   (stable tant que la question est affichée, neuve au prochain affichage).
+   Les boutons gardent l'index D'ORIGINE en data-* : les réponses enregistrées,
+   les comparaisons avec .ok/.jok, les `why` et les scores ne changent pas.
+   Ne PAS utiliser pour les questions d'ordre (frises, kill chains, disp) : là,
+   l'ordre des boutons fait partie de l'exercice. */
+function qcmOrder(n){ var a=[]; for(var i=0;i<n;i++) a.push(i); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function qcmOrderFor(store, key, n){ if(!store[key] || store[key].length!==n) store[key]=qcmOrder(n); return store[key]; }
 var toastT=null;
 function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("on");},2600); }
 function sheet(html){ $("sheet").innerHTML=html; $("overlay").classList.add("on"); }
