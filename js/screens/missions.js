@@ -2,7 +2,7 @@
 /* ================= MISSIONS ================= */
 function renderMissions(){
   var campDone = ["tri","phish","defense"].filter(function(g){ return S.best[g]>0; }).length;
-  var html = '<h1>Missions</h1><p class="sub">Campagne SOC — Acte 1 · Stagiaire · '+campDone+' / 3 missions terminées</p>';
+  var html = '<h1>Missions</h1><p class="sub">Campagne SOC — Acte 1 · '+actGrade()+' · '+campDone+' / 3 missions terminées</p>';
   if(isGuest()){
     html += '<div class="card"><div class="row between"><div><h3 style="margin-top:0">Mode démo</h3><p style="margin:0">Seule la Mission 1 est jouable ici — le reste se débloque avec un compte.</p></div><button class="btn primary" data-act="gotosignup">Créer mon compte</button></div></div>';
   }
@@ -13,7 +13,18 @@ function renderMissions(){
       + '<h3 style="margin-top:8px">'+g.name+'</h3><p>'+g.lieu+' · XP de base : '+g.xpBase+(S.plays[id]>0?' · Jouée '+S.plays[id]+' fois':'')+(S.plays[id]>0 ? ' · Variante suivante : '+(S.plays[id]%3+1)+' / 3 — paramètres différents, récompense pleine' : '')+'</p>'
       + '<button class="btn primary big" data-act="play" data-game="'+id+'">'+(S.plays[id]>0?'Rejouer':'Commencer')+'</button></div>';
   });
-  if(campDone>=3) html += '<div class="card"><h3>Campagne SOC terminée</h3><p>L\'incident d\'Atlas Logistics est bouclé : tri, phishing, défense. La maîtrise, elle, se confirmera à l\'épreuve différée. Les autres types de missions et les actes suivants restent la vision à long terme — pas le périmètre de ce prototype.</p></div>';
+  if(campDone>=3) html += '<div class="card"><h3>Campagne SOC terminée</h3><p>L\'incident d\'Atlas Logistics est bouclé : tri, phishing, défense. La maîtrise, elle, se confirmera à l\'épreuve différée.</p></div>';
+  var camp2Done = ["tri2","phish2","defense2"].filter(function(g){ return S.best[g]>0; }).length;
+  html += '<h2>Campagne SOC — Acte 2 · Analyste SOC</h2><p class="sub">Université de Nexus City · '+camp2Done+' / 3 missions terminées</p>';
+  html += '<p class="sub">Le Collectionneur vole 12 Go de recherche à l\'université, la veille de la rentrée. Trois missions, mêmes règles que l\'Acte 1, autre histoire.</p>';
+  html += '<div class="campsteps"><i class="'+(S.best.tri2>0?"done":"")+'"></i><i class="'+(S.best.phish2>0?"done":"")+'"></i><i class="'+(S.best.defense2>0?"done":"")+'"></i></div>';
+  ["tri2","phish2","defense2"].forEach(function(id, n){
+    var g = GAMES[id], dg = dailyGame()===id;
+    html += '<div class="card"><div class="row between"><span class="tag '+g.domaine+'">Étape '+(n+1)+' · '+g.domLabel+'</span>'+(dg?'<span class="tag ms-daily">Mission du jour</span>':'')+(S.best[id]>0?'<span class="tag done">Meilleur : '+S.best[id]+' / 100</span>':'')+'</div>'
+      + '<h3 style="margin-top:8px">'+g.name+'</h3><p>'+g.lieu+' · XP de base : '+g.xpBase+(S.plays[id]>0?' · Jouée '+S.plays[id]+' fois':'')+(S.plays[id]>0 ? ' · Variante suivante : '+(S.plays[id]%3+1)+' / 3 — paramètres différents, récompense pleine' : '')+'</p>'
+      + '<button class="btn primary big" data-act="play" data-game="'+id+'">'+(S.plays[id]>0?'Rejouer':'Commencer')+'</button></div>';
+  });
+  if(camp2Done>=3) html += '<div class="card"><h3>Campagne SOC — Acte 2 terminée</h3><p>L\'incident de l\'Université est bouclé : tri, phishing, défense. Le Collectionneur a pris 12 Go de recherche — mais il n\'aura pas la suite. La maîtrise, elle, se confirmera à l\'épreuve différée.</p></div>';
   html += '<h2>Labo Forensics</h2><p class="sub"><span class="tag soc">Analyse de preuves</span></p><p class="sub">Le poste saisi est sur le banc : 10 artefacts à classer, une frise à remettre en ordre, et la question qui fait tenir un dossier — quoi préserver en premier.</p>';
   var fg = GAMES.forensics, fdg = dailyGame()==="forensics";
   html += '<div class="card"><div class="row between"><span class="tag '+fg.domaine+'">SOC</span>'+(fdg?'<span class="tag ms-daily">Mission du jour</span>':'')+(S.best.forensics>0?'<span class="tag done">Meilleur : '+S.best.forensics+' / 100</span>':'')+'</div>'

@@ -17,7 +17,7 @@ function renderHub(){
   if(isGuest()){
     html += '<div class="card"><div class="row between"><div><h3 style="margin-top:0">Mode démo</h3><p style="margin:0">Un avant-goût — Mission 1 et première leçon du Dojo. Le reste se débloque avec un compte.</p></div><button class="btn primary" data-act="gotosignup">Créer mon compte</button></div></div>';
   }
-  html += '<p class="sub">'+esc(S.alias)+' · Stagiaire · XP total : <b style="color:var(--txt)">'+totalXP()+'</b> · SOC N'+levelOf(S.xp.soc)+' · Réseau N'+levelOf(S.xp.reseau)+'</p>';
+  html += '<p class="sub">'+esc(S.alias)+' · '+actGrade()+' · XP total : <b style="color:var(--txt)">'+totalXP()+'</b> · SOC N'+levelOf(S.xp.soc)+' · Réseau N'+levelOf(S.xp.reseau)+'</p>';
   html += '<div class="card simcard"><div class="row between"><span class="tag soc">Simulation</span>'+(S.m1.done?'<span class="tag done">Terminée</span>':'')+'</div><h3 style="margin-top:6px">Alerte à 03h12</h3><p>Atlas Logistics · 03h12 — l\'incident complet, 45 minutes en temps accéléré.</p><button class="btn primary big" data-act="simM1">'+(S.m1.done?'Rejouer la simulation':'Lancer la simulation')+'</button></div>';
   if(S.inProgress){
     var pg = GAMES[S.inProgress.game];
@@ -28,6 +28,8 @@ function renderHub(){
   html += '</div></div>';
   var campDone = ["tri","phish","defense"].filter(function(g){ return S.best[g]>0; }).length;
   html += '<div class="card"><div class="row between"><div><span class="tag soc">Campagne SOC — Acte 1</span><h3 style="margin-top:6px">'+(campDone>=3 ? "Campagne terminée" : "Trois missions, un fil conducteur")+'</h3></div><span class="tag">'+campDone+' / 3</span></div><div class="campsteps"><i class="'+(S.best.tri>0?"done":"")+'"></i><i class="'+(S.best.phish>0?"done":"")+'"></i><i class="'+(S.best.defense>0?"done":"")+'"></i></div><p>1 · Tri d\'alertes — 2 · Chasse au phishing — 3 · Défense réseau. L\'incident d\'Atlas Logistics se lit d\'un bout à l\'autre.</p></div>';
+  var camp2Done = ["tri2","phish2","defense2"].filter(function(g){ return S.best[g]>0; }).length;
+  html += '<div class="card"><div class="row between"><div><span class="tag soc">Campagne SOC — Acte 2</span><h3 style="margin-top:6px">'+(camp2Done>=3 ? "Campagne terminée" : "Trois missions, un autre incident")+'</h3></div><span class="tag">'+camp2Done+' / 3</span></div><div class="campsteps"><i class="'+(S.best.tri2>0?"done":"")+'"></i><i class="'+(S.best.phish2>0?"done":"")+'"></i><i class="'+(S.best.defense2>0?"done":"")+'"></i></div><p>1 · Tri d\'alertes — 2 · Chasse au phishing — 3 · Défense réseau. L\'incident de l\'Université de Nexus City se lit d\'un bout à l\'autre.</p><button class="btn primary big" data-act="gomissions">Ouvrir les missions</button></div>';
   var chDone = campChaptersDone();
   html += '<div class="card"><div class="row between"><div><span class="tag reseau">Mini-campagne — La nuit d\'ÉCLIPSE</span><h3 style="margin-top:6px">Trois organisations, une même nuit</h3></div><span class="tag">'+chDone+' / 4 chapitres</span></div><div class="campsteps"><i class="'+(atlasDone()?"done":"")+'"></i><i class="'+(S.campaign.done.clinique?"done":"")+'"></i><i class="'+(S.campaign.done.mairie?"done":"")+'"></i><i class="'+(S.campaign.done.finale?"done":"")+'"></i></div>'
     + '<p>Épisode 1 · Atlas Logistics — Épisode 2 · Clinique Saint-Roch — Épisode 3 · Mairie de Nexus City — Finale · '+(S.campaign.done.finale ? "terminée" : finaleUnlocked() ? "débloquée" : "verrouillée")+'.</p>'

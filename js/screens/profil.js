@@ -2,7 +2,7 @@
 /* ================= PROFIL ================= */
 function renderProfil(){
   var html = '<h1>Profil</h1>';
-  html += '<div class="card"><div class="row between"><div><h3>'+esc(S.alias)+'</h3><p>Grade : Stagiaire · Acte 1 — Nexus City</p></div><span class="chip credits">'+ICONS.coin+S.credits+'</span></div>'
+  html += '<div class="card"><div class="row between"><div><h3>'+esc(S.alias)+'</h3><p>Grade : '+actGrade()+' — Nexus City</p></div><span class="chip credits">'+ICONS.coin+S.credits+'</span></div>'
     + '<p>Série en cours : <b style="color:var(--txt)">'+S.streak+' jour'+(S.streak>1?'s':'')+'</b> · XP total : <b style="color:var(--txt)">'+totalXP()+'</b></p>'
     + '<div class="aliasrow"><input id="aliasInput" type="text" maxlength="20" value="'+esc(S.alias)+'" aria-label="Alias"><button class="btn" id="aliasSave">Enregistrer</button></div></div>';
   if(FBUser){
