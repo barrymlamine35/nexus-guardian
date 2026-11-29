@@ -7,6 +7,7 @@
    Nommage : `cloudlessons` partout (view, nav, fonctions) car `view-cloud`
    et `renderCloud()` appartiennent déjà à la mission « Ciel Cloud ». */
 var clScreen = "map", clSection = "aws", clLessonId = null, clAnswer = null, clOrder = [], clOrderDone = false;
+var clQcmOrders = {}; /* ordre mélangé des QCM, par leçon — vidé à l'ouverture / au rejeu */
 function clData() {
   return {
     aws: CLOUD_AWS,
@@ -57,7 +58,7 @@ function renderCloudLessons() {
     var exHtml = "";
     if (clAnswer === null) {
       if (L.ex.type === "qcm") {
-        exHtml = '<div class="jq">' + esc(L.ex.q) + '</div><div class="jopts">' + L.ex.opts.map(function(o, i) { return '<button class="btn ghost" onclick="clAnswerQcm(' + i + ')">' + esc(o) + '</button>'; }).join("") + '</div>';
+        exHtml = '<div class="jq">' + esc(L.ex.q) + '</div><div class="jopts">' + qcmOrderFor(clQcmOrders, L.id, L.ex.opts.length).map(function(oi) { return '<button class="btn ghost" onclick="clAnswerQcm(' + oi + ')">' + esc(L.ex.opts[oi]) + '</button>'; }).join("") + '</div>';
       } else {
         exHtml = '<div class="jq">' + esc(L.ex.q) + '</div><div class="jopts" id="clOrderBox">' + clOrder.map(function(idx, i) { return '<button class="btn ghost" onclick="clOrderMove(' + i + ')">' + (i + 1) + '. ' + esc(L.ex.items[idx]) + '</button>'; }).join("") + '</div>' +
           '<button class="btn" id="clValidate" onclick="clAnswerOrder()">Valider l\'ordre</button>';
@@ -90,6 +91,7 @@ function renderCloudLessons() {
 }
 function clOpenList(key) { clSection = key; clScreen = "list"; renderCloudLessons(); }
 function clOpenLesson(id) {
+  delete clQcmOrders[id];
   var d = clData();
   for (var k in d) { var L = d[k].find(function(x) { return x.id === id; }); if (L) { clSection = k; break; } }
   clLessonId = id; clAnswer = null;
@@ -100,6 +102,7 @@ function clOpenLesson(id) {
 }
 function clRetry() {
   clAnswer = null;
+  delete clQcmOrders[clLessonId];
   var L = clData()[clSection].find(function(x) { return x.id === clLessonId; });
   if (L && L.ex.type === "order") { clOrder = (L.ex.disp || [0, 1, 2, 3]).slice(); clOrderDone = false; }
   renderCloudLessons();
