@@ -6,14 +6,14 @@ function ydayStr(){ var d=new Date(); d.setDate(d.getDate()-1); return d.getFull
 function defState(){ return {
   alias:"Recrue", credits:0, xp:{soc:0, reseau:0},
   streak:0, lastDay:"",
-  plays:{tri:0, phish:0, defense:0, forensics:0, banque:0, rouge:0, dev:0, conseil:0, cloud:0}, best:{tri:0, phish:0, defense:0, forensics:0, banque:0, rouge:0, dev:0, conseil:0, cloud:0},
+  plays:{tri:0, phish:0, defense:0, tri2:0, phish2:0, defense2:0, forensics:0, banque:0, rouge:0, dev:0, conseil:0, cloud:0}, best:{tri:0, phish:0, defense:0, tri2:0, phish2:0, defense2:0, forensics:0, banque:0, rouge:0, dev:0, conseil:0, cloud:0},
   badges:[], dex:[], fpTotal:0,
   dailyDate:"", dailyDone:false, kevinDone:false, kevinFailed:false,
   sound:false, examMode:false, inProgress:null, seenIntro:false,
   coldDone:false, kevinStage:0,
-  coverage:{tri:[], phish:[], defense:[], forensics:[], banque:[], rouge:[], dev:[], conseil:[], cloud:[]},
-  mastery:{tri:{clean:0,total:0}, phish:{clean:0,total:0}, defense:{clean:0,total:0}, forensics:{clean:0,total:0}, banque:{clean:0,total:0}, rouge:{clean:0,total:0}, dev:{clean:0,total:0}, conseil:{clean:0,total:0}, cloud:{clean:0,total:0}},
-  seenVariants:{tri:[], phish:[], defense:[], forensics:[], banque:[], rouge:[], dev:[], conseil:[], cloud:[]},
+  coverage:{tri:[], phish:[], defense:[], tri2:[], phish2:[], defense2:[], forensics:[], banque:[], rouge:[], dev:[], conseil:[], cloud:[]},
+  mastery:{tri:{clean:0,total:0}, phish:{clean:0,total:0}, defense:{clean:0,total:0}, tri2:{clean:0,total:0}, phish2:{clean:0,total:0}, defense2:{clean:0,total:0}, forensics:{clean:0,total:0}, banque:{clean:0,total:0}, rouge:{clean:0,total:0}, dev:{clean:0,total:0}, conseil:{clean:0,total:0}, cloud:{clean:0,total:0}},
+  seenVariants:{tri:[], phish:[], defense:[], tri2:[], phish2:[], defense2:[], forensics:[], banque:[], rouge:[], dev:[], conseil:[], cloud:[]},
   delayedDue:0, delayedDone:false, delayedScore:0,
   m1:{ done:false, best:{A:0, B:0, C:0}, plays:{A:0, B:0, C:0} },
   campaign:{ done:{clinique:false, mairie:false, finale:false}, best:{clinique:0, mairie:0, finale:0}, plays:{clinique:0, mairie:0, finale:0},
@@ -49,7 +49,7 @@ function normalizeState(s){
   if(!s.coverage.forensics) s.coverage.forensics = [];
   if(!s.mastery.forensics) s.mastery.forensics = {clean:0,total:0};
   if(!s.seenVariants.forensics) s.seenVariants.forensics = [];
-  ["banque","rouge","dev","conseil","cloud"].forEach(function(id){
+  ["banque","rouge","dev","conseil","cloud","tri2","phish2","defense2"].forEach(function(id){
     if(s.plays[id]===undefined) s.plays[id] = 0;
     if(s.best[id]===undefined) s.best[id] = 0;
     if(!s.coverage[id]) s.coverage[id] = [];
@@ -69,6 +69,13 @@ function loadRealState(){
   return normalizeState(s);
 }
 var S = loadRealState();
+/* Grade affiché partout (topbar, accueil, Profil, Fonctionnement du jeu) :
+   Stagiaire tant que l'Acte 1 n'est pas terminé, Analyste dès que ses
+   3 missions sont jouées. L'Acte 2 reste jouable avant, sans verrou. */
+function actGrade(){
+  var act1Done = ["tri","phish","defense"].every(function(g){ return S.best[g]>0; });
+  return act1Done ? "Analyste · Acte 2" : "Stagiaire · Acte 1";
+}
 var saveFailed = false, offlineNoticed = false;
 function save(){
   try{ localStorage.setItem(guestMode ? DEMO_KEY : KEY, JSON.stringify(S)); if(saveFailed){ saveFailed = false; } }
@@ -188,7 +195,7 @@ function hasRealProgress(s){
   if(s.cloud && s.cloud.done && Object.keys(s.cloud.done).length) return true;
   if(s.pack && s.pack.scen && Object.keys(s.pack.scen).length) return true;
   if(s.campaign && s.campaign.finished) return true;
-  var ids = ["tri","phish","defense","forensics","banque","rouge","dev","conseil","cloud"], i;
+  var ids = ["tri","phish","defense","tri2","phish2","defense2","forensics","banque","rouge","dev","conseil","cloud"], i;
   for(i=0;i<ids.length;i++){ if(s.plays && s.plays[ids[i]]>0) return true; }
   return false;
 }

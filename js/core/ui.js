@@ -26,6 +26,7 @@ var ICONS = {
 var pkPrevCredits = null;
 function renderTop(){
   $("tbAlias").textContent = S.alias;
+  var tg = $("tbGrade"); if(tg) tg.textContent = actGrade();
   var before = pkPrevCredits;
   $("tbCredits").innerHTML = ICONS.coin + S.credits;
   if(before !== null && S.credits > before){

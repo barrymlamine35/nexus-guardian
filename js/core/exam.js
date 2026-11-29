@@ -29,6 +29,16 @@ function alertsForVariant(v){
     return c;
   });
 }
+/* Acte 2 : même mécanisme, compte victime s.traore / IP 198.51.100.77. */
+function a2AlertsForVariant(v){
+  var cfg = A2_TRI_VARIANTS[v % A2_TRI_VARIANTS.length];
+  return A2_ALERTS.map(function(a){
+    var c = JSON.parse(JSON.stringify(a));
+    ["t","host","det","why","hint"].forEach(function(k){ if(c[k]) c[k] = c[k].split("s.traore").join(cfg.user).split("198.51.100.77").join(cfg.ip); });
+    if(c.jopts) c.jopts = c.jopts.map(function(o){ return o.split("s.traore").join(cfg.user).split("198.51.100.77").join(cfg.ip); });
+    return c;
+  });
+}
 var PHISH_VARIANTS = [
   { label:"Variante 1 — Boîte d'Atlas (semaine A)" },
   { label:"Variante 2 — Nouveaux expéditeurs, mêmes pièges" },
@@ -80,6 +90,57 @@ function emailsForVariant(v){
   list.forEach(function(m){ m._variant = n; });
   return list;
 }
+var A2_PHISH_VARIANTS = [
+  { label:"Variante 1 — Boîte de l'Université (semaine A)" },
+  { label:"Variante 2 — Nouveaux expéditeurs, mêmes pièges" },
+  { label:"Variante 3 — Autres adresses, autres montants" }
+];
+function a2EmailsForVariant(v){
+  var n = ((v % 3) + 3) % 3;
+  var list = JSON.parse(JSON.stringify(A2_EMAILS));
+  if(n===1){
+    list[0].time = "08:14";
+    list[1].addr = "scolarite@unIv-nexus.example"; list[1].time = "08:29";
+    list[1].body = "URGENT : vos frais d'inscription de 1 840 € n'ont pas pu être prélevés. Confirmez vos identifiants dans l'heure, sinon votre inscription sera annulée.\n\nCliquez sur le lien ci-dessous et ouvrez le document joint pour vérifier vos informations.";
+    list[1].link.real = "hxxp://inscription-secure.example/verifier"; list[1].attach = "Bulletin_inscription.docm";
+    list[1].hint = "« unIv-nexus »… avec un I majuscule à la place du l. Et ce .docm, tu en penses quoi ?";
+    list[1].why = "Domaine usurpé (unIv-nexus, I majuscule à la place du l), urgence fabriquée autour d'un montant précis, lien vers un faux site et pièce jointe .docm : phishing classique.";
+    list[2].from = "Pr. D. Aubert — Laboratoire"; list[2].time = "09:18";
+    list[2].body = "Bonjour à tous,\n\nRéunion du laboratoire jeudi à 10h en salle 204, comme d'habitude. Ordre du jour : point sur les thèses en cours.\n\nÀ jeudi,\nD. Aubert";
+    list[3].addr = "presidente@univ-nexus-direction.example"; list[3].time = "09:52";
+    list[3].body = "Je suis en réunion avec un mécène, je ne peux pas parler. J'ai besoin que vous fassiez un virement de 21 600 €, urgent et confidentiel, aujourd'hui même.\n\nNe le dites à personne, je vous expliquerai après. Répondez-moi vite.";
+    list[3].hint = "Une Présidente qui écrit depuis « univ-nexus-direction » et demande le secret ?";
+    list[3].why = "Fraude au président (BEC) : domaine inventé, urgence, montant précis (21 600 €) et secret exigé. On ne vire jamais sur un simple e-mail.";
+    list[4].from = "Yanis — Doctorat"; list[4].addr = "y.benali@univ-nexsu.example"; list[4].time = "10:24";
+    list[4].attach = "Photos_colloque_2026.zip";
+    list[4].body = "Salut !\n\nVoici les photos du colloque de la semaine dernière, tout est dans le fichier joint. Il y en a des bonnes !\n\nYanis";
+    list[4].hint = "L'adresse a l'air presque normale. Presque. Relis-la lettre par lettre : « nexsu ».";
+    list[4].why = "Spear phishing : adresse presque identique (univ-nexsu, lettres inversées) et pièce jointe .zip. Le contenu sympa ne rend pas le fichier sûr.";
+    list[5].time = "11:42";
+  }
+  if(n===2){
+    list[0].time = "07:58";
+    list[1].addr = "scolarite@univ-nexsu.example"; list[1].time = "08:41";
+    list[1].body = "URGENT : vos frais d'inscription de 1 795 € sont en attente de validation. Confirmez vos identifiants dans l'heure, sinon votre inscription sera annulée.\n\nCliquez sur le lien ci-dessous et ouvrez le document joint pour vérifier vos informations.";
+    list[1].link.real = "hxxp://univ-inscription.example/connexion"; list[1].attach = "Verification_inscription.docm";
+    list[1].hint = "« nexsu »… des lettres mélangées. Et ce .docm, tu en penses quoi ?";
+    list[1].why = "Domaine usurpé (nexsu, lettres inversées), urgence fabriquée, lien vers un faux site et pièce jointe .docm : phishing classique.";
+    list[2].from = "Pr. M. Aubert — Laboratoire"; list[2].time = "09:27";
+    list[2].body = "Bonjour à tous,\n\nRéunion du laboratoire jeudi à 10h en salle 204, comme d'habitude. Ordre du jour : point sur les thèses en cours.\n\nÀ jeudi,\nM. Aubert";
+    list[3].addr = "presidente@univ-nexus-admin.example"; list[3].time = "10:03";
+    list[3].body = "Je suis en déplacement, injoignable au téléphone. J'ai besoin que vous fassiez un virement de 27 400 €, urgent et confidentiel, aujourd'hui même.\n\nNe le dites à personne, je vous expliquerai après. Répondez-moi vite.";
+    list[3].why = "Fraude au président (BEC) : domaine inventé, urgence, montant précis (27 400 €) et secret exigé. On ne vire jamais sur un simple e-mail.";
+    list[4].from = "Nadia — Doctorat"; list[4].addr = "n.diallo@unIv-nexus.example"; list[4].time = "10:37";
+    list[4].attach = "Colloque_photos.zip";
+    list[4].body = "Salut !\n\nVoici les photos du colloque de la semaine dernière, tout est dans le fichier joint. Il y en a des bonnes !\n\nNadia";
+    list[4].hint = "L'adresse a l'air presque normale. Presque. Ce « I » majuscule dans « unIv », tu le vois ?";
+    list[4].why = "Spear phishing : adresse presque identique (unIv-nexus, avec un I majuscule à la place du l) et pièce jointe .zip. Le contenu sympa ne rend pas le fichier sûr.";
+    list[5].time = "11:15";
+  }
+  /* Les justifications citent des domaines précis : on les aligne sur la variante. */
+  list.forEach(function(m){ m._variant = n; });
+  return list;
+}
 var DEF_VARIANTS = [
   { label:"Variante 1 — Trafic de la semaine A" },
   { label:"Variante 2 — Autres attaques, mêmes zones" },
@@ -110,6 +171,40 @@ function wavesForVariant(v){
     list[5].label = "Exfiltration par DNS";
     list[6].label = "Faux trafic massif — diversion d'ÉCLIPSE";
     list[7].label = "Mise à jour des postes des employés";
+    list[7].why = "Un pare-feu trop strict sur le réseau interne empêche les postes de se mettre à jour : le service s'effondre.";
+  }
+  return list;
+}
+var A2_DEF_VARIANTS = [
+  { label:"Variante 1 — Trafic de la semaine A" },
+  { label:"Variante 2 — Autres attaques, mêmes zones" },
+  { label:"Variante 3 — Le trafic change de visage" }
+];
+function a2WavesForVariant(v){
+  var n = ((v % 3) + 3) % 3;
+  var list = JSON.parse(JSON.stringify(A2_WAVES));
+  if(n===1){
+    list[0].label = "Étudiants sur le portail (inscriptions)";
+    list[1].label = "Scan de ports étendu — 2 000 ports";
+    list[3].label = "Force brute sur SSH";
+    list[3].why = "Le SSH ne doit jamais être exposé : un pare-feu à l'entrée ou avant le réseau interne arrête la force brute.";
+    list[4].label = "Attaque XSS sur le portail étudiant";
+    list[4].why = "Le WAF est fait pour ça : il filtre les requêtes Web malveillantes (ici du script injecté) avant qu'elles touchent le portail.";
+    list[5].label = "Exfiltration par requêtes DNS longues";
+    list[6].label = "Fausse mise à jour CampusSoft — diversion du Collectionneur";
+    list[7].label = "Visio des cours de 14 h";
+  }
+  if(n===2){
+    list[0].label = "Candidats sur la page d'admission";
+    list[1].label = "Balayage de vulnérabilités externe";
+    list[1].why = "Un pare-feu à l'entrée ferme les ports avant le balayage. Un IDS voit le balayage, mais ne le bloque pas.";
+    list[2].label = "E-mails des laboratoires";
+    list[3].label = "Force brute sur VPN";
+    list[3].why = "Le VPN est une porte d'entrée : un pare-feu à l'entrée ou avant le réseau interne arrête la force brute avant qu'elle atteigne les comptes.";
+    list[4].label = "Injection SQL sur le portail étudiant";
+    list[5].label = "Exfiltration par DNS";
+    list[6].label = "Faux trafic massif — diversion du Collectionneur";
+    list[7].label = "Mise à jour des postes des enseignants";
     list[7].why = "Un pare-feu trop strict sur le réseau interne empêche les postes de se mettre à jour : le service s'effondre.";
   }
   return list;
