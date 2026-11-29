@@ -4,6 +4,7 @@
    leçon (briefing de Meckuine Barry + terminal tapé à la main qui débloque l'exercice
    + QCM / remise en ordre avec le pourquoi). +20 XP SOC et +10 crédits à
    100 %. Progression dans S.soc. En démo, les leçons sont verrouillées. */
+var socQcmOrders = {}; /* ordre mélangé des QCM, par leçon — vidé à l'ouverture / au rejeu */
 function socData() {
   return {
     splunk: SOC_SPLUNK,
@@ -57,7 +58,7 @@ function renderSoc() {
     var exHtml = "";
     if (socAnswer === null) {
       if (L.ex.type === "qcm") {
-        exHtml = '<div class="jq">' + esc(L.ex.q) + '</div><div class="jopts">' + L.ex.opts.map(function(o, i) { return '<button class="btn ghost" onclick="socAnswerQcm(' + i + ')">' + esc(o) + '</button>'; }).join("") + '</div>';
+        exHtml = '<div class="jq">' + esc(L.ex.q) + '</div><div class="jopts">' + qcmOrderFor(socQcmOrders, L.id, L.ex.opts.length).map(function(oi) { return '<button class="btn ghost" onclick="socAnswerQcm(' + oi + ')">' + esc(L.ex.opts[oi]) + '</button>'; }).join("") + '</div>';
       } else {
         exHtml = '<div class="jq">' + esc(L.ex.q) + '</div><div class="jopts" id="socOrderBox">' + socOrder.map(function(idx, i) { return '<button class="btn ghost" onclick="socOrderMove(' + i + ')">' + (i + 1) + '. ' + esc(L.ex.items[idx]) + '</button>'; }).join("") + '</div>' +
           '<button class="btn" id="socValidate" onclick="socAnswerOrder()">Valider l\'ordre</button>';
@@ -90,6 +91,7 @@ function renderSoc() {
 }
 function socOpenList(key) { socSection = key; socScreen = "list"; renderSoc(); }
 function socOpenLesson(id) {
+  delete socQcmOrders[id];
   var d = socData();
   for (var k in d) { var L = d[k].find(function(x) { return x.id === id; }); if (L) { socSection = k; break; } }
   socLessonId = id; socAnswer = null;
@@ -100,6 +102,7 @@ function socOpenLesson(id) {
 }
 function socRetry() {
   socAnswer = null;
+  delete socQcmOrders[socLessonId];
   var L = socData()[socSection].find(function(x) { return x.id === socLessonId; });
   if (L && L.ex.type === "order") { socOrder = (L.ex.disp || [0, 1, 2, 3]).slice(); socOrderDone = false; }
   renderSoc();
