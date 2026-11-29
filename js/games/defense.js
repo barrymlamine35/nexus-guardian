@@ -1,32 +1,63 @@
 "use strict";
 /* ================= MINI-JEU 3 : DEFENSE RESEAU ================= */
+/* Libellés des 6 nœuds de la carte réseau (ordre : entrée, Web, Mail,
+   pont, interne — postes, serveurs). */
+var DEF_NODES = [
+  { t:"Trafic entrant", s:"clients · visiteurs · attaquants" },
+  { t:"Serveur Web", s:"site public" },
+  { t:"Serveur Mail", s:"messagerie" },
+  { t:"Postes", s:"employés" },
+  { t:"Serveurs", s:"données" },
+  { t:"Caisse", s:"paiements" }
+];
+/* Acte 2 — Université de Nexus City (doc §7.10). */
+var A2_NODES = [
+  { t:"Trafic entrant", s:"étudiants · enseignants · attaquants" },
+  { t:"Portail étudiant", s:"inscriptions · notes · cours" },
+  { t:"Messagerie", s:"enseignants · étudiants" },
+  { t:"Salles de cours", s:"postes étudiants" },
+  { t:"Serveurs de recherche", s:"thèses · données" },
+  { t:"Scolarité", s:"inscriptions · frais" }
+];
 var def = null;
-function startDefense(resume){
-  def = resume && resume.data ? resume.data : { placed:{}, selTool:null, hintUsed:false, variant:(S.plays.defense % 3), start:Date.now() };
+function startDefense(resume, opts){
+  opts = opts || {};
+  var gid = (resume && resume.data && resume.data.gameId) || opts.gameId || "defense";
+  var variants = opts.variants || (gid==="defense2" ? A2_DEF_VARIANTS : DEF_VARIANTS);
+  var wavesFn = opts.wavesFn || (gid==="defense2" ? a2WavesForVariant : wavesForVariant);
+  def = resume && resume.data ? resume.data : { placed:{}, selTool:null, hintUsed:false, variant:(S.plays[gid] % 3), start:Date.now() };
   if(def.variant===undefined) def.variant = 0;
   if(!def.start) def.start = Date.now();
-  def.waves = wavesForVariant(def.variant);
-  S.inProgress = { game:"defense", data:def }; save();
+  def.gameId = gid;
+  def.variants = variants;
+  def.nodes = opts.nodes || (gid==="defense2" ? A2_NODES : DEF_NODES);
+  def.waves = wavesFn(def.variant);
+  S.inProgress = { game:gid, data:def }; save();
   show("defense");
   renderDefense(false);
 }
 function defSpent(){ var t=0; for(var k in def.placed) t += TOOLS[def.placed[k]].cost; return t; }
-function defSave(){ S.inProgress = { game:"defense", data:def }; save(); }
+function defSave(){ S.inProgress = { game:(def.gameId||"defense"), data:def }; save(); }
 function slotHtml(slot){
   var t = def.placed[slot.id];
   if(t) return '<button class="slot filled" data-slot="'+slot.id+'">'+TOOLS[t].icon+TOOLS[t].name+' · '+TOOLS[t].cost+' €<span style="color:var(--mut);font-weight:600">— toucher pour retirer</span></button>';
   return '<button class="slot" data-slot="'+slot.id+'">+ '+slot.label+'</button>';
 }
+function nodeHtml(n){
+  return '<div class="node">'+n.t+'<span class="ns">'+n.s+'</span></div>';
+}
 function renderDefense(running){
   var spent = defSpent(), left = 12000 - spent;
-  var html = '<div class="ghead"><button class="quit" id="defQuit" aria-label="Quitter">✕</button><div class="ttl">Défense réseau</div>'+examClockHtml()+'</div>';
-  html += '<div class="stepct">'+DEF_VARIANTS[def.variant||0].label+'</div>';
+  var g = GAMES[def.gameId||"defense"];
+  var nodes = def.nodes || DEF_NODES;
+  var html = '<div class="ghead"><button class="quit" id="defQuit" aria-label="Quitter">✕</button><div class="ttl">'+g.name+'</div>'+examClockHtml()+'</div>';
+  html += '<div class="stepct">'+(def.variants||DEF_VARIANTS)[def.variant||0].label+'</div>';
   examStartClock(function(){ return def && def.start; });
   html += '<div class="netmap" id="netmap"><div class="packet" id="packet"></div>'
-    + '<div class="zoneband"><div class="zb-t">Internet</div><div class="nodes"><div class="node">Trafic entrant<span class="ns">clients · visiteurs · attaquants</span></div></div>'+slotHtml(SLOTS[0])+'</div>'
-    + '<div class="zoneband dmz"><div class="zb-t">DMZ</div><div class="nodes"><div class="node">Serveur Web<span class="ns">site public</span></div><div class="node">Serveur Mail<span class="ns">messagerie</span></div></div>'+slotHtml(SLOTS[1])+slotHtml(SLOTS[2])+'</div>'
+    + '<div class="zoneband"><div class="zb-t">Internet</div><div class="nodes">'+nodeHtml(nodes[0])+'</div>'+slotHtml(SLOTS[0])+'</div>'
+    + '<div class="zoneband dmz"><div class="zb-t">DMZ</div><div class="nodes">'+nodeHtml(nodes[1])+nodeHtml(nodes[2])+'</div>'+slotHtml(SLOTS[1])+slotHtml(SLOTS[2])+'</div>'
     + slotHtml(SLOTS[3])
-    + '<div class="zoneband int"><div class="zb-t">Réseau interne</div><div class="nodes"><div class="node">Postes<span class="ns">employés</span></div><div class="node">Serveurs<span class="ns">données</span></div><div class="node">Caisse<span class="ns">paiements</span></div></div>'+slotHtml(SLOTS[4])+'</div>'
+    + '<div class="zoneband int"><div class="zb-t">Réseau interne</div><div class="nodes">'+nodeHtml(nodes[3])+nodeHtml(nodes[4])+nodeHtml(nodes[5])+'</div>'+slotHtml(SLOTS[4])+'</div>'
     + '</div>';
   html += '<div class="servicewrap"><div class="sl"><span>Service (trafic légitime)</span><span id="svcVal">100 %</span></div><div class="servicebar"><i id="svcBar" style="width:100%"></i></div></div>';
   html += '<div class="budgetbar"><span>Budget restant</span><span class="'+(left<0?'neg':'')+'">'+left.toLocaleString("fr-FR")+' € / 12 000 €</span></div>';
@@ -155,12 +186,16 @@ function finishDefense(outcomes, service){
     + '<p style="margin:4px 0"><b>Preuves utilisées :</b> chaque vague du debrief relie le résultat à l\'équipement (ou à l\'absence d\'équipement) sur sa zone.</p>'
     + '<p style="margin:4px 0"><b>Vérifications :</b> le service légitime a été suivi vague par vague — une défense qui casse le service n\'est pas une défense.</p>'
     + '<p style="margin:4px 0"><b>Conséquences métier :</b> service final '+service+' % — '+(service>=67 ? 'les équipes ont pu travailler pendant l\'incident.' : 'le réseau protégé a aussi bloqué le travail : à rééquilibrer.')+'</p>';
-  finishMission("defense", score, [
+  finishMission(def.gameId||"defense", score, [
     { label:"Attaques bloquées", got:blocked, max:40 },
     { label:"Trafic légitime préservé", got:preserved, max:30 },
     { label:"Budget respecté", got:budget, max:20 },
     { label:"Simplicité des règles", got:simple, max:10 }
   ], why, function(){
+    /* Acte 2 : le doc ne prévoit aucune fiche Cyberdex propre à la
+       défense du campus — les deux fiches de l'acte se débloquent
+       dans le tri (exfil) et le phishing (supply). */
+    if(def.gameId==="defense2") return;
     if(unlockDex("segment")) finishMission._newDex.push("segment");
     if(unlockDex("privilege")) finishMission._newDex.push("privilege");
     if(unlockDex("cloud")) finishMission._newDex.push("cloud");

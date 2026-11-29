@@ -5,16 +5,43 @@ var PH_JUST = {
   3:{ q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le PDG écrit depuis un domaine qui n'existe pas chez Atlas et exige un virement secret", "Le PDG ne signe pas de son prénom"], jok:1 },
   4:{ q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est atlas-logistic, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 }
 };
+/* Acte 2 — justifications de la variante 1 (les variantes 2 et 3 sont
+   réécrites dans startPhish, comme pour PH_JUST). */
+var A2_PH_JUST = {
+  1:{ q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : univ-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 },
+  3:{ q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret", "La Présidente ne signe pas de son prénom"], jok:1 },
+  4:{ q:"Quel indice justifie ton choix ?", opts:["Inès écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est univ-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 }
+};
 var ph = null;
-function startPhish(resume){
-  ph = resume && resume.data ? resume.data : { results:{}, cur:null, linkSeen:{}, hdrSeen:{}, clicked:{}, hintUsed:{}, just:{}, hintCount:0, variant:(S.plays.phish % 3), start:Date.now() };
+function startPhish(resume, opts){
+  opts = opts || {};
+  var gid = (resume && resume.data && resume.data.gameId) || opts.gameId || "phish";
+  var variants = opts.variants || (gid==="phish2" ? A2_PHISH_VARIANTS : PHISH_VARIANTS);
+  var emailsFn = opts.emailsFn || (gid==="phish2" ? a2EmailsForVariant : emailsForVariant);
+  ph = resume && resume.data ? resume.data : { results:{}, cur:null, linkSeen:{}, hdrSeen:{}, clicked:{}, hintUsed:{}, just:{}, hintCount:0, variant:(S.plays[gid] % 3), start:Date.now() };
   if(!ph.just) ph.just = {};
   if(ph.hintCount===undefined) ph.hintCount = 0;
   if(ph.variant===undefined) ph.variant = 0;
   if(!ph.start) ph.start = Date.now();
-  ph.emails = emailsForVariant(ph.variant);
+  ph.gameId = gid;
+  ph.variants = variants;
+  ph.emails = emailsFn(ph.variant);
   /* Justifications alignées sur les domaines de la variante en cours */
-  if(ph.variant===1){
+  if(gid==="phish2"){
+    if(ph.variant===1){
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : unIv-nexus, avec un I majuscule à la place du l", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret de 21 600 €", "La Présidente ne signe pas de son prénom"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Yanis écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est univ-nexsu, lettres inversées, et la pièce jointe est un .zip inattendu"], jok:2 };
+    } else if(ph.variant===2){
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : univ-nexsu, avec des lettres inversées", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret de 27 400 €", "La Présidente ne signe pas de son prénom"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Nadia écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est unIv-nexus, avec un I majuscule, et la pièce jointe est un .zip inattendu"], jok:2 };
+    } else {
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : univ-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret", "La Présidente ne signe pas de son prénom"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Inès écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est univ-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 };
+    }
+  } else if(ph.variant===1){
     PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : atlas-log1stics, avec un 1 à la place du i", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
     PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le PDG écrit depuis un domaine qui n'existe pas chez Atlas et exige un virement secret de 18 400 €", "Le PDG ne signe pas de son prénom"], jok:1 };
     PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Yanis écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est atlas-logistcs, lettres inversées, et la pièce jointe est un .zip inattendu"], jok:2 };
@@ -27,16 +54,17 @@ function startPhish(resume){
     PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le PDG écrit depuis un domaine qui n'existe pas chez Atlas et exige un virement secret", "Le PDG ne signe pas de son prénom"], jok:1 };
     PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est atlas-logistic, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 };
   }
-  S.inProgress = { game:"phish", data:ph }; save();
+  S.inProgress = { game:gid, data:ph }; save();
   show("phish");
   renderInbox();
 }
-function phSave(){ S.inProgress = { game:"phish", data:ph }; save(); }
+function phSave(){ S.inProgress = { game:(ph.gameId||"phish"), data:ph }; save(); }
 function renderInbox(){
   var mails = ph.emails || EMAILS;
   var done = Object.keys(ph.results).length;
-  var html = '<div class="ghead"><button class="quit" id="phQuit" aria-label="Quitter">✕</button><div class="ttl">Chasse au phishing</div>'+examClockHtml()+'</div>';
-  html += '<div class="stepct">Examinés : '+done+' / '+mails.length+' · '+PHISH_VARIANTS[ph.variant||0].label+'</div><div class="progressline"><i style="width:'+Math.round(100*done/mails.length)+'%"></i></div>';
+  var g = GAMES[ph.gameId||"phish"];
+  var html = '<div class="ghead"><button class="quit" id="phQuit" aria-label="Quitter">✕</button><div class="ttl">'+g.name+'</div>'+examClockHtml()+'</div>';
+  html += '<div class="stepct">Examinés : '+done+' / '+mails.length+' · '+(ph.variants||PHISH_VARIANTS)[ph.variant||0].label+'</div><div class="progressline"><i style="width:'+Math.round(100*done/mails.length)+'%"></i></div>';
   examStartClock(function(){ return ph && ph.start; });
   mails.forEach(function(m, i){
     html += '<button class="mailitem'+(ph.results[i]!==undefined?' read':'')+'" data-mail="'+i+'"><span class="mf"><span>'+esc(m.from)+'</span><time>'+m.time+'</time></span><span class="ms">'+esc(m.subj)+'</span>'
@@ -52,7 +80,7 @@ function renderInbox(){
 }
 function renderMail(){
   var i = ph.cur, m = (ph.emails || EMAILS)[i];
-  var html = '<div class="ghead"><button class="quit" id="mBack" aria-label="Retour">‹</button><div class="ttl">E-mail '+(i+1)+' / '+EMAILS.length+'</div></div>';
+  var html = '<div class="ghead"><button class="quit" id="mBack" aria-label="Retour">‹</button><div class="ttl">E-mail '+(i+1)+' / '+(ph.emails||EMAILS).length+'</div></div>';
   html += '<div class="card mailview"><div class="from">De : <b>'+esc(m.from)+'</b><br>'+esc(m.addr)+' · '+m.time+'</div>'
     + '<div class="subj">'+esc(m.subj)+'</div><div class="body">'+esc(m.body)+'</div>';
   if(m.link){
@@ -212,12 +240,19 @@ function finishPhish(){
     + '<p style="margin:4px 0"><b>Preuves utilisées :</b> '+jGood+' / '+jKeys.length+' justifications décisives sur les e-mails piégés.</p>'
     + '<p style="margin:4px 0"><b>Vérifications :</b> destination réelle ou en-têtes examinés sur '+idxSeen+' / '+mails.length+' e-mails.</p>'
     + '<p style="margin:4px 0"><b>Conséquences métier :</b> '+legitKept+' / 3 e-mails légitimes laissés passer — bloquer un vrai e-mail de paie ou du service IT casse le travail des collègues.</p>';
-  finishMission("phish", score, [
+  finishMission(ph.gameId||"phish", score, [
     { label:"Bons réflexes", got:reflex, max:50 },
     { label:"Indices repérés", got:indices, max:30 },
     { label:"Faux positifs évités", got:fauxpos, max:20 }
   ], why, function(){
-    if(unlockDex("phishing")) finishMission._newDex.push("phishing");
-    if(mails[1] && (ph.results[1]==="signaler"||ph.results[1]==="quarantaine") && !ph.clicked[1] && unlockDex("trojan")) finishMission._newDex.push("trojan");
+    if(ph.gameId==="phish2"){
+      /* Acte 2 (doc §8.7) : signaler ou mettre en quarantaine la fausse
+         mise à jour CampusSoft (e-mail 1), sans clic, débloque
+         « Chaîne d'approvisionnement ». */
+      if(mails[1] && (ph.results[1]==="signaler"||ph.results[1]==="quarantaine") && !ph.clicked[1] && unlockDex("supply")) finishMission._newDex.push("supply");
+    } else {
+      if(unlockDex("phishing")) finishMission._newDex.push("phishing");
+      if(mails[1] && (ph.results[1]==="signaler"||ph.results[1]==="quarantaine") && !ph.clicked[1] && unlockDex("trojan")) finishMission._newDex.push("trojan");
+    }
   }, "Le pourquoi, e-mail par e-mail");
 }

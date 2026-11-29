@@ -1,15 +1,21 @@
 "use strict";
 /* ================= MINI-JEU 1 : TRI D'ALERTES ================= */
 var tri = null, triTimer = null;
-function startTri(resume){
-  tri = resume && resume.data ? resume.data : { idx:0, answers:[], seen:[], hintUsed:[], justAnswers:{}, hintCount:0, variant:(S.plays.tri % 3), start:Date.now(), elapsed:0 };
+function startTri(resume, opts){
+  opts = opts || {};
+  var gid = (resume && resume.data && resume.data.gameId) || opts.gameId || "tri";
+  var variants = opts.variants || (gid==="tri2" ? A2_TRI_VARIANTS : TRI_VARIANTS);
+  var alertsFn = opts.alertsFn || (gid==="tri2" ? a2AlertsForVariant : alertsForVariant);
+  tri = resume && resume.data ? resume.data : { idx:0, answers:[], seen:[], hintUsed:[], justAnswers:{}, hintCount:0, variant:(S.plays[gid] % 3), start:Date.now(), elapsed:0 };
   if(tri.variant===undefined) tri.variant = 0;
   if(!tri.justAnswers) tri.justAnswers = {};
   if(tri.hintCount===undefined) tri.hintCount = 0;
-  tri.alerts = alertsForVariant(tri.variant);
+  tri.gameId = gid;
+  tri.variants = variants;
+  tri.alerts = alertsFn(tri.variant);
   if(!tri._examStart) tri._examStart = Date.now();
   tri.start = Date.now();
-  S.inProgress = { game:"tri", data:tri }; save();
+  S.inProgress = { game:gid, data:tri }; save();
   show("tri");
   renderTriStep();
   clearInterval(triTimer);
@@ -22,7 +28,7 @@ function triRemaining(){
 function tickTri(){
   var el = $("triTimer");
   if(curView!=="tri" || !el){
-    if(tri){ tri.elapsed += (Date.now()-tri.start)/1000; tri.start = Date.now(); if(S.inProgress && S.inProgress.game==="tri"){ S.inProgress.data = tri; save(); } }
+    if(tri){ tri.elapsed += (Date.now()-tri.start)/1000; tri.start = Date.now(); if(S.inProgress && S.inProgress.game===(tri.gameId||"tri")){ S.inProgress.data = tri; save(); } }
     clearInterval(triTimer); return;
   }
   var r = triRemaining(), m = Math.floor(r/60), s = Math.floor(r%60);
@@ -35,9 +41,10 @@ function tickTri(){
 function renderTriStep(){
   msClearType();
   var a = tri.alerts[tri.idx];
-  var html = '<div class="ghead"><button class="quit" id="triQuit" aria-label="Quitter">✕</button><div class="ttl">Tri d\'alertes — Le SOC</div><div class="timer" id="triTimer">3:00</div>'+(S.examMode?'<div class="timer" data-exam-clock title="Chrono réel — Mode Examen">0:00</div>':'')+'</div>';
+  var g = GAMES[tri.gameId||"tri"];
+  var html = '<div class="ghead"><button class="quit" id="triQuit" aria-label="Quitter">✕</button><div class="ttl">'+g.name+' — '+g.lieu+'</div><div class="timer" id="triTimer">3:00</div>'+(S.examMode?'<div class="timer" data-exam-clock title="Chrono réel — Mode Examen">0:00</div>':'')+'</div>';
   examStartClock(function(){ return tri ? tri._examStart : null; });
-  html += '<div class="timetrack"><i id="triTimeBar" style="width:100%"></i></div><div class="stepct">Alerte '+(tri.idx+1)+' / '+tri.alerts.length+' · '+TRI_VARIANTS[tri.variant].label+'</div><div class="progressline"><i style="width:'+Math.round(100*tri.idx/tri.alerts.length)+'%"></i></div>';
+  html += '<div class="timetrack"><i id="triTimeBar" style="width:100%"></i></div><div class="stepct">Alerte '+(tri.idx+1)+' / '+tri.alerts.length+' · '+(tri.variants||TRI_VARIANTS)[tri.variant].label+'</div><div class="progressline"><i style="width:'+Math.round(100*tri.idx/tri.alerts.length)+'%"></i></div>';
   html += '<div class="alertcard"><span class="tag">Alerte SIEM</span><div class="at">'+a.t+'</div>'
     + '<div class="meta"><span>Source : <b>'+a.host+'</b></span><span>Heure : <b>'+a.time+'</b></span></div>'
     + '<button class="detbtn" id="triDet">Détails de l\'alerte '+(tri.seen[tri.idx]?'▴':'▾')+'</button>'
@@ -86,7 +93,8 @@ function advanceTri(){
 }
 function renderTriJustify(){
   var a = tri.alerts[tri.idx];
-  var html = '<div class="ghead"><button class="quit" id="triQuit" aria-label="Quitter">✕</button><div class="ttl">Tri d\'alertes — Le SOC</div><div class="timer" id="triTimer">3:00</div></div>';
+  var g = GAMES[tri.gameId||"tri"];
+  var html = '<div class="ghead"><button class="quit" id="triQuit" aria-label="Quitter">✕</button><div class="ttl">'+g.name+' — '+g.lieu+'</div><div class="timer" id="triTimer">3:00</div></div>';
   html += '<div class="timetrack"><i id="triTimeBar" style="width:100%"></i></div><div class="stepct">Alerte '+(tri.idx+1)+' / '+tri.alerts.length+' — justification</div><div class="progressline"><i style="width:'+Math.round(100*tri.idx/tri.alerts.length)+'%"></i></div>';
   html += '<div class="alertcard"><span class="tag">Raisonnement</span><div class="jq">'+a.jq+'</div><div class="jopts">';
   a.jopts.forEach(function(o, oi){ html += '<button data-jopt="'+oi+'">'+esc(o)+'</button>'; });
@@ -140,7 +148,7 @@ function finishTri(timeout){
     + '<p style="margin:4px 0"><b>Preuves utilisées :</b> '+jGood+' / '+jIdx.length+' justifications décisives citées.</p>'
     + '<p style="margin:4px 0"><b>Vérifications :</b> détails ouverts sur '+seenCount+' / '+alerts.length+' alertes'+(seenCount<alerts.length ? ' — décider sans ouvrir les détails, c\'est décider à l\'aveugle.' : '.')+'</p>'
     + '<p style="margin:4px 0"><b>Conséquences métier :</b> '+(chain===3 ? 'la chaîne complète a été vue comme un seul incident : le compte peut être isolé avant que l\'exfiltration continue.' : 'la chaîne d\'attaque n\'a été repérée qu\'en partie ('+chain+' / 3) : un maillon manqué laisse l\'attaquant avancer.')+'</p>';
-  finishMission("tri", score, [
+  finishMission(tri.gameId||"tri", score, [
     { label:"Précision", got:prec, max:40 },
     { label:"Attaque identifiée", got:attaque, max:30 },
     { label:"Rapidité", got:rapid, max:20 },
@@ -150,8 +158,17 @@ function finishTri(timeout){
     var noUselessEsc = alerts.every(function(a,i){ return !(tri.answers[i]==="esc" && a.ans!=="esc"); });
     if(noUselessEsc && tri.answers.length>=alerts.length) unlockBadge("oeil");
     if(S.fpTotal >= 50) unlockBadge("fauxpos");
-    if(chain===3 && unlockDex("brute")) finishMission._newDex.push("brute");
-    if(tri.answers[0]==="fp" && unlockDex("backup")) finishMission._newDex.push("backup");
-    if(tri.answers[7]==="vp" && unlockDex("trojan")) finishMission._newDex.push("trojan");
+    if(tri.gameId==="tri2"){
+      /* Acte 2 (doc §8.7 + §10) : la chaîne débloque « Exfiltration » au
+         lieu de « Force brute » ; les alertes 0 et 7 gardent leurs
+         déblocages existants (sauvegarde, cheval de Troie). */
+      if(chain===3 && unlockDex("exfil")) finishMission._newDex.push("exfil");
+      if(tri.answers[0]==="fp" && unlockDex("backup")) finishMission._newDex.push("backup");
+      if(tri.answers[7]==="vp" && unlockDex("trojan")) finishMission._newDex.push("trojan");
+    } else {
+      if(chain===3 && unlockDex("brute")) finishMission._newDex.push("brute");
+      if(tri.answers[0]==="fp" && unlockDex("backup")) finishMission._newDex.push("backup");
+      if(tri.answers[7]==="vp" && unlockDex("trojan")) finishMission._newDex.push("trojan");
+    }
   });
 }

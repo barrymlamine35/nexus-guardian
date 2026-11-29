@@ -18,6 +18,15 @@ function startBriefing(gameId){
   if(gameId==="phish"){
     html += '<div class="card"><h3>Boîte d\'Atlas Logistics</h3><p>6 e-mails à examiner.</p></div>';
   }
+  if(gameId==="tri2"){
+    html += '<div class="card"><h3>Console du SOC</h3><p>8 alertes · chrono : 3 minutes.</p></div>';
+  }
+  if(gameId==="phish2"){
+    html += '<div class="card"><h3>Boîte de l\'Université</h3><p>6 e-mails à examiner.</p></div>';
+  }
+  if(gameId==="defense2"){
+    html += '<div class="card"><h3>Ton budget</h3><p>12 000 € · les équipements se posent avant l\'arrivée du trafic.</p></div>';
+  }
   if(gameId==="forensics"){
     html += '<div class="card"><h3>Le banc d\'analyse</h3><p>10 artefacts à classer · une frise à remettre en ordre · une question de préservation.</p></div>';
   }
@@ -48,6 +57,9 @@ function launchGame(gameId){
   if(gameId==="tri") startTri(null);
   if(gameId==="phish") startPhish(null);
   if(gameId==="defense") startDefense(null);
+  if(gameId==="tri2") startTri(null, {gameId:"tri2", alertsFn:a2AlertsForVariant, variants:A2_TRI_VARIANTS});
+  if(gameId==="phish2") startPhish(null, {gameId:"phish2", emailsFn:a2EmailsForVariant, variants:A2_PHISH_VARIANTS});
+  if(gameId==="defense2") startDefense(null, {gameId:"defense2", wavesFn:a2WavesForVariant, variants:A2_DEF_VARIANTS, nodes:A2_NODES});
   if(gameId==="forensics") startForensics(null);
   if(gameId==="banque") startBanque(null);
   if(gameId==="rouge") startRouge(null);
@@ -61,6 +73,9 @@ function resumeGame(){
   if(p.game==="tri") startTri(p);
   if(p.game==="phish") startPhish(p);
   if(p.game==="defense") startDefense(p);
+  if(p.game==="tri2") startTri(p, {gameId:"tri2", alertsFn:a2AlertsForVariant, variants:A2_TRI_VARIANTS});
+  if(p.game==="phish2") startPhish(p, {gameId:"phish2", emailsFn:a2EmailsForVariant, variants:A2_PHISH_VARIANTS});
+  if(p.game==="defense2") startDefense(p, {gameId:"defense2", wavesFn:a2WavesForVariant, variants:A2_DEF_VARIANTS, nodes:A2_NODES});
   if(p.game==="forensics") startForensics(p);
   if(p.game==="banque") startBanque(p);
   if(p.game==="rouge") startRouge(p);
