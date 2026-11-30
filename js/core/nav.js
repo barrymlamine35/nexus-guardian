@@ -13,6 +13,11 @@ function moveNavLamp(){
   if(!nr.width) return;
   lamp.style.transform="translateX("+(((br.left-nr.left)+br.width/2)-lamp.offsetWidth/2)+"px)";
 }
+/* Onglet surligné pour chaque vue : les trois parcours de leçons (devops, soc,
+   cloudlessons) surlignent l'onglet Parcours. Les vues sans onglet (menu, help,
+   pack, jeux…) ne surlignent rien : moveNavLamp() ne trouve alors aucun
+   bouton .on et laisse la lampe à sa dernière position. */
+var NAV_TAB = { devops: "parcours", soc: "parcours", cloudlessons: "parcours" };
 function show(view){
   if(view!=="pack" && typeof stopNetAnim==="function") stopNetAnim();
   curView=view;
@@ -21,12 +26,14 @@ function show(view){
   var gaming = ["tri","phish","defense","briefing","debrief","cold","delayed","campaign"].indexOf(view)>=0;
   document.body.classList.toggle("gaming", gaming);
   document.body.classList.toggle("authing", view==="auth");
-  document.querySelectorAll("#bottomnav button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-nav")===view); });
+  var tab = NAV_TAB[view] || view;
+  document.querySelectorAll("#bottomnav button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-nav")===tab); });
   moveNavLamp();
   window.scrollTo(0,0);
   if(view==="hub") renderHub();
   if(view==="pack") renderPack();
   if(view==="dojo") renderDojo();
+  if(view==="parcours") renderParcours();
   if(view==="devops") renderDevOps();
   if(view==="soc") renderSoc();
   if(view==="cloudlessons") renderCloudLessons();
@@ -37,6 +44,14 @@ function show(view){
 document.querySelectorAll("#bottomnav button").forEach(function(b){
   b.addEventListener("click", function(){ sndTap(); show(b.getAttribute("data-nav")); });
 });
+/* Menu déplacé dans la barre du haut (icône #menuBtn, à côté du son) : la vue
+   #view-menu existe toujours ; ce bouton est son seul point d'entrée depuis la
+   barre, les autres appels show("menu") du code (retour de Fonctionnement du
+   jeu) sont inchangés. */
+(function(){
+  var mb=document.getElementById("menuBtn");
+  if(mb) mb.addEventListener("click", function(){ sndTap(); show("menu"); });
+})();
 window.addEventListener("resize", moveNavLamp);
 window.addEventListener("orientationchange", moveNavLamp);
 /* ---- Lampe déplaçable au doigt : maintenir et glisser depuis n'importe quel point de la pilule ----

@@ -9,7 +9,7 @@ function defState(){ return {
   plays:{tri:0, phish:0, defense:0, tri2:0, phish2:0, defense2:0, forensics:0, banque:0, rouge:0, dev:0, conseil:0, cloud:0, tri3:0, for3:0, bq3:0, rg4:0, cn4:0, def4:0, dev5:0, cl5:0, ph5:0}, best:{tri:0, phish:0, defense:0, tri2:0, phish2:0, defense2:0, forensics:0, banque:0, rouge:0, dev:0, conseil:0, cloud:0, tri3:0, for3:0, bq3:0, rg4:0, cn4:0, def4:0, dev5:0, cl5:0, ph5:0},
   badges:[], dex:[], fpTotal:0,
   dailyDate:"", dailyDone:false, kevinDone:false, kevinFailed:false,
-  sound:false, examMode:false, inProgress:null, seenIntro:false,
+  sound:false, examMode:false, inProgress:null, seenIntro:false, onboarding:null,
   coldDone:false, kevinStage:0,
   coverage:{tri:[], phish:[], defense:[], tri2:[], phish2:[], defense2:[], forensics:[], banque:[], rouge:[], dev:[], conseil:[], cloud:[], tri3:[], for3:[], bq3:[], rg4:[], cn4:[], def4:[], dev5:[], cl5:[], ph5:[]},
   mastery:{tri:{clean:0,total:0}, phish:{clean:0,total:0}, defense:{clean:0,total:0}, tri2:{clean:0,total:0}, phish2:{clean:0,total:0}, defense2:{clean:0,total:0}, forensics:{clean:0,total:0}, banque:{clean:0,total:0}, rouge:{clean:0,total:0}, dev:{clean:0,total:0}, conseil:{clean:0,total:0}, cloud:{clean:0,total:0}, tri3:{clean:0,total:0}, for3:{clean:0,total:0}, bq3:{clean:0,total:0}, rg4:{clean:0,total:0}, cn4:{clean:0,total:0}, def4:{clean:0,total:0}, dev5:{clean:0,total:0}, cl5:{clean:0,total:0}, ph5:{clean:0,total:0}},
@@ -19,7 +19,7 @@ function defState(){ return {
   campaign:{ done:{clinique:false, mairie:false, finale:false}, best:{clinique:0, mairie:0, finale:0}, plays:{clinique:0, mairie:0, finale:0},
     trust:{atlas:50, clinique:50, mairie:50}, upgrades:[], finished:false },
   pack:{ scen:{}, scenBest:{}, cards:{}, examBest:0, examPlays:0, fwBest:0, sims:{} },
-  dojo:{ done:{}, best:{} },
+  dojo:{ done:{}, best:{}, lastLesson:"" },
   devops:{ done:{}, best:{} },
   soc:{ done:{}, best:{} },
   cloud:{ done:{}, best:{} }
@@ -31,8 +31,10 @@ function isGuest(){ return guestMode; }
    import) et applique la logique du jour et de la série. */
 function normalizeState(s){
   if(!s || typeof s !== "object" || Array.isArray(s)) s = defState();
-  ["alias","credits","xp","streak","lastDay","plays","best","badges","dex","fpTotal","dailyDate","dailyDone","kevinDone","kevinFailed","sound","examMode","inProgress","coldDone","kevinStage","coverage","mastery","seenVariants","delayedDue","delayedDone","delayedScore","campaign","m1","pack","dojo","devops","soc","cloud"].forEach(function(k){ if(s[k]===undefined) s[k]=defState()[k]; });
+  ["alias","credits","xp","streak","lastDay","plays","best","badges","dex","fpTotal","dailyDate","dailyDone","kevinDone","kevinFailed","sound","examMode","inProgress","onboarding","coldDone","kevinStage","coverage","mastery","seenVariants","delayedDue","delayedDone","delayedScore","campaign","m1","pack","dojo","devops","soc","cloud"].forEach(function(k){ if(s[k]===undefined) s[k]=defState()[k]; });
+  if(s.onboarding!==null && ["debutant","intermediaire","securityplus","skip"].indexOf(s.onboarding)<0) s.onboarding = null;
   if(!s.dojo || !s.dojo.done || !s.dojo.best) s.dojo = defState().dojo;
+  if(typeof s.dojo.lastLesson!=="string") s.dojo.lastLesson = "";
   if(!s.devops || !s.devops.done || !s.devops.best) s.devops = defState().devops;
   if(!s.soc || !s.soc.done || !s.soc.best) s.soc = defState().soc;
   if(!s.cloud || !s.cloud.done || !s.cloud.best) s.cloud = defState().cloud;
@@ -254,6 +256,51 @@ function maybeOfferDemoMigration(){
     try{ localStorage.removeItem(DEMO_KEY); }catch(e){}
     closeSheet();
   });
+}
+/* ================= GUIDAGE — PREMIER LANCEMENT (chantier 2, 2026-11-30) =================
+   Une seule question, une seule fois, après connexion : le point de départ
+   (S.onboarding). Le choix ne verrouille rien : il ne fait que déterminer le
+   parcours recommandé (voir guidanceTrack() dans js/core/ui.js). « Passer »
+   enregistre "skip" pour ne plus jamais reposer la question. Les anciennes
+   sauvegardes (champ absent) reçoivent onboarding=null via normalizeState et
+   voient donc la feuille une fois. En démo (guestMode), pas de question. */
+var onboardingSheetShown = false, onboardingSheetTimer = null;
+function showOnboardingSheet(){
+  onboardingSheetShown = true;
+  sheet('<h3>Par où commencer ?</h3><p>Ton parcours recommandé s\'adapte à ton choix.</p><div class="sbtns">'
+    + '<button class="btn primary big" id="obDebutant">Je débute</button>'
+    + '<button class="btn primary big" id="obInter">Je connais un peu</button>'
+    + '<button class="btn primary big" id="obSecu">Je prépare Security+</button>'
+    + '<button class="btn big" id="obSkip">Passer</button></div>');
+  function pick(v){
+    S.onboarding = v; save(); closeSheet();
+    toast("Choix enregistré — tu peux le changer dans Profil.");
+  }
+  $("obDebutant").addEventListener("click", function(){ pick("debutant"); });
+  $("obInter").addEventListener("click", function(){ pick("intermediaire"); });
+  $("obSecu").addEventListener("click", function(){ pick("securityplus"); });
+  $("obSkip").addEventListener("click", function(){ pick("skip"); });
+}
+function maybeOfferOnboarding(){
+  if(isGuest()) return;
+  if(S.onboarding!==null && S.onboarding!==undefined) return;
+  if(onboardingSheetShown || onboardingSheetTimer) return;
+  onboardingSheetTimer = setTimeout(function(){
+    onboardingSheetTimer = null;
+    if(isGuest() || S.onboarding!==null || onboardingSheetShown) return;
+    /* Une autre feuille est déjà ouverte (ex. migration démo) : elle passe
+       d'abord, on réessaie une fois quelques secondes plus tard. */
+    if($("overlay") && $("overlay").classList.contains("on")){
+      onboardingSheetTimer = setTimeout(function(){
+        onboardingSheetTimer = null;
+        if(isGuest() || S.onboarding!==null || onboardingSheetShown) return;
+        if($("overlay") && $("overlay").classList.contains("on")) return;
+        showOnboardingSheet();
+      }, 4000);
+      return;
+    }
+    showOnboardingSheet();
+  }, 700);
 }
 function levelOf(xp){ return Math.min(10, Math.floor(xp/100)+1); }
 function levelPct(xp){ return xp>=1000 ? 100 : (xp%100); }
