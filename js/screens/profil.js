@@ -5,6 +5,13 @@ function renderProfil(){
   html += '<div class="card"><div class="row between"><div><h3>'+esc(S.alias)+'</h3><p>Grade : '+actGrade()+' — Nexus City</p></div><span class="chip credits">'+ICONS.coin+S.credits+'</span></div>'
     + '<p>Série en cours : <b style="color:var(--txt)">'+S.streak+' jour'+(S.streak>1?'s':'')+'</b> · XP total : <b style="color:var(--txt)">'+totalXP()+'</b></p>'
     + '<div class="aliasrow"><input id="aliasInput" type="text" maxlength="20" value="'+esc(S.alias)+'" aria-label="Alias"><button class="btn" id="aliasSave">Enregistrer</button></div></div>';
+  html += '<div class="card"><h3>Mon parcours</h3>'
+    + '<p>Choix actuel : <b style="color:var(--txt)">'+({debutant:"Je débute", intermediaire:"Je connais un peu", securityplus:"Je prépare Security+", skip:"Passer"}[S.onboarding] || "Aucun choix")+'</b></p>'
+    + '<div class="btnrow">'
+    + '<button class="btn" data-ob="debutant" aria-pressed="'+(S.onboarding==="debutant")+'">Je débute</button>'
+    + '<button class="btn" data-ob="intermediaire" aria-pressed="'+(S.onboarding==="intermediaire")+'">Je connais un peu</button>'
+    + '<button class="btn" data-ob="securityplus" aria-pressed="'+(S.onboarding==="securityplus")+'">Je prépare Security+</button>'
+    + '<button class="btn" data-ob="skip" aria-pressed="'+(S.onboarding==="skip")+'">Passer</button></div></div>';
   if(FBUser){
     html += '<div class="card"><h3>Compte</h3><p>'+esc(FBUser.email)+'</p>'
       + (FBUser.emailVerified ? '<p>E-mail vérifié.</p>' : '<p>E-mail pas encore vérifié — tu peux jouer quand même.</p>')
@@ -73,6 +80,13 @@ function renderProfil(){
     S.examMode = !S.examMode; save(); sndTap();
     toast(S.examMode ? "Mode Examen activé : chrono réel, zéro indice." : "Mode Examen désactivé.");
     renderProfil();
+  });
+  document.querySelectorAll("#view-profil [data-ob]").forEach(function(b){
+    b.addEventListener("click", function(){
+      S.onboarding = b.getAttribute("data-ob"); save(); sndTap();
+      toast("Parcours mis à jour.");
+      renderProfil();
+    });
   });
   $("aliasSave").addEventListener("click", function(){
     var v = $("aliasInput").value.trim();

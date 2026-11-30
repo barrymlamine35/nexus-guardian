@@ -11,6 +11,25 @@ var ZONES = [
   { id:"conseil", name:"Tour du Conseil", game:"conseil", amb:"Vue sur toute la ville, décisions à huis clos.", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#8FA3C4" stroke-width="1.8"><path d="M5 21.5V8l7-4.5L19 8v13.5"/><path d="M2.5 21.5h19M9.5 21.5v-5h5v5"/></svg>' },
   { id:"cloud", name:"Ciel Cloud", game:"cloud", amb:"Là-haut, des serveurs que personne ne touche.", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#8FA3C4" stroke-width="1.8"><path d="M7 18.5h9.5a4.3 4.3 0 0 0 .8-8.5A6 6 0 0 0 5.6 11 3.8 3.8 0 0 0 7 18.5z"/></svg>' }
 ];
+/* ---- Carte « Ta prochaine étape » (guidage, chantier 2) ----
+   Partie en cours d'abord (même reprise que l'ancienne carte « Partie en
+   cours », désormais intégrée ici pour ne pas avoir deux boutons Reprendre),
+   sinon la prochaine leçon du parcours recommandé, sinon le message de fin. */
+function nextStepCardHtml(){
+  var st = nextStep();
+  if(st && st.kind==="game"){
+    var lb = nextStepLabel(st);
+    return '<div class="card resume"><div class="row between"><div><h3>Ta prochaine étape</h3><p>Partie en cours — '+esc(lb.title)+' · '+esc(lb.sub)+'</p></div><button class="btn primary" data-act="resume">Reprendre</button></div></div>';
+  }
+  if(!st){
+    return '<div class="card"><div class="row between"><div><span class="tag soc">Ta prochaine étape</span><h3 style="margin-top:6px">Parcours terminé — bravo</h3><p>Tu as terminé le parcours recommandé.</p></div></div><button class="btn primary big" data-act="godojo">Ouvrir le Dojo</button></div>';
+  }
+  var lb2 = nextStepLabel(st);
+  var btn = st.kind==="pack"
+    ? '<button class="btn primary big" data-act="gopack">Ouvrir le Pack Security+</button>'
+    : '<button class="btn primary big" data-act="nextstep">Continuer</button>';
+  return '<div class="card"><div class="row between"><div><span class="tag soc">Ta prochaine étape</span><h3 style="margin-top:6px">'+esc(lb2.title)+'</h3><p>'+esc(lb2.sub)+'</p></div></div>' + btn + '</div>';
+}
 function renderHub(){
   var dg = dailyGame(), d = GAMES[dg];
   var html = '<h1>Nexus City</h1>';
@@ -19,10 +38,7 @@ function renderHub(){
   }
   html += '<p class="sub">'+esc(S.alias)+' · '+actGrade()+' · XP total : <b style="color:var(--txt)">'+totalXP()+'</b> · SOC N'+levelOf(S.xp.soc)+' · Réseau N'+levelOf(S.xp.reseau)+'</p>';
   html += '<div class="card simcard"><div class="row between"><span class="tag soc">Simulation</span>'+(S.m1.done?'<span class="tag done">Terminée</span>':'')+'</div><h3 style="margin-top:6px">Alerte à 03h12</h3><p>Atlas Logistics · 03h12 — l\'incident complet, 45 minutes en temps accéléré.</p><button class="btn primary big" data-act="simM1">'+(S.m1.done?'Rejouer la simulation':'Lancer la simulation')+'</button></div>';
-  if(S.inProgress){
-    var pg = GAMES[S.inProgress.game];
-    html += '<div class="card resume"><div class="row between"><div><h3>Partie en cours</h3><p>'+pg.name+' — '+pg.lieu+'</p></div><button class="btn primary" data-act="resume">Reprendre</button></div></div>';
-  }
+  html += nextStepCardHtml();
   html += '<div class="card"><div class="row between"><div><span class="tag ms-daily">Mission du jour</span><h3 style="margin-top:6px">'+d.name+'</h3><p>'+d.lieu+' · Récompense : +30 crédits</p></div>';
   html += S.dailyDone ? '<span class="tag done">Terminée</span>' : '<button class="btn primary" data-act="play" data-game="'+dg+'">Jouer</button>';
   html += '</div></div>';
@@ -71,6 +87,7 @@ function renderHub(){
   html += '<p class="sub" style="margin-top:12px">Léo « Zéro » rôde près de la Tour Rouge. ÉCLIPSE aussi, paraît-il.</p>';
   $("view-hub").innerHTML = html;
   bindActions($("view-hub"));
+  maybeOfferOnboarding();
 }
 function bindActions(root){
   root.querySelectorAll("[data-act]").forEach(function(el){
@@ -112,6 +129,7 @@ function bindActions(root){
       if(act==="simM1"){ sndTap(); startM1("A"); }
       if(act==="gocampaign") openCampaign();
       if(act==="resume" && S.inProgress) resumeGame();
+      if(act==="nextstep") openNextStep();
       if(act==="delayed") startDelayed();
       if(act==="kevin-stop"){
         S.kevinDone = true; S.kevinStage = 1; unlockBadge("kevin"); unlockDex("phishing");
