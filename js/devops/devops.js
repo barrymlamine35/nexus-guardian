@@ -36,6 +36,12 @@ function devopsLessonTile(l, i){
 function renderDevOps(){
   var root = $("view-devops");
   var html = "";
+  /* Guidage (chantier 2) : ouverture différée d'une leçon depuis l'accueil. */
+  var _pl = (typeof consumePendingLesson==="function") ? consumePendingLesson() : null;
+  if(_pl && _pl.track==="devops" && _pl.id){
+    devopsSection = _pl.section; devopsLessonId = _pl.id;
+    devopsAnswer = null; devopsOrder = []; devopsOrderDone = false; devopsScreen = "lesson";
+  }
   if(devopsScreen!=="lesson") dvTerm = null;
   /* ---- écran leçon ---- */
   if(devopsScreen==="lesson" && devopsLessonId){
