@@ -114,6 +114,13 @@ button.parcours-card.done .pc-foot{color:var(--green);}
 #bottomnav button svg{width:20px;height:20px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.65));}
 #bottomnav button.on{color:var(--cyan);}
 #bottomnav button.on svg{filter:drop-shadow(0 0 6px rgba(0,209,255,.75));}
+/* Barre au-dessus d'un fond clair (ex. bouton cyan « Commencer ») : libellés et
+   icônes en noir, l'onglet actif en noir pur ; dès que le fond redevient sombre,
+   la classe .nav-bright est retirée et les couleurs d'origine reviennent. */
+#bottomnav.nav-bright button{color:#16202b;text-shadow:0 1px 2px rgba(255,255,255,.45);}
+#bottomnav.nav-bright button svg{filter:none;}
+#bottomnav.nav-bright button.on{color:#000;}
+#bottomnav.nav-bright button.on svg{filter:none;}
 #navlamp{position:absolute;top:-6px;left:0;width:30px;height:5px;border-radius:999px;background:var(--cyan);box-shadow:0 0 8px rgba(0,209,255,.9),0 0 18px rgba(0,209,255,.55);transform:translateX(0);transition:transform .18s cubic-bezier(.34,1.45,.64,1);will-change:transform;touch-action:none;cursor:grab;}
 #navlamp::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-13px;width:64px;height:44px;}
 #navlamp .navcone{position:absolute;left:50%;transform:translateX(-50%);top:2px;width:64px;height:44px;background:linear-gradient(to bottom,rgba(0,209,255,.34),rgba(0,209,255,0));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);pointer-events:none;}
