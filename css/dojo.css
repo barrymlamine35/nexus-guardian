@@ -44,6 +44,7 @@
 .djtile.lock{opacity:.8;}
 .djtile.lock .dj-foot{margin-top:auto;}
 .djtile .belt{font-size:11px;padding:1px 6px;}
+.dj-rec{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(45,212,238,.16);color:var(--cyan);}
 .ljgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px;}
 .ljtile{width:100%;min-height:118px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:9px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;}
 .ljtile .lj-top{display:flex;align-items:center;justify-content:space-between;width:100%;}
