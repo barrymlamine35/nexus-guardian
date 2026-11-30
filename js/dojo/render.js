@@ -1,10 +1,129 @@
 "use strict";
+/* ================= RENDU DU DOJO (chantier 3, 2026-11-30) =================
+   renderDojo() n'est plus qu'un aiguillage fin : l'etat d'ecran passe par
+   NG.dojo (proxy vivant sur les globales historiques, defini dans
+   js/core/ui.js) et chaque ecran est une sous-fonction nommee ci-dessous.
+   Aucun HTML, texte, exercice ou comportement n'a ete modifie : les corps
+   des ecrans sont deplaces verbatim, avec leurs propres `var root` /
+   `var html` locaux. Les listes (51 ecrans) gardent chacune leur fonction
+   propre plutot qu'une table de config : leurs textes et compteurs
+   differents rendraient une table plus fragile qu'un deplacement direct. */
 function renderDojo(){
+  /* Guidage (chantier 2) : ouverture differee d'une lecon (depuis l'accueil
+     ou le bouton Reprendre) + persistance de la derniere lecon ouverte. */
+  var _pl = (typeof consumePendingLesson==="function") ? consumePendingLesson() : null;
+  if(_pl && _pl.track==="dojo" && _pl.id){
+    NG.dojo.screen = "lesson"; NG.dojo.lessonId = _pl.id;
+    NG.dojo.answer = null; NG.dojo.order = []; NG.dojo.orderDone = false;
+  }
+  if(NG.dojo.screen!=="lesson") djTerm = null;
+  if(NG.dojo.screen==="lesson" && NG.dojo.lessonId){ renderDojoLesson(); return; }
+  var _fn = DOJO_LIST_RENDERERS[NG.dojo.screen];
+  if(_fn){ _fn(); return; }
+  renderDojoMap();
+}
+
+/* Table d'aiguillage ecran de liste -> fonction (les declarations de
+   fonctions sont hissees : la table peut etre definie avant elles). */
+var DOJO_LIST_RENDERERS = {
+  "start": renderDojoListStart,
+  "lum": renderDojoListLum,
+  "pwp": renderDojoListPwp,
+  "c101": renderDojoListC101,
+  "ics": renderDojoListIcs,
+  "ws": renderDojoListWs,
+  "crypto": renderDojoListCrypto,
+  "ire": renderDojoListIre,
+  "progsec": renderDojoListProgsec,
+  "syssec": renderDojoListSyssec,
+  "softexp": renderDojoListSoftexp,
+  "dsucamp": renderDojoListDsucamp,
+  "privilege": renderDojoListPrivilege,
+  "proglang": renderDojoListProglang,
+  "shellart": renderDojoListShellart,
+  "fluffyadv": renderDojoListFluffyadv,
+  "contentinj": renderDojoListContentinj,
+  "pwndamentals": renderDojoListPwndamentals,
+  "pwntools": renderDojoListPwntools,
+  "quarterly": renderDojoListQuarterly,
+  "codesprouts": renderDojoListCodesprouts,
+  "xnudojo": renderDojoListXnudojo,
+  "fuzzdojo": renderDojoListFuzzdojo,
+  "amldojo": renderDojoListAmldojo,
+  "hantodojo": renderDojoListHantodojo,
+  "aturt13": renderDojoListAturt13,
+  "forensics": renderDojoListForensics,
+  "lordosint": renderDojoListLordosint,
+  "hackerhistory": renderDojoListHackerhistory,
+  "dosdojo": renderDojoListDosdojo,
+  "firmrehost": renderDojoListFirmrehost,
+  "lunacy": renderDojoListLunacy,
+  "kernelexercise": renderDojoListKernelexercise,
+  "kittenplayground": renderDojoListKittenplayground,
+  "riirouter": renderDojoListRiirouter,
+  "redteam": renderDojoListRedteam,
+  "x86exploitation": renderDojoListX86exploitation,
+  "honorsdojo": renderDojoListHonorsdojo,
+  "hunterdojo": renderDojoListHunterdojo,
+  "hydradojo": renderDojoListHydradojo,
+  "kalevala": renderDojoListKalevala,
+  "pwnteras": renderDojoListPwnteras,
+  "housewins": renderDojoListHousewins,
+  "tylertrials": renderDojoListTylertrials,
+  "westworld": renderDojoListWestworld,
+  "pancakehouse": renderDojoListPancakehouse,
+  "imattasdojo": renderDojoListImattasdojo,
+  "amnesiadojo": renderDojoListAmnesiadojo,
+  "defcon33": renderDojoListDefcon33,
+  "districtcon": renderDojoListDistrictcon,
+  "archivesdojo": renderDojoListArchivesdojo
+};
+
+function dojoQcmOptionsHtml(L){
+  var html = "";
+        html += '<div class="jopts">';
+        qcmOrderFor(dojoQcmOrders, L.id, L.ex.opts.length).forEach(function(oi){ html += '<button data-djopt="'+oi+'">'+esc(L.ex.opts[oi])+'</button>'; });
+        html += '</div>';
+  return html;
+}
+
+function dojoQcmResultHtml(L, li, LIST){
+  var html = "";
+        var goodQ = dojoAnswer===L.ex.ok;
+        html += '<div class="conseq" style="margin-top:12px"><b>'+(goodQ ? "Bonne réponse." : "Pas celle-là — la bonne réponse était : « "+esc(L.ex.opts[L.ex.ok])+" »")+'</b><br>'+esc(L.why)+'</div>';
+        html += '<div class="reward djpop"><div class="rw"><div class="rv" style="color:var(--cyan)">'+(goodQ?"+20":"0")+'</div><div class="rl">XP SOC</div></div><div class="rw"><div class="rv" style="color:var(--orange)">'+(goodQ?"+10":"0")+'</div><div class="rl">Crédits</div></div></div>';
+        html += '<div class="row" style="gap:9px"><button class="btn" style="flex:1" id="djList">Toutes les leçons</button>'
+          + (li < LIST.length-1 ? '<button class="btn primary" style="flex:1" id="djNext">Leçon suivante</button>' : '<button class="btn primary" style="flex:1" id="djDone">Terminer le dojo</button>') + '</div>';
+  return html;
+}
+
+function dojoOrderPickHtml(L){
+  var html = "";
+        L.ex.disp.forEach(function(itemIdx){
+          var pos = dojoOrder.indexOf(itemIdx);
+          html += '<button class="ruleitem" data-djitem="'+itemIdx+'" '+(pos>=0?"disabled":"")+'>'+(pos>=0?'<span class="ord">'+(pos+1)+'</span>':'')+esc(L.ex.items[itemIdx])+'</button>';
+        });
+        html += '<div class="row" style="gap:9px;margin-top:10px"><button class="btn" style="flex:1" id="djReset">Recommencer l’ordre</button><button class="btn primary" style="flex:1" id="djGo" '+(dojoOrder.length>=L.ex.items.length?"":"disabled")+'>Valider</button></div>';
+  return html;
+}
+
+function dojoOrderResultHtml(L, li, LIST){
+  var html = "";
+        var posOk = 0;
+        dojoOrder.forEach(function(itemIdx, pos){ if(itemIdx===pos) posOk++; });
+        var pctO = Math.round(100*posOk/L.ex.items.length), goodO = pctO>=100;
+        html += '<div class="conseq" style="margin-top:12px"><b>'+(goodO ? "Ordre parfait." : "Ordre correct à "+pctO+" %. Le bon ordre : "+L.ex.items.map(function(t, i){ return (i+1)+". "+t; }).join(" · "))+'</b><br>'+esc(L.why)+'</div>';
+        html += '<div class="reward djpop"><div class="rw"><div class="rv" style="color:var(--cyan)">'+(goodO?"+20":"0")+'</div><div class="rl">XP SOC</div></div><div class="rw"><div class="rv" style="color:var(--orange)">'+(goodO?"+10":"0")+'</div><div class="rl">Crédits</div></div></div>';
+        html += '<div class="row" style="gap:9px"><button class="btn" style="flex:1" id="djList">Toutes les leçons</button>'
+          + (li < LIST.length-1 ? '<button class="btn primary" style="flex:1" id="djNext">Leçon suivante</button>' : '<button class="btn primary" style="flex:1" id="djDone">Terminer le dojo</button>') + '</div>';
+  return html;
+}
+
+/* ---- écran leçon ---- */
+function renderDojoLesson(){
   var root = $("view-dojo");
   var html = "";
-  if(dojoScreen!=="lesson") djTerm = null;
-  /* ---- écran leçon ---- */
-  if(dojoScreen==="lesson" && dojoLessonId){
+    if(S.dojo.lastLesson!==dojoLessonId && !(isGuest() && dojoLessonId!=="SH-01")){ S.dojo.lastLesson = dojoLessonId; save(); }
     var course = dojoCourseOf(dojoLessonId), LIST = dojoListOf(course), listScreen = dojoListScreen(course);
     if(isGuest() && dojoLessonId!=="SH-01"){
       delete dojoQcmOrders[dojoLessonId]; dojoScreen = listScreen; dojoLessonId = null; dojoAnswer = null; dojoOrder = []; dojoOrderDone = false;
@@ -29,31 +148,15 @@ function renderDojo(){
     html += '<div class="jq" style="margin-top:0">Exercice — '+esc(L.ex.q)+'</div>';
     if(L.ex.type==="qcm"){
       if(dojoAnswer===null){
-        html += '<div class="jopts">';
-        qcmOrderFor(dojoQcmOrders, L.id, L.ex.opts.length).forEach(function(oi){ html += '<button data-djopt="'+oi+'">'+esc(L.ex.opts[oi])+'</button>'; });
-        html += '</div>';
+        html += dojoQcmOptionsHtml(L);
       } else {
-        var goodQ = dojoAnswer===L.ex.ok;
-        html += '<div class="conseq" style="margin-top:12px"><b>'+(goodQ ? "Bonne réponse." : "Pas celle-là — la bonne réponse était : « "+esc(L.ex.opts[L.ex.ok])+" »")+'</b><br>'+esc(L.why)+'</div>';
-        html += '<div class="reward djpop"><div class="rw"><div class="rv" style="color:var(--cyan)">'+(goodQ?"+20":"0")+'</div><div class="rl">XP SOC</div></div><div class="rw"><div class="rv" style="color:var(--orange)">'+(goodQ?"+10":"0")+'</div><div class="rl">Crédits</div></div></div>';
-        html += '<div class="row" style="gap:9px"><button class="btn" style="flex:1" id="djList">Toutes les leçons</button>'
-          + (li < LIST.length-1 ? '<button class="btn primary" style="flex:1" id="djNext">Leçon suivante</button>' : '<button class="btn primary" style="flex:1" id="djDone">Terminer le dojo</button>') + '</div>';
+        html += dojoQcmResultHtml(L, li, LIST);
       }
     } else {
       if(!dojoOrderDone){
-        L.ex.disp.forEach(function(itemIdx){
-          var pos = dojoOrder.indexOf(itemIdx);
-          html += '<button class="ruleitem" data-djitem="'+itemIdx+'" '+(pos>=0?"disabled":"")+'>'+(pos>=0?'<span class="ord">'+(pos+1)+'</span>':'')+esc(L.ex.items[itemIdx])+'</button>';
-        });
-        html += '<div class="row" style="gap:9px;margin-top:10px"><button class="btn" style="flex:1" id="djReset">Recommencer l’ordre</button><button class="btn primary" style="flex:1" id="djGo" '+(dojoOrder.length>=L.ex.items.length?"":"disabled")+'>Valider</button></div>';
+        html += dojoOrderPickHtml(L);
       } else {
-        var posOk = 0;
-        dojoOrder.forEach(function(itemIdx, pos){ if(itemIdx===pos) posOk++; });
-        var pctO = Math.round(100*posOk/L.ex.items.length), goodO = pctO>=100;
-        html += '<div class="conseq" style="margin-top:12px"><b>'+(goodO ? "Ordre parfait." : "Ordre correct à "+pctO+" %. Le bon ordre : "+L.ex.items.map(function(t, i){ return (i+1)+". "+t; }).join(" · "))+'</b><br>'+esc(L.why)+'</div>';
-        html += '<div class="reward djpop"><div class="rw"><div class="rv" style="color:var(--cyan)">'+(goodO?"+20":"0")+'</div><div class="rl">XP SOC</div></div><div class="rw"><div class="rv" style="color:var(--orange)">'+(goodO?"+10":"0")+'</div><div class="rl">Crédits</div></div></div>';
-        html += '<div class="row" style="gap:9px"><button class="btn" style="flex:1" id="djList">Toutes les leçons</button>'
-          + (li < LIST.length-1 ? '<button class="btn primary" style="flex:1" id="djNext">Leçon suivante</button>' : '<button class="btn primary" style="flex:1" id="djDone">Terminer le dojo</button>') + '</div>';
+        html += dojoOrderResultHtml(L, li, LIST);
       }
     }
     }
@@ -87,10 +190,12 @@ function renderDojo(){
     var nx = $("djNext"); if(nx) nx.addEventListener("click", function(){ delete dojoQcmOrders[L.id]; dojoLessonId = LIST[li+1].id; dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; sndTap(); renderDojo(); window.scrollTo(0,0); });
     var dn = $("djDone"); if(dn) dn.addEventListener("click", function(){ delete dojoQcmOrders[L.id]; dojoScreen=listScreen; dojoLessonId=null; dojoAnswer=null; dojoOrder=[]; dojoOrderDone=false; renderDojo(); window.scrollTo(0,0); });
     var ls = $("djList"); if(ls) ls.addEventListener("click", function(){ delete dojoQcmOrders[L.id]; dojoScreen=listScreen; dojoLessonId=null; dojoAnswer=null; dojoOrder=[]; dojoOrderDone=false; renderDojo(); });
-    return;
-  }
+}
+
   /* ---- écran Start Here : liste des leçons ---- */
-  if(dojoScreen==="start"){
+function renderDojoListStart(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Start Here</div></div>';
     html += '<div class="stepct">Premier dojo du parcours · '+dojoDoneCount()+' / '+DOJO_LESSONS.length+' leçons terminées · Sur le site : 2 modules · 10 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoDoneCount()/DOJO_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Prise en main de la plateforme : terminal, /challenge, /flag et règles du jeu. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -109,10 +214,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tl = $("djToLum"); if(tl) tl.addEventListener("click", function(){ dojoScreen="lum"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Linux Luminarium : liste des leçons ---- */
-  if(dojoScreen==="lum"){
+function renderDojoListLum(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Linux Luminarium</div></div>';
     html += '<div class="stepct">Deuxième dojo du parcours · '+dojoLLCount()+' / '+DOJO_LL_LESSONS.length+' leçons terminées · Sur le site : 17 modules · 128 challenges · Récompense : Pingouin blanc</div><div class="progressline"><i style="width:'+Math.round(100*dojoLLCount()/DOJO_LL_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Maîtriser la ligne de commande Linux en partant de zéro. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -128,10 +235,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tp0 = $("djToPwp"); if(tp0) tp0.addEventListener("click", function(){ dojoScreen="pwp"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Playing With Programs : liste des leçons ---- */
-  if(dojoScreen==="pwp"){
+function renderDojoListPwp(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Playing With Programs</div></div>';
     html += '<div class="stepct">Troisième dojo du parcours · '+dojoPWPCount()+' / '+DOJO_PWP_LESSONS.length+' leçons terminées · Sur le site : 4 modules · 116 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoPWPCount()/DOJO_PWP_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Dialoguer avec les programmes : encodages, HTTP parlé à la main, SUID et SQL. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -150,10 +259,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tc3 = $("djToC101"); if(tc3) tc3.addEventListener("click", function(){ dojoScreen="c101"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Computing 101 : liste des leçons ---- */
-  if(dojoScreen==="c101"){
+function renderDojoListC101(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Computing 101</div></div>';
     html += '<div class="stepct">Quatrième dojo du parcours · '+dojoC101Count()+' / '+DOJO_C101_LESSONS.length+' leçons terminées · Sur le site : 13 modules · 132 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoC101Count()/DOJO_C101_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">L’informatique bas niveau : assembleur x86-64, mémoire, pile et débogage, jusqu’à un serveur web construit à la main. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -173,10 +284,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm4 = $("djToIcs"); if(tm4) tm4.addEventListener("click", function(){ dojoScreen="ics"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Intro to Cybersecurity : liste des leçons ---- */
-  if(dojoScreen==="ics"){
+function renderDojoListIcs(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Intro to Cybersecurity</div></div>';
     html += '<div class="stepct">Cinquième dojo du parcours · Premier du parcours principal · '+dojoICSCount()+' / '+DOJO_ICS_LESSONS.length+' leçons terminées · Sur le site : 7 modules · 183 challenges · <span class="belt orange">Ceinture orange</span></div><div class="progressline"><i style="width:'+Math.round(100*dojoICSCount()/DOJO_ICS_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le cœur du parcours (cours CSE 365) : web, réseaux, crypto, contrôle d’accès, rétro-ingénierie et exploitation binaire. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -196,10 +309,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm5 = $("djToPs3"); if(tm5) tm5.addEventListener("click", function(){ dojoScreen="progsec"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Web Security : liste des leçons ---- */
-  if(dojoScreen==="ws"){
+function renderDojoListWs(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Web Security</div></div>';
     html += '<div class="stepct">Dojo communautaire · « The Art of Web » · '+dojoWSCount()+' / '+DOJO_WS_LESSONS.length+' leçons terminées · Sur le site : 6 modules · 57 défis</div><div class="progressline"><i style="width:'+Math.round(100*dojoWSCount()/DOJO_WS_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Casser des applications web — et comprendre leurs défenses : XSS, authentification, injection de commande, traversée de chemin. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -219,10 +334,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm6 = $("djToCrypto"); if(tm6) tm6.addEventListener("click", function(){ dojoScreen="crypto"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Cryptographic Exploitation : liste des leçons ---- */
-  if(dojoScreen==="crypto"){
+function renderDojoListCrypto(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Cryptographic Exploitation</div></div>';
     html += '<div class="stepct">Dojo communautaire · Open source · '+dojoCECount()+' / '+DOJO_CE_LESSONS.length+' leçons terminées · Sur le site : 10 modules · 49 défis</div><div class="progressline"><i style="width:'+Math.round(100*dojoCECount()/DOJO_CE_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">La cryptographie attaquée par ses implémentations : XOR, CBC, RSA, hachage, PRNG et courbes elliptiques. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -243,10 +360,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm7 = $("djToMap5"); if(tm7) tm7.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Intro to Reverse Engineering & Binary Exploitation : liste des leçons ---- */
-  if(dojoScreen==="ire"){
+function renderDojoListIre(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Intro RE & Binary Exploitation</div></div>';
     html += '<div class="stepct">Dojo communautaire · Pour débutants · '+dojoIRECount()+' / '+DOJO_IRE_LESSONS.length+' leçons terminées · Sur le site : 8 modules · 33 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoIRECount()/DOJO_IRE_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Lire des programmes Linux et comprendre les bugs mémoire, sans expérience préalable. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -266,10 +385,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm8 = $("djToPs2"); if(tm8) tm8.addEventListener("click", function(){ dojoScreen="progsec"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Program Security : liste des leçons ---- */
-  if(dojoScreen==="progsec"){
+function renderDojoListProgsec(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Program Security</div></div>';
     html += '<div class="stepct">Parcours principal · Ceinture jaune · '+dojoPSCount()+' / '+DOJO_PS_LESSONS.length+' leçons terminées · Sur le site : 5 modules · 159 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoPSCount()/DOJO_PS_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">La sécurité des programmes : shellcode, rétro-ingénierie, ROP, tas et seccomp. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -289,10 +410,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm9 = $("djToSs"); if(tm9) tm9.addEventListener("click", function(){ dojoScreen="syssec"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran System Security : liste des leçons ---- */
-  if(dojoScreen==="syssec"){
+function renderDojoListSyssec(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">System Security</div></div>';
     html += '<div class="stepct">Parcours principal · Ceinture verte · '+dojoSSCount()+' / '+DOJO_SS_LESSONS.length+' leçons terminées · Sur le site : 6 modules · 93 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoSSCount()/DOJO_SS_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Du programme au système entier : sandboxing, race conditions, noyau et attaques par le cache. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -313,10 +436,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm10 = $("djToSe"); if(tm10) tm10.addEventListener("click", function(){ dojoScreen="softexp"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Software Exploitation : liste des leçons ---- */
-  if(dojoScreen==="softexp"){
+function renderDojoListSoftexp(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Software Exploitation</div></div>';
     html += '<div class="stepct">Parcours principal · Ceinture bleue · '+dojoSECount()+' / '+DOJO_SE_LESSONS.length+' leçons terminées · Sur le site : 5 modules · 90 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoSECount()/DOJO_SE_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Prendre le contrôle de logiciels durcis : chaînes de format, structures FILE, primitives, allocateur et noyau. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -337,10 +462,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm11 = $("djToDsu"); if(tm11) tm11.addEventListener("click", function(){ dojoScreen="dsucamp"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran DSU Cyber Camps : liste des leçons ---- */
-  if(dojoScreen==="dsucamp"){
+function renderDojoListDsucamp(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">DSU Cyber Camps</div></div>';
     html += '<div class="stepct">Dojo communautaire · Dakota State University · Premier dojo communautaire jouable · '+dojoDSUCount()+' / '+DOJO_DSU_LESSONS.length+' leçons terminées · Sur le site : 8 modules · 104 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoDSUCount()/DOJO_DSU_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le camp d’initiation de la Dakota State University : Linux, Python, encodages, OSINT, web et forensique, en douceur. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -360,10 +487,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm12 = $("djToPe"); if(tm12) tm12.addEventListener("click", function(){ dojoScreen="privilege"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Privilege Escalation : liste des leçons ---- */
-  if(dojoScreen==="privilege"){
+function renderDojoListPrivilege(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Privilege Escalation</div></div>';
     html += '<div class="stepct">Dojo communautaire · Deuxième dojo communautaire jouable · '+dojoPECount()+' / '+DOJO_PE_LESSONS.length+' leçons terminées · Sur le site : 4 modules · 557 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoPECount()/DOJO_PE_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">L’élévation de privilèges sous Linux : bit SUID, sudo et capabilities — côté attaque et côté défense. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -384,10 +513,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm13 = $("djToIpl"); if(tm13) tm13.addEventListener("click", function(){ dojoScreen="proglang"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Intro to Programming Languages : liste des leçons ---- */
-  if(dojoScreen==="proglang"){
+function renderDojoListProglang(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Intro to Programming Languages</div></div>';
     html += '<div class="stepct">Dojo communautaire · Cours CSE240 de l’Arizona State University · Troisième dojo communautaire jouable · '+dojoIPLCount()+' / '+DOJO_IPL_LESSONS.length+' leçons terminées · Sur le site : 25 modules · 252 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoIPLCount()/DOJO_IPL_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le socle de programmation (cours CSE240) : Linux, C, C++, Scheme et Prolog. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -408,10 +539,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm14 = $("djToAos"); if(tm14) tm14.addEventListener("click", function(){ dojoScreen="shellart"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran The Art of the Shell : liste des leçons ---- */
-  if(dojoScreen==="shellart"){
+function renderDojoListShellart(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">The Art of the Shell</div></div>';
     html += '<div class="stepct">Dojo communautaire · Open source (BSD-2-Clause) · Quatrième dojo communautaire jouable · '+dojoAOSCount()+' / '+DOJO_AOS_LESSONS.length+' leçons terminées · Sur le site : 5 modules · 55 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoAOSCount()/DOJO_AOS_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">La sécurité du shell bash : expansions, filtres et entrées piégées, vus côté défense. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -432,10 +565,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm15 = $("djToFluffy"); if(tm15) tm15.addEventListener("click", function(){ dojoScreen="fluffyadv"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Fluffy’s Adventure : liste des leçons ---- */
-  if(dojoScreen==="fluffyadv"){
+function renderDojoListFluffyadv(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Fluffy’s Adventure</div></div>';
     html += '<div class="stepct">Dojo communautaire · Narratif · Cinquième dojo communautaire jouable · '+dojoFLCount()+' / '+DOJO_FL_LESSONS.length+' leçons terminées · Sur le site : 8 modules · 28 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoFLCount()/DOJO_FL_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le dojo-conte : Fluffy le renard traverse web, crypto, OSINT et forensique en histoires. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -456,10 +591,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm16 = $("djToCi"); if(tm16) tm16.addEventListener("click", function(){ dojoScreen="contentinj"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Content Injection : liste des leçons ---- */
-  if(dojoScreen==="contentinj"){
+function renderDojoListContentinj(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Content Injection</div></div>';
     html += '<div class="stepct">Dojo communautaire · Open source (BSD 2-Clause) · Sixième dojo communautaire jouable · '+dojoCICount()+' / '+DOJO_CI_LESSONS.length+' leçons terminées · Sur le site : 5 modules · 10 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoCICount()/DOJO_CI_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">L’injection de contenu : quand une entrée devient structure, puis code — CSV, YAML, JSON, XML et XSS. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -480,10 +617,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm17 = $("djToPw"); if(tm17) tm17.addEventListener("click", function(){ dojoScreen="pwndamentals"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Pwndamentals : liste des leçons ---- */
-  if(dojoScreen==="pwndamentals"){
+function renderDojoListPwndamentals(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Pwndamentals</div></div>';
     html += '<div class="stepct">Dojo communautaire · Révision · Septième dojo communautaire jouable · '+dojoPWCount()+' / '+DOJO_PW_LESSONS.length+' leçons terminées · Sur le site : 7 modules · 38 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoPWCount()/DOJO_PW_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le dojo de révision : pile, ROP, GOT, noyau, Spectre — puis l’exploitation sous Windows. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -505,10 +644,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm18 = $("djToPt"); if(tm18) tm18.addEventListener("click", function(){ dojoScreen="pwntools"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Pwntools Tutorials : liste des leçons ---- */
-  if(dojoScreen==="pwntools"){
+function renderDojoListPwntools(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Pwntools Tutorials</div></div>';
     html += '<div class="stepct">Dojo communautaire · Outillage · Huitième dojo communautaire jouable · '+dojoPTCount()+' / '+DOJO_PT_LESSONS.length+' leçons terminées · Sur le site : 1 module · 12 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoPTCount()/DOJO_PT_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">L’atelier pwntools, la bibliothèque Python d’exploitation : dialoguer, empaqueter, assembler, mesurer un débordement. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -529,10 +670,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm19 = $("djToQq"); if(tm19) tm19.addEventListener("click", function(){ dojoScreen="quarterly"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran The Quarterly Quiz : liste des leçons ---- */
-  if(dojoScreen==="quarterly"){
+function renderDojoListQuarterly(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">The Quarterly Quiz</div></div>';
     html += '<div class="stepct">Dojo communautaire · Expert · Neuvième dojo communautaire jouable · '+dojoQQCount()+' / '+DOJO_QQ_LESSONS.length+' leçons terminées · Sur le site : 2 modules · 13 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoQQCount()/DOJO_QQ_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le dojo expert, trimestriel : exploitation du noyau (KylebotFS) et du moteur JavaScript V8. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -553,10 +696,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm20 = $("djToDcs"); if(tm20) tm20.addEventListener("click", function(){ dojoScreen="codesprouts"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Desert CodeSprouts : liste des leçons ---- */
-  if(dojoScreen==="codesprouts"){
+function renderDojoListCodesprouts(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Desert CodeSprouts</div></div>';
     html += '<div class="stepct">Dojo communautaire · Grand public · Dixième dojo communautaire jouable · '+dojoDCSCount()+' / '+DOJO_DCS_LESSONS.length+' leçons terminées · Sur le site : 3 modules · 7 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoDCSCount()/DOJO_DCS_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">L’atelier ASU pour collégiens, sans aucun prérequis : sécurité web, mission ninja et Pac-Man à entraîner. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -578,10 +723,12 @@ function renderDojo(){
     });
     var tm21 = $("djToMap19"); if(tm21) tm21.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm22 = $("djToXnu"); if(tm22) tm22.addEventListener("click", function(){ dojoScreen="xnudojo"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran XNU Dojo : liste des leçons ---- */
-  if(dojoScreen==="xnudojo"){
+function renderDojoListXnudojo(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">XNU Dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Expert · Onzième dojo communautaire jouable · '+dojoXNUCount()+' / '+DOJO_XNU_LESSONS.length+' leçons terminées · Sur le site : 6 modules · 61 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoXNUCount()/DOJO_XNU_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le noyau XNU (macOS/iOS) et ARM64 : assembleur, ROP, Mach IPC, ports Mach, IOKit et PAC. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -603,10 +750,12 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm23 = $("djToMap20"); if(tm23) tm23.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Fuzz Dojo : liste des leçons de concepts ---- */
-  if(dojoScreen==="fuzzdojo"){
+function renderDojoListFuzzdojo(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Fuzz Dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Concepts · Douzième dojo communautaire jouable · '+dojoFZCount()+' / '+DOJO_FZ_LESSONS.length+' leçons terminées · Leçons de concepts</div><div class="progressline"><i style="width:'+Math.round(100*dojoFZCount()/DOJO_FZ_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le fuzzing en leçons de concepts : fuzz drivers, couverture, libFuzzer, AFL++, OSS-Fuzz et triage de crash. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -628,10 +777,12 @@ function renderDojo(){
     });
     var tm24 = $("djToMap21"); if(tm24) tm24.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm25 = $("djToAml"); if(tm25) tm25.addEventListener("click", function(){ dojoScreen="amldojo"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Adversarial ML : liste des leçons ---- */
-  if(dojoScreen==="amldojo"){
+function renderDojoListAmldojo(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Adversarial ML</div></div>';
     html += '<div class="stepct">Dojo communautaire · ML adversarial · Treizième dojo communautaire jouable · '+dojoAMLCount()+' / '+DOJO_AML_LESSONS.length+' leçons terminées · Sur le site : 5 modules · 3 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoAMLCount()/DOJO_AML_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le ML adversarial : tromper les modèles au moment de la décision (évasion) et fausser leur apprentissage (empoisonnement). Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -656,10 +807,12 @@ function renderDojo(){
     });
     var tm26 = $("djToMap22"); if(tm26) tm26.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm28 = $("djToHanto"); if(tm28) tm28.addEventListener("click", function(){ dojoScreen="hantodojo"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Hanto Dojo : liste des leçons ---- */
-  if(dojoScreen==="hantodojo"){
+function renderDojoListHantodojo(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Hanto Dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Python, web et IA · Quatorzième dojo communautaire jouable · '+dojoHTCount()+' / '+DOJO_HT_LESSONS.length+' leçons terminées · Sur le site : 7 modules · 44 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoHTCount()/DOJO_HT_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Prisons Python, SSTI, pickle et injection de prompt — sur un ton humoristique. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -680,10 +833,12 @@ function renderDojo(){
     });
     var tm27 = $("djToMap23"); if(tm27) tm27.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm29 = $("djToAturt"); if(tm29) tm29.addEventListener("click", function(){ dojoScreen="aturt13"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran aturt13 Dojo : liste des leçons ---- */
-  if(dojoScreen==="aturt13"){
+function renderDojoListAturt13(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">aturt13 Dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Exploitation avancée · Quinzième dojo communautaire jouable · '+dojoATCount()+' / '+DOJO_AT_LESSONS.length+' leçons terminées · Sur le site : 5 modules · 23 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoATCount()/DOJO_AT_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">L’exploitation avancée en aveugle : chaînes de format, tas, fuzzing AFL++, primitives limitées et C++. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -704,10 +859,12 @@ function renderDojo(){
     });
     var tm30 = $("djToMap24"); if(tm30) tm30.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm31 = $("djToForensics"); if(tm31) tm31.addEventListener("click", function(){ dojoScreen="forensics"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Intro to Forensics : liste des leçons ---- */
-  if(dojoScreen==="forensics"){
+function renderDojoListForensics(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Intro to Forensics</div></div>';
     html += '<div class="stepct">Dojo communautaire · Forensique numérique · Seizième dojo communautaire jouable · '+dojoIFCount()+' / '+DOJO_IF_LESSONS.length+' leçons terminées · Sur le site : 1 module · 8 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoIFCount()/DOJO_IF_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">La forensique numérique, un outil par défi : file, strings, xxd, exiftool, zsteg, binwalk, steghide, foremost. Aucune expérience requise. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -728,10 +885,12 @@ function renderDojo(){
     });
     var tm32 = $("djToMap25"); if(tm32) tm32.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm33 = $("djToLord"); if(tm33) tm33.addEventListener("click", function(){ dojoScreen="lordosint"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Lord of OSINT : liste des leçons ---- */
-  if(dojoScreen==="lordosint"){
+function renderDojoListLordosint(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Lord of OSINT</div></div>';
     html += '<div class="stepct">Dojo communautaire · OSINT géographique (GeoSINT) · Dix-septième dojo communautaire jouable · '+dojoLOCount()+' / '+DOJO_LO_LESSONS.length+' leçons terminées · Sur le site : 1 module · 12 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoLOCount()/DOJO_LO_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Géolocaliser un lieu à partir d’une image : lecture d’image, indices géographiques, recherche inversée, EXIF, cartes. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -752,10 +911,12 @@ function renderDojo(){
     });
     var tm34 = $("djToMap26"); if(tm34) tm34.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm35 = $("djToHacker"); if(tm35) tm35.addEventListener("click", function(){ dojoScreen="hackerhistory"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Hacker History : liste des leçons ---- */
-  if(dojoScreen==="hackerhistory"){
+function renderDojoListHackerhistory(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Hacker History</div></div>';
     html += '<div class="stepct">Dojo communautaire · Histoire et culture hacker · Dix-huitième dojo communautaire jouable · '+dojoHHCount()+' / '+DOJO_HH_LESSONS.length+' leçons terminées · Sur le site : 2 modules · 8 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoHHCount()/DOJO_HH_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">L’histoire du hacking des années 90 : les BBS, internes et externes, puis l’IRC — connexion brute, pseudo, canal, et usurpation. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -776,10 +937,12 @@ function renderDojo(){
     });
     var tm36 = $("djToMap27"); if(tm36) tm36.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm37 = $("djToDos"); if(tm37) tm37.addEventListener("click", function(){ dojoScreen="dosdojo"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran DOS Dojo : liste des leçons ---- */
-  if(dojoScreen==="dosdojo"){
+function renderDojoListDosdojo(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">DOS Dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Rétro · MS-DOS début des années 1990 · Dix-neuvième dojo communautaire jouable · '+dojoDOSCount()+' / '+DOJO_DOS_LESSONS.length+' leçons terminées · Sur le site : 2 modules · 10 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoDOSCount()/DOJO_DOS_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le système PC dominant du début des années 90 : type, dir, lettres de lecteur, disquettes, installation de MS-DOS 6.22, autoexec.bat, doskey, réseau d’époque — puis la mémoire sans protection. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -800,10 +963,12 @@ function renderDojo(){
     });
     var tm38 = $("djToMap28"); if(tm38) tm38.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm39 = $("djToLfr"); if(tm39) tm39.addEventListener("click", function(){ dojoScreen="firmrehost"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Linux Firmware Rehosting : liste des leçons ---- */
-  if(dojoScreen==="firmrehost"){
+function renderDojoListFirmrehost(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Linux Firmware Rehosting</div></div>';
     html += '<div class="stepct">Dojo communautaire · Rehosting de firmware · IoT émulé · Vingtième dojo communautaire jouable · '+dojoLFRCount()+' / '+DOJO_LFR_LESSONS.length+' leçons terminées · Sur le site : 3 modules · 13 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoLFRCount()/DOJO_LFR_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Faire tourner un firmware Linux d’appareil IoT dans un environnement émulé, pour l’analyser sans le matériel : fw2tar et penguin (outils IGLOO), console, shell root, plugins, pseudo-fichiers, NVRAM — puis de vrais firmwares OpenIPC. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -824,10 +989,12 @@ function renderDojo(){
     });
     var tm40 = $("djToMap29"); if(tm40) tm40.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm41 = $("djToLun"); if(tm41) tm41.addEventListener("click", function(){ dojoScreen="lunacy"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Linux Lunacy : liste des leçons ---- */
-  if(dojoScreen==="lunacy"){
+function renderDojoListLunacy(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Linux Lunacy</div></div>';
     html += '<div class="stepct">Dojo communautaire · Les étrangetés de Linux · Ton cirque · Vingt et unième dojo communautaire jouable · '+dojoLUNCount()+' / '+DOJO_LUN_LESSONS.length+' leçons terminées · Sur le site : 3 modules · 13 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoLUNCount()/DOJO_LUN_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">La folie de Linux sous le chapiteau : descripteurs de fichiers qui survivent à leur fichier, bombes de décompression, sed qui fait semblant, terminal volé, passe-passe de mv et appels système en numéros de clown. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -848,10 +1015,12 @@ function renderDojo(){
     });
     var tm42 = $("djToMap30"); if(tm42) tm42.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm43 = $("djToKec"); if(tm43) tm43.addEventListener("click", function(){ dojoScreen="kernelexercise"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Kernel Exercise Collection : liste des leçons ---- */
-  if(dojoScreen==="kernelexercise"){
+function renderDojoListKernelexercise(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Kernel Exercise Collection</div></div>';
     html += '<div class="stepct">Dojo communautaire · Kernel pwn · Expert · Vingt-deuxième dojo communautaire jouable · '+dojoKECCount()+' / '+DOJO_KEC_LESSONS.length+' leçons terminées · Sur le site : 1 module · 6 challenges annoncés, 5 visibles</div><div class="progressline"><i style="width:'+Math.round(100*dojoKECCount()/DOJO_KEC_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">L’exploitation du noyau Linux au niveau expert : des défis d’anciens CTF réunis en un seul module — msg_msg et son off-by-one, une région mémoire isolée à quitter, un pilote vulnérable sous FG-KASLR, des objets élastiques et RetSpill, une format string dans le noyau. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -872,10 +1041,12 @@ function renderDojo(){
     });
     var tm44 = $("djToMap31"); if(tm44) tm44.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm45 = $("djToKp"); if(tm45) tm45.addEventListener("click", function(){ dojoScreen="kittenplayground"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Kitten Playground : liste des leçons ---- */
-  if(dojoScreen==="kittenplayground"){
+function renderDojoListKittenplayground(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Kitten Playground</div></div>';
     html += '<div class="stepct">Dojo communautaire · Matériel · FPGA et VHDL · Vingt-troisième dojo communautaire jouable · '+dojoKPCount()+' / '+DOJO_KP_LESSONS.length+' leçons terminées · Sur le site : 1 module · 1 challenge</div><div class="progressline"><i style="width:'+Math.round(100*dojoKPCount()/DOJO_KP_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le plus petit dojo du parcours, encore en construction sur le site : un seul défi, Rijndael — une implémentation AES 100 % conforme au standard, en VHDL pour FPGA, sans module de déchiffrement et avec une clé perdue, vérifiée par un testbench GHDL contre un vecteur de test. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -896,10 +1067,12 @@ function renderDojo(){
     });
     var tm46 = $("djToMap32"); if(tm46) tm46.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm47 = $("djToRii"); if(tm47) tm47.addEventListener("click", function(){ dojoScreen="riirouter"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran RII Router Dojo : liste des leçons ---- */
-  if(dojoScreen==="riirouter"){
+function renderDojoListRiirouter(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">RII Router Dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Émulation · Firmware et exploitation · Vingt-quatrième dojo communautaire jouable · '+dojoRIICount()+' / '+DOJO_RII_LESSONS.length+' leçons terminées · Sur le site : 1 module · 2 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoRIICount()/DOJO_RII_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Un vrai routeur en fin de vie, le D-Link DIR-868L : d’abord émuler complètement son firmware v1.12b04 sous QEMU et prouver la fidélité de l’émulation, puis exploiter la CVE-2017-14948 à distance et livrer un C2 — le défi 1 débloque le défi 2. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -920,10 +1093,12 @@ function renderDojo(){
     });
     var tm48 = $("djToMap33"); if(tm48) tm48.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm49 = $("djToRt"); if(tm49) tm49.addEventListener("click", function(){ dojoScreen="redteam"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Red Team Dojo : liste des leçons ---- */
-  if(dojoScreen==="redteam"){
+function renderDojoListRedteam(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Red Team Dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Red team · Chaînes d’attaque · Vingt-cinquième dojo communautaire jouable · '+dojoRTCount()+' / '+DOJO_RT_LESSONS.length+' leçons terminées · Sur le site : 1 module · 3 challenges · Dojo en construction</div><div class="progressline"><i style="width:'+Math.round(100*dojoRTCount()/DOJO_RT_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Simuler des chaînes d’attaque réalistes dans des environnements isolés : reconnaissance systématique, hôtes compromis, récupération d’artefacts sensibles, et mouvement latéral dans des réseaux segmentés — un module, Infiltration Basics, et trois défis guidés par des indices. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -944,10 +1119,12 @@ function renderDojo(){
     });
     var tm50 = $("djToMap34"); if(tm50) tm50.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm51 = $("djToX86"); if(tm51) tm51.addEventListener("click", function(){ dojoScreen="x86exploitation"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran x86 Exploitation : liste des leçons ---- */
-  if(dojoScreen==="x86exploitation"){
+function renderDojoListX86exploitation(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">x86 Exploitation</div></div>';
     html += '<div class="stepct">Dojo communautaire · ROP 32 bits · ELF32 · Vingt-sixième dojo communautaire jouable · '+dojoX86Count()+' / '+DOJO_X86_LESSONS.length+' leçons terminées · Sur le site : 1 module · 8 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoX86Count()/DOJO_X86_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le ROP dans l’ancien royaume du 32 bits : déborder des binaires ELF32, passer les arguments sur la pile, nettoyer la pile entre les appels, enchaîner setuid et system jusqu’au shell, puis contourner l’ASLR par la PLT et affronter le PIE. Prérequis affiché par le site : avoir terminé le ROP ELF64 avant (module Return-Oriented Programming de Program Security). Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -968,10 +1145,12 @@ function renderDojo(){
     });
     var tm52 = $("djToMap35"); if(tm52) tm52.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm53 = $("djToHn"); if(tm53) tm53.addEventListener("click", function(){ dojoScreen="honorsdojo"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Honors Dojo : liste des leçons ---- */
-  if(dojoScreen==="honorsdojo"){
+function renderDojoListHonorsdojo(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Honors Dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Étudiants honors de l’ASU · Web3 et intégration continue · Vingt-septième dojo communautaire jouable · '+dojoHNCount()+' / '+DOJO_HN_LESSONS.length+' leçons terminées · Sur le site : 3 modules · 17 challenges, dont 6 déjà dans Hacker History</div><div class="progressline"><i style="width:'+Math.round(100*dojoHNCount()/DOJO_HN_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Des modules écrits par les étudiants du Barrett Honors College (ASU) sur des sujets que pwn.college ne couvrait pas : la sécurité des portefeuilles Web3 avec la seule ligne de commande Linux, et l’intégration continue avec GitHub Actions — simulée localement. Le module IRC du dojo est déjà dans ce jeu, dans Hacker History : il n’est pas reconstruit ici. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -994,10 +1173,12 @@ function renderDojo(){
     var tm54 = $("djToMap36"); if(tm54) tm54.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm55 = $("djHnToHh"); if(tm55) tm55.addEventListener("click", function(){ dojoScreen="hackerhistory"; renderDojo(); window.scrollTo(0,0); });
     var tm56 = $("djToHu"); if(tm56) tm56.addEventListener("click", function(){ dojoScreen="hunterdojo"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Hunter Dojo : liste des leçons ---- */
-  if(dojoScreen==="hunterdojo"){
+function renderDojoListHunterdojo(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Hunter Dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Découverte automatique de vulnérabilités · Nostalgie de l’ancien cursus · Vingt-huitième dojo communautaire jouable · '+dojoHUCount()+' / '+DOJO_HU_LESSONS.length+' leçons terminées · Sur le site : 1 module · 4 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoHUCount()/DOJO_HU_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">D’anciens défis babyauto de pwn.college, réunis par m0nst3r : écrire des scripts qui déclenchent automatiquement des crashs, au lieu d’exploiter à la main — fuzzing, exécution symbolique, analyse statique. Prérequis affichés par le site : avoir terminé le module YAN85, et le module Reverse Engineering de Program Security est recommandé avant de commencer. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1018,10 +1199,12 @@ function renderDojo(){
     });
     var tm57 = $("djToMap37"); if(tm57) tm57.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm58 = $("djToHy"); if(tm58) tm58.addEventListener("click", function(){ dojoScreen="hydradojo"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Hydra Dojo : liste des leçons ---- */
-  if(dojoScreen==="hydradojo"){
+function renderDojoListHydradojo(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Hydra Dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Les classiques de l’exploitation binaire en version « baby » · Vingt-neuvième dojo communautaire jouable · '+dojoHYCount()+' / '+DOJO_HY_LESSONS.length+' leçons terminées · Sur le site : 1 module · 8 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoHYCount()/DOJO_HY_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Huit défis d’initiation réunis par Zeeshan1234, un par grande technique : le heap (Babyspirit), le ROP contre un binaire à protections complètes (Babyrop), le SROP en assembleur pur (Babysig), ret2csu (Babycsu), le format ELF (Babyelf), les primitives du noyau en mode guidé (Babykernel), la chaîne de format (BabyPrintf) et le ROP sous Windows (BabyWindows). Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1044,10 +1227,12 @@ function renderDojo(){
     var tm59 = $("djToMap38"); if(tm59) tm59.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm61 = $("djToKal"); if(tm61) tm61.addEventListener("click", function(){ dojoScreen="kalevala"; renderDojo(); window.scrollTo(0,0); });
     var tm60 = $("djHyToPw"); if(tm60) tm60.addEventListener("click", function(){ dojoScreen="pwndamentals"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Kalevala : liste des leçons ---- */
-  if(dojoScreen==="kalevala"){
+function renderDojoListKalevala(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Kalevala</div></div>';
     html += '<div class="stepct">Dojo communautaire · L’épopée finlandaise de Idanhurja : reverse, noyau et scripting · Trentième dojo communautaire jouable · '+dojoKACount()+' / '+DOJO_KA_LESSONS.length+' leçons terminées · Sur le site : 3 modules · 20 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoKACount()/DOJO_KA_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le dojo de Idanhurja, hacker finlandais, nommé d’après le Kalevala, l’épopée de la mythologie finlandaise ancienne : reverse (deviner un nombre par script, désassembleur ou GDB, des programmes qui jouent avec le temps, et Idan23, un langage interprété fictif inventé par l’auteur), kernel (modules noyau, sys_call_table détournée pour cacher des fichiers à ls, KASLR — sans level.05 ni level.08, qui n’existent pas), miscellaneous (brute-forcer /flag octet par octet en scriptant les redémarrages). Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1068,10 +1253,12 @@ function renderDojo(){
     });
     var tm62 = $("djToMap39"); if(tm62) tm62.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm63 = $("djToPtw"); if(tm63) tm63.addEventListener("click", function(){ dojoScreen="pwnteras"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran PwnTeras : liste des leçons ---- */
-  if(dojoScreen==="pwnteras"){
+function renderDojoListPwnteras(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">PwnTeras</div></div>';
     html += '<div class="stepct">Dojo communautaire · Escape room d’initiation, en espagnol · Stéganographie de base et codecs classiques · Trente et unième dojo communautaire jouable · '+dojoPTWCount()+' / '+DOJO_PTW_LESSONS.length+' leçons terminées · Sur le site : 1 module · 9 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoPTWCount()/DOJO_PTW_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Un cours accéléré en format escape room, entièrement en espagnol — les leçons ici sont en français : d’abord « Algo de stegno », fouiller un fichier avec strings, file et exiftool ; puis « Nuestra herramienta magica, codecs.py », six codecs classiques — César, rev, ROT13, hex, Base64, XOR — manipulés avec l’outil maison du site, /challenge/codecs.py. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1092,10 +1279,12 @@ function renderDojo(){
     });
     var tm64 = $("djToMap40"); if(tm64) tm64.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm65 = $("djToThaw"); if(tm65) tm65.addEventListener("click", function(){ dojoScreen="housewins"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran The House Always Wins : liste des leçons ---- */
-  if(dojoScreen==="housewins"){
+function renderDojoListHousewins(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">The House Always Wins</div></div>';
     html += '<div class="stepct">Dojo communautaire · PRNG et prédiction d’état · Pile ou face contre les générateurs · Trente-deuxième dojo communautaire jouable · '+dojoTHAWCount()+' / '+DOJO_THAW_LESSONS.length+' leçons terminées · Sur le site : 1 module · 9 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoTHAWCount()/DOJO_THAW_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le dojo des générateurs pseudo-aléatoires, par CyanBun96 : un pile ou face où il faut enchaîner les victoires — 10 pour le tutoriel, 777 ensuite — en prédisant le générateur plutôt qu’en espérant le hasard. Graines fixe et prévisible, LFSR de 7 puis 31 bits, le vrai rand() de la glibc, Mersenne Twister et son untempering, jusqu’à xoroshiro128+ et ses limites. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1116,10 +1305,12 @@ function renderDojo(){
     });
     var tm66 = $("djToMap41"); if(tm66) tm66.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm67 = $("djToTyler"); if(tm67) tm67.addEventListener("click", function(){ dojoScreen="tylertrials"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Tyler's Terrific Trials : liste des leçons ---- */
-  if(dojoScreen==="tylertrials"){
+function renderDojoListTylertrials(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Tyler’s Terrific Trials</div></div>';
     html += '<div class="stepct">Dojo communautaire · Démonstration de résolution · Module 3 du cours CSE365 · Trente-troisième dojo communautaire jouable · '+dojoTTTCount()+' / '+DOJO_TTT_LESSONS.length+' leçons terminées · Sur le site : 3 modules · 4 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoTTTCount()/DOJO_TTT_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le « demo solve dojo » de Tyler pour le module 3 de CSE365 : suivre la vidéo « Demo Solve », puis refaire la résolution soi-même. Quatre défis en trois modules — Zero Wing (traversée de chemin, SQLi, XSS), Character Cryptography (la cryptographie par caractères), et le chiffre par décalage à inverser en Python puis en C. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1140,10 +1331,12 @@ function renderDojo(){
     });
     var tm68 = $("djToMap42"); if(tm68) tm68.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm69 = $("djToWest"); if(tm69) tm69.addEventListener("click", function(){ dojoScreen="westworld"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Westworld : liste des leçons ---- */
-  if(dojoScreen==="westworld"){
+function renderDojoListWestworld(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Westworld</div></div>';
     html += '<div class="stepct">Dojo communautaire · Suite de babyfmt · Chaînes de format · Trente-quatrième dojo communautaire jouable · '+dojoWWCount()+' / '+DOJO_WW_LESSONS.length+' leçons terminées · Sur le site : 1 module · 2 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoWWCount()/DOJO_WW_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le dojo de kylebot, un bot de Shellphish : deux défis qui prolongent le module babyfmt de Program Security — Bossfmt, le boss retiré qui explique pourquoi le niveau 12 interdit le $, et BossfmtRevenge, sa version durcie contre la solution non prévue. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1164,10 +1357,12 @@ function renderDojo(){
     });
     var tm70 = $("djToMap43"); if(tm70) tm70.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm71 = $("djToPancake"); if(tm71) tm71.addEventListener("click", function(){ dojoScreen="pancakehouse"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Pancake House : liste des leçons ---- */
-  if(dojoScreen==="pancakehouse"){
+function renderDojoListPancakehouse(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Pancake House</div></div>';
     html += '<div class="stepct">Dojo communautaire · Le plus petit du parcours · PIN d’administrateur et flag caché · Trente-cinquième dojo communautaire jouable · '+dojoPHCount()+' / '+DOJO_PH_LESSONS.length+' leçons terminées · Sur le site : 1 module · 1 challenge</div><div class="progressline"><i style="width:'+Math.round(100*dojoPHCount()/DOJO_PH_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Un dojo minimal : sa présentation tient en une phrase — « A collection of challenges » —, son unique module Cheese n’a aucune description, et son unique défi, Return of the Admin Pin, demande de trouver le flag caché sur un serveur. Les leçons enseignent les concepts — PIN d’administrateur, énumération et découverte — depuis le titre et cette phrase seulement. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1188,10 +1383,12 @@ function renderDojo(){
     });
     var tm72 = $("djToMap44"); if(tm72) tm72.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm73 = $("djToImattas"); if(tm73) tm73.addEventListener("click", function(){ dojoScreen="imattasdojo"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran imattas dojo : liste des leçons ---- */
-  if(dojoScreen==="imattasdojo"){
+function renderDojoListImattasdojo(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">imattas dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Minimal · Crackme et exploitation binaire · Trente-sixième dojo communautaire jouable · '+dojoIMCount()+' / '+DOJO_IM_LESSONS.length+' leçons terminées · Sur le site : 1 module · 1 challenge</div><div class="progressline"><i style="width:'+Math.round(100*dojoIMCount()/DOJO_IM_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Un dojo minimal et presque désert — 1 solve au total sur le site. Son unique module, « PWN and Binary Explotiation » (faute du site conservée), n’a aucune description, et son unique défi, crackme, n’en a pas non plus : les leçons enseignent les concepts généraux du crackme et du PWN depuis le titre et le nom du module seulement. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1212,10 +1409,12 @@ function renderDojo(){
     });
     var tm74 = $("djToMap45"); if(tm74) tm74.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm75 = $("djToAmnesia"); if(tm75) tm75.addEventListener("click", function(){ dojoScreen="amnesiadojo"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Amnesia's Dojo : liste des leçons ---- */
-  if(dojoScreen==="amnesiadojo"){
+function renderDojoListAmnesiadojo(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Amnesia’s Dojo</div></div>';
     html += '<div class="stepct">Dojo communautaire · Live uniquement · Memory Grid et prédiction de PRNG · Trente-septième dojo communautaire jouable · '+dojoAMCount()+' / '+DOJO_AM_LESSONS.length+' leçons terminées · Sur le site : 2 modules · 3 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoAMCount()/DOJO_AM_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le dojo de Amnesia, membre de l’équipe Shellphish, écrit pour le cours CSE 365 — et un dojo live uniquement : il n’existe que sur le site public de pwn.college, absent de staging. Son module Welcome installe la Memory Grid, une grille interactive de 50×50 : un tribut de 5 pièces à ramasser, 10 anomalies létales à éviter, et un Oracle dont il faut prédire le nombre en déduisant l’état interne de son PRNG, code source à l’appui. La grille elle-même n’est pas rejouable ici : concepts et démarche seulement, c’est dit en clair. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1238,10 +1437,12 @@ function renderDojo(){
     var tm76 = $("djAmnToSS"); if(tm76) tm76.addEventListener("click", function(){ dojoScreen="syssec"; renderDojo(); window.scrollTo(0,0); });
     var tm77 = $("djToMap46"); if(tm77) tm77.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm78 = $("djToDefcon"); if(tm78) tm78.addEventListener("click", function(){ dojoScreen="defcon33"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran Defcon 33 : liste des leçons ---- */
-  if(dojoScreen==="defcon33"){
+function renderDojoListDefcon33(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">Defcon 33</div></div>';
     html += '<div class="stepct">Dojo communautaire · DEF CON 33 · Spectre/Meltdown, TOCTOU et bases du terminal · Trente-huitième dojo communautaire jouable · '+dojoDCCount()+' / '+DOJO_DC_LESSONS.length+' leçons terminées · Sur le site : 4 modules · 7 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoDCCount()/DOJO_DC_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le dojo de la Defcon Academy, conçu pour la DEF CON 33 — la conférence de hackers de Las Vegas : « Pas besoin de permission pour devenir hacker, juste un endroit pour commencer. » Deux sessions riches ouvrent le dojo — Race Against the Machine (exécution spéculative, Spectre et Meltdown, mémoire privilégiée qui fuite) et Deceit by Design (race conditions et TOCTOU, l’écart entre contrôle et usage gagné à la microseconde) — puis Linux Legion aligne 4 exercices de terminal, et Byte-Sized-Basics ferme avec un défi de flag lancé au débogueur GDB, via auto_gdb. Les descriptions des défis tiennent en une phrase d’ambiance sur le site : les leçons enseignent les concepts, sans inventer ni consigne, ni solution, ni flag — et la faute du site, « cybesecurity », est conservée telle quelle. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1262,10 +1463,12 @@ function renderDojo(){
     });
     var tm79 = $("djToMap47"); if(tm79) tm79.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm80 = $("djToDistrict"); if(tm80) tm80.addEventListener("click", function(){ dojoScreen="districtcon"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran DistrictCon : liste des leçons ---- */
-  if(dojoScreen==="districtcon"){
+function renderDojoListDistrictcon(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">DistrictCon</div></div>';
     html += '<div class="stepct">Dojo communautaire · DistrictCon · Corruption mémoire sous DOS et sanitizer de script shell · Trente-neuvième dojo communautaire jouable · '+dojoDTCount()+' / '+DOJO_DT_LESSONS.length+' leçons terminées · Sur le site : 1 module · 2 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoDTCount()/DOJO_DT_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">Le dojo du village pwn.college, préparé pour le DistrictCon de Washington D.C. : les défis level3 et level4 de la conférence, dans un seul module, 2025. Level3 ramène la corruption mémoire à son état d’origine — un programme vulnérable sous DOS, sans aucune mitigation, parce que les protections modernes n’existaient pas à l’époque : VM lancée par /challenge/launch, mode privilégié pour éditer VULN.C et AUTOEXEC.BAT, flag dans C:\\FLAG.TXT. Level4 oppose un script shell au « sanitizer ultime » de /challenge/run, à contourner. La VM DOS n’est pas jouable ici : concepts et démarche seulement, c’est dit en clair. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1289,10 +1492,12 @@ function renderDojo(){
     var tm82 = $("djDtToShell"); if(tm82) tm82.addEventListener("click", function(){ dojoScreen="shellart"; renderDojo(); window.scrollTo(0,0); });
     var tm83 = $("djToMap48"); if(tm83) tm83.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
     var tm84 = $("djToArchives"); if(tm84) tm84.addEventListener("click", function(){ dojoScreen="archivesdojo"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
+}
+
   /* ---- écran pwn.college Archives : liste des leçons ---- */
-  if(dojoScreen==="archivesdojo"){
+function renderDojoListArchivesdojo(){
+  var root = $("view-dojo");
+  var html = "";
     html += '<div class="ghead"><button class="quit" id="djBack" aria-label="Retour">‹</button><div class="ttl">pwn.college Archives</div></div>';
     html += '<div class="stepct">Dojo communautaire · Archives · Versions anciennes du cursus, automne 2022 → automne 2025 · Quarantième dojo communautaire jouable — le dernier de la liste · '+dojoARCount()+' / '+DOJO_AR_LESSONS.length+' leçons terminées · Sur le site : 9 modules · 232 challenges</div><div class="progressline"><i style="width:'+Math.round(100*dojoARCount()/DOJO_AR_LESSONS.length)+'%"></i></div>';
     html += '<p class="sub">« Where all of the lost and forgotten challenges go » — là où vont les défis perdus et oubliés. Ce dojo est le grenier de pwn.college : les anciennes versions du cursus, archivées au lieu d’être jetées. Program Interaction y aligne 139 niveaux sans une seule description ; Assembly Crash Course, au contraire, y conserve le cours d’assembleur le plus détaillé du parcours, 30 défis entièrement décrits. Entre les deux : du HTTP parlé à la main, du shellcode sous contraintes, des clés de licence tordues, un triple déréférencement, et de l’exploitation avancée de 2022. Forts recoupements avec les dojos actuels — ce sont leurs ancêtres — mais aucun doublon exact : rien n’est fusionné, rien n’est compté deux fois. Lecture courte, exercice, debrief — 20 XP SOC et 10 crédits par exercice réussi.</p>';
@@ -1312,24 +1517,39 @@ function renderDojo(){
       b.addEventListener("click", function(){ dojoLessonId = b.getAttribute("data-djlesson"); dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
     });
     var tm85 = $("djToMap49"); if(tm85) tm85.addEventListener("click", function(){ dojoScreen="map"; renderDojo(); window.scrollTo(0,0); });
-    return;
-  }
-  /* ---- écran carte ---- */
+}
+
+/* ---- écran carte ---- */
+function renderDojoMap(){
+  var root = $("view-dojo");
+  var html = "";
   dojoMapReg = [];
   html += '<h1>Le Dojo</h1>';
   html += '<p class="sub">Parcours pwn.college adapté en français. Présentation du parcours et parcours conseillé : Menu → Fonctionnement du jeu.</p>';
+  /* Guidage (chantier 2) : bouton Reprendre (dernière leçon ouverte, sinon
+     première leçon du module recommandé) + badge « Recommandé » sur le
+     prochain module du parcours recommandé. */
+  var _rec = recommendedDojoCourse();
+  var _last = (S.dojo && typeof S.dojo.lastLesson==="string") ? S.dojo.lastLesson : "";
+  var _lastOk = guidanceValidDojoLesson(_last);
+  var _resumeId = _lastOk ? _last : (_rec ? _rec.id : null);
+  if(_resumeId){
+    var _rCourse = guidanceDojoInfo(dojoCourseOf(_resumeId));
+    html += '<div class="card"><div class="row between"><div><span class="tag soc">Reprendre</span><h3 style="margin-top:6px">'+esc(_rCourse.name)+' · '+esc(_resumeId)+'</h3></div><button class="btn primary" id="djResume">'+(_lastOk ? "Reprendre" : "Commencer")+'</button></div></div>';
+  }
+  var _recCourse = _rec ? _rec.course : null;
   html += '<div class="djgrid">'
-    + dojoPlayTile("djStart", "Start Here", "2 modules · 10 challenges", dojoDoneCount(), DOJO_LESSONS.length, "Premier dojo")
-    + dojoPlayTile("djLum", "Linux Luminarium", "17 modules · 128 challenges", dojoLLCount(), DOJO_LL_LESSONS.length, "Récompense : Pingouin blanc")
-    + dojoPlayTile("djPwp", "Playing With Programs", "4 modules · 116 challenges", dojoPWPCount(), DOJO_PWP_LESSONS.length, "")
-    + dojoPlayTile("djC101", "Computing 101", "13 modules · 132 challenges", dojoC101Count(), DOJO_C101_LESSONS.length, "")
-    + dojoPlayTile("djIcs", "Intro to Cybersecurity", "7 modules · 183 challenges", dojoICSCount(), DOJO_ICS_LESSONS.length, "Ceinture orange")
-    + dojoPlayTile("djWs", "Web Security", "6 modules · 57 défis", dojoWSCount(), DOJO_WS_LESSONS.length, "« The Art of Web » · Communautaire")
-    + dojoPlayTile("djCrypto", "Cryptographic Exploitation", "10 modules · 49 défis", dojoCECount(), DOJO_CE_LESSONS.length, "Communautaire · Open source")
-    + dojoPlayTile("djIre", "Intro to Reverse Engineering & Binary Exploitation", "8 modules · 33 challenges", dojoIRECount(), DOJO_IRE_LESSONS.length, "Communautaire · Pour débutants")
-    + dojoPlayTile("djPs", "Program Security", "5 modules · 159 challenges", dojoPSCount(), DOJO_PS_LESSONS.length, "Ceinture jaune")
-    + dojoPlayTile("djSs", "System Security", "6 modules · 93 challenges", dojoSSCount(), DOJO_SS_LESSONS.length, "Ceinture verte")
-    + dojoPlayTile("djSe", "Software Exploitation", "5 modules · 90 challenges", dojoSECount(), DOJO_SE_LESSONS.length, "Ceinture bleue")
+    + dojoPlayTile("djStart", "Start Here", "2 modules · 10 challenges", dojoDoneCount(), DOJO_LESSONS.length, "Premier dojo", _recCourse==="sh")
+    + dojoPlayTile("djLum", "Linux Luminarium", "17 modules · 128 challenges", dojoLLCount(), DOJO_LL_LESSONS.length, "Récompense : Pingouin blanc", _recCourse==="ll")
+    + dojoPlayTile("djPwp", "Playing With Programs", "4 modules · 116 challenges", dojoPWPCount(), DOJO_PWP_LESSONS.length, "", _recCourse==="pwp")
+    + dojoPlayTile("djC101", "Computing 101", "13 modules · 132 challenges", dojoC101Count(), DOJO_C101_LESSONS.length, "", _recCourse==="c101")
+    + dojoPlayTile("djIcs", "Intro to Cybersecurity", "7 modules · 183 challenges", dojoICSCount(), DOJO_ICS_LESSONS.length, "Ceinture orange", _recCourse==="ics")
+    + dojoPlayTile("djWs", "Web Security", "6 modules · 57 défis", dojoWSCount(), DOJO_WS_LESSONS.length, "« The Art of Web » · Communautaire", _recCourse==="ws")
+    + dojoPlayTile("djCrypto", "Cryptographic Exploitation", "10 modules · 49 défis", dojoCECount(), DOJO_CE_LESSONS.length, "Communautaire · Open source", _recCourse==="ce")
+    + dojoPlayTile("djIre", "Intro to Reverse Engineering & Binary Exploitation", "8 modules · 33 challenges", dojoIRECount(), DOJO_IRE_LESSONS.length, "Communautaire · Pour débutants", _recCourse==="ire")
+    + dojoPlayTile("djPs", "Program Security", "5 modules · 159 challenges", dojoPSCount(), DOJO_PS_LESSONS.length, "Ceinture jaune", _recCourse==="ps")
+    + dojoPlayTile("djSs", "System Security", "6 modules · 93 challenges", dojoSSCount(), DOJO_SS_LESSONS.length, "Ceinture verte", _recCourse==="ss")
+    + dojoPlayTile("djSe", "Software Exploitation", "5 modules · 90 challenges", dojoSECount(), DOJO_SE_LESSONS.length, "Ceinture bleue", _recCourse==="se")
     + dojoPlayTile("djDsu", "DSU Cyber Camps", "8 modules · 104 défis", dojoDSUCount(), DOJO_DSU_LESSONS.length, "Communautaire · Dakota State University · Initiation")
     + dojoPlayTile("djPe", "Privilege Escalation", "4 modules · 557 défis", dojoPECount(), DOJO_PE_LESSONS.length, "Communautaire · En développement sur le site")
     + dojoPlayTile("djIpl", "Intro to Programming Languages", "25 modules · 252 défis", dojoIPLCount(), DOJO_IPL_LESSONS.length, "Communautaire · Cours CSE240")
@@ -1383,6 +1603,7 @@ function renderDojo(){
   DOJO_CORE.forEach(function(d){ html += dojoMapCard(d.name, d.mc, d.mods, d.note, d.belt, d.beltTxt); });
   html += '</div>';
   root.innerHTML = html;
+  var _djRes = $("djResume"); if(_djRes) _djRes.addEventListener("click", function(){ dojoLessonId = _resumeId; dojoAnswer = null; dojoOrder = []; dojoOrderDone = false; dojoScreen = "lesson"; sndTap(); renderDojo(); window.scrollTo(0,0); });
   $("djStart").addEventListener("click", function(){ dojoScreen="start"; sndTap(); renderDojo(); window.scrollTo(0,0); });
   $("djLum").addEventListener("click", function(){ dojoScreen="lum"; sndTap(); renderDojo(); window.scrollTo(0,0); });
   $("djPwp").addEventListener("click", function(){ dojoScreen="pwp"; sndTap(); renderDojo(); window.scrollTo(0,0); });
