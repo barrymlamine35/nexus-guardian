@@ -24,6 +24,12 @@ function clDoneCount(section) {
 function renderCloudLessons() {
   var v = $("view-cloudlessons");
   if (!v) return;
+  /* Guidage (chantier 2) : ouverture différée d'une leçon depuis l'accueil. */
+  var _pl = (typeof consumePendingLesson === "function") ? consumePendingLesson() : null;
+  if (_pl && _pl.track === "cloud" && _pl.id) {
+    clSection = _pl.section; clLessonId = _pl.id; clAnswer = null;
+    clOrder = []; clOrderDone = false; clScreen = "lesson";
+  }
   var d = clData();
   if (clScreen === "map") {
     var tiles = CLOUD_SECTIONS.map(function(sec) {
