@@ -13,8 +13,8 @@
 
    Comment ça marche :
    - nav.js appelle toujours renderDojo() / renderDevOps() / renderSoc() /
-     renderCloudLessons() / renderPack(). Tant que la section n'est pas chargée, ces
-     noms désignent les BOUCHONS ci-dessous (marqués _lazyStub) : le bouchon affiche
+     renderCloudLessons() / renderPack() / renderMalwares(). Tant que la section
+     n'est pas chargée, ces noms désignent les BOUCHONS ci-dessous (marqués _lazyStub) : le bouchon affiche
      « Chargement… » dans la vue, charge les fichiers de la section, puis appelle le
      VRAI rendu — qui a remplacé le bouchon en se chargeant. Une section déjà chargée
      se rouvre instantanément (le bouchon n'existe plus, c'est le vrai rendu qui répond).
@@ -150,7 +150,9 @@ var LAZY_SECTIONS = {
     "js/soc/soc.js", "js/soc/terminal.js" ] },
   cloud: { label: "Cloud", view: "cloudlessons", render: "renderCloudLessons", files: [
     "data/cloud/aws.js", "data/cloud/terraform.js", "data/cloud/soc2.js",
-    "js/cloud/cloud.js", "js/cloud/terminal.js" ] }
+    "js/cloud/cloud.js", "js/cloud/terminal.js" ] },
+  malwares: { label: "Malwares", view: "malwares", render: "renderMalwares", files: [
+    "data/malwares.js", "js/screens/malwares.js" ] }
 };
 var lazyState = {}; /* section -> "loading" | "loaded" | "error" */
 var lazyPromises = {};
@@ -168,6 +170,7 @@ function lazySectionReady(name){
   if(name === "soc") return (typeof SOC_SPLUNK !== "undefined") && Array.isArray(SOC_SPLUNK) && (typeof renderSoc === "function") && !renderSoc._lazyStub;
   if(name === "cloud") return (typeof CLOUD_AWS !== "undefined") && Array.isArray(CLOUD_AWS) && (typeof renderCloudLessons === "function") && !renderCloudLessons._lazyStub;
   if(name === "pack") return (typeof SCENARIOS !== "undefined") && Array.isArray(SCENARIOS) && (typeof renderPack === "function") && !renderPack._lazyStub;
+  if(name === "malwares") return (typeof MALWARES !== "undefined") && Array.isArray(MALWARES) && (typeof renderMalwares === "function") && !renderMalwares._lazyStub;
   return false;
 }
 
@@ -257,6 +260,9 @@ lazyStubs.renderCloudLessons = renderCloudLessons;
 function renderPack(){ lazyShowSection("pack"); }
 renderPack._lazyStub = true;
 lazyStubs.renderPack = renderPack;
+function renderMalwares(){ lazyShowSection("malwares"); }
+renderMalwares._lazyStub = true;
+lazyStubs.renderMalwares = renderMalwares;
 
 /* ---- Ouvertures du Pack depuis la fin de Mission 1 (js/games/mission1.js) ----
    Charge le Pack d'abord si besoin, puis appelle la vraie fonction. */

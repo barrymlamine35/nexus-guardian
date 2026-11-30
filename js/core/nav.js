@@ -105,10 +105,10 @@ function queueNavContrast(){
   requestAnimationFrame(function(){ navContrastQueued=false; updateNavContrast(); });
 }
 /* Onglet surligné pour chaque vue : les trois parcours de leçons (devops, soc,
-   cloudlessons) surlignent l'onglet Parcours. Les vues sans onglet (menu, help,
-   pack, jeux…) ne surlignent rien : moveNavLamp() ne trouve alors aucun
-   bouton .on et laisse la lampe à sa dernière position. */
-var NAV_TAB = { devops: "parcours", soc: "parcours", cloudlessons: "parcours" };
+   cloudlessons) et la galerie Malwares surlignent l'onglet Parcours. Les vues
+   sans onglet (menu, help, pack, jeux…) ne surlignent rien : moveNavLamp() ne
+   trouve alors aucun bouton .on et laisse la lampe à sa dernière position. */
+var NAV_TAB = { devops: "parcours", soc: "parcours", cloudlessons: "parcours", malwares: "parcours" };
 function show(view){
   if(view!=="pack" && typeof stopNetAnim==="function") stopNetAnim();
   curView=view;
@@ -126,6 +126,7 @@ function show(view){
   if(view==="pack") renderPack();
   if(view==="dojo") renderDojo();
   if(view==="parcours") renderParcours();
+  if(view==="malwares") renderMalwares();
   if(view==="devops") renderDevOps();
   if(view==="soc") renderSoc();
   if(view==="cloudlessons") renderCloudLessons();
