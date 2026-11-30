@@ -24,6 +24,12 @@ function socDoneCount(section) {
 function renderSoc() {
   var v = $("view-soc");
   if (!v) return;
+  /* Guidage (chantier 2) : ouverture différée d'une leçon depuis l'accueil. */
+  var _pl = (typeof consumePendingLesson === "function") ? consumePendingLesson() : null;
+  if (_pl && _pl.track === "soc" && _pl.id) {
+    socSection = _pl.section; socLessonId = _pl.id; socAnswer = null;
+    socOrder = []; socOrderDone = false; socScreen = "lesson";
+  }
   var d = socData();
   if (socScreen === "map") {
     var tiles = SOC_SECTIONS.map(function(sec) {
