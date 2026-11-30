@@ -1,6 +1,6 @@
 "use strict";
 /* ---------- Explorateur de protocoles (lecteur) ---------- */
-var pxView = null, pxSearch = "", pxLayerF = 0;
+var pxView = null, pxSearch = "", pxLayerF = 0, pxCatF = "";
 var pxStep = 0, pxPlaying = false, pxSpeed = 1;
 var pxPlayTimer = null, pxAnimTimers = [], pxToken = 0;
 function pxReduced(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
@@ -36,6 +36,7 @@ function pxRenderGrid(){
   var q = pxSearch.trim().toLowerCase(), html = "", count = 0;
   PX_PROTOCOLS.forEach(function(p){
     if(pxLayerF && p.layers.indexOf(pxLayerF)<0) return;
+    if(pxCatF && p.cat !== pxCatF) return;
     if(q && p.title.toLowerCase().indexOf(q)<0) return;
     count++;
     html += "<button type=\"button\" class=\"netcard\" data-px=\"" + p.id + "\" aria-label=\"Ouvrir le protocole " + esc(p.title) + "\">"
@@ -53,11 +54,16 @@ function renderNetConcepts(root){
   if(pxView){ pxRenderPlayer(root); return; }
   var html = "";
   html += "<div class=\"ghead\"><button class=\"quit\" id=\"pkBack\" aria-label=\"Retour\">‹</button><div class=\"ttl\">Explorateur de protocoles</div></div>";
-  html += "<div class=\"stepct\"><b>44 protocoles</b> — cherche un protocole ou filtre par couche OSI, puis touche une carte : le schéma s’anime étape par étape, avec le flux des paquets et la fiche du protocole.</div>";
+  html += "<div class=\"stepct\"><b>44 protocoles</b> — cherche un protocole ou filtre par couche OSI ou par catégorie, puis touche une carte : le schéma s’anime étape par étape, avec le flux des paquets et la fiche du protocole.</div>";
   html += "<input type=\"search\" id=\"pxSearch\" class=\"pxsearch\" placeholder=\"Rechercher un protocole… (ex. DNS, SSH, TCP)\" value=\"" + esc(pxSearch) + "\" autocomplete=\"off\">";
   html += "<div class=\"pxfilters\" role=\"group\" aria-label=\"Filtrer par couche OSI\">";
   [0,2,3,4,5,6,7].forEach(function(L){
     html += "<button type=\"button\" class=\"pxfbtn" + (pxLayerF===L ? " on" : "") + "\" data-layer=\"" + L + "\">" + (L===0 ? "Tous" : "Couche " + L) + "</button>";
+  });
+  html += "</div>";
+  html += "<div class=\"pxfilters\" role=\"group\" aria-label=\"Filtrer par catégorie\">";
+  [["", "Tous"], ["core", "Cœur du réseau"], ["app", "Applications"], ["sec", "Sécurité"]].forEach(function(c){
+    html += "<button type=\"button\" class=\"pxfbtn" + (pxCatF===c[0] ? " on" : "") + "\" data-cat=\"" + c[0] + "\">" + c[1] + "</button>";
   });
   html += "</div>";
   html += "<div class=\"netgrid\" id=\"pxGrid\"></div>";
@@ -69,6 +75,13 @@ function renderNetConcepts(root){
     b.addEventListener("click", function(){
       sndTap(); pxLayerF = +b.getAttribute("data-layer");
       root.querySelectorAll("[data-layer]").forEach(function(x){ x.classList.toggle("on", +x.getAttribute("data-layer")===pxLayerF); });
+      pxRenderGrid();
+    });
+  });
+  root.querySelectorAll("[data-cat]").forEach(function(b){
+    b.addEventListener("click", function(){
+      sndTap(); pxCatF = b.getAttribute("data-cat");
+      root.querySelectorAll("[data-cat]").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-cat")===pxCatF); });
       pxRenderGrid();
     });
   });
