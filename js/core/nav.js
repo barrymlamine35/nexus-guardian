@@ -29,7 +29,7 @@ function navParseColor(str){
   if(!m) return null;
   var p=m[1].split(",").map(function(x){ return parseFloat(x); });
   if(p.length<3 || isNaN(p[0])) return null;
-  if(p.length>3 && p[3]===0) return null; /* transparent */
+  if(p.length>3 && p[3]<0.5) return null; /* (quasi) transparent : on remonte vers le fond opaque */
   return { r:p[0], g:p[1], b:p[2] };
 }
 function navBgUnder(el){
@@ -54,6 +54,18 @@ function navIsUnderNav(el, nav){
   while(n){ if(n===nav) return true; n=n.parentElement||n.parentNode||n.parent||null; }
   return false;
 }
+function navTextColor(el){
+  /* Couleur du texte de l'élément, seulement s'il porte lui-même du texte
+     (pas un conteneur : sa couleur héritée ne dit rien de ce qui s'affiche
+     à ce point). */
+  var kids = el.children ? el.children.length : (el.childElementCount || 0);
+  var txt = (el.textContent || "").trim();
+  if(kids !== 0 || !txt) return null;
+  var cs=null;
+  try{ cs=getComputedStyle(el); }catch(e){ cs=null; }
+  if(!cs) return null;
+  return navParseColor(cs.color);
+}
 function updateNavContrast(){
   var nav=document.getElementById("bottomnav");
   if(!nav) return;
@@ -62,19 +74,26 @@ function updateNavContrast(){
   var nr=nav.getBoundingClientRect();
   if(!nr.width) return;
   var bright=false;
-  var xs=[];
-  var btns=nav.querySelectorAll("button");
-  if(btns.length){ btns.forEach(function(b){ var br=b.getBoundingClientRect(); xs.push(br.left+br.width/2); }); }
-  else { xs=[nr.left+nr.width*0.25, nr.left+nr.width*0.5, nr.left+nr.width*0.75]; }
-  var y=nr.top+nr.height/2;
-  for(var i=0;i<xs.length && !bright;i++){
-    var els=document.elementsFromPoint(xs[i], y);
-    for(var j=0;j<els.length;j++){
-      var el=els[j];
-      if(navIsUnderNav(el, nav)) continue;
-      var c=navBgUnder(el);
-      if(c && navLuminance(c.r,c.g,c.b)>0.4) bright=true;
-      break; /* premier élément hors barre à ce point */
+  /* Grille d'échantillons : un point tous les ~28 px, sur 2 hauteurs (icônes
+     et libellés). À chaque point, on regarde le premier élément hors barre :
+     son fond (opaque) OU sa couleur de texte s'il porte lui-même du texte —
+     un titre clair ou cyan (Acte, « Étape », nom de mission) efface les
+     libellés autant qu'un fond clair. */
+  var cols=Math.max(1, Math.ceil(nr.width/28));
+  for(var r=0;r<2 && !bright;r++){
+    var y=nr.top+nr.height*(r===0?0.35:0.7);
+    for(var i=0;i<cols && !bright;i++){
+      var x=nr.left+((i+0.5)*nr.width/cols);
+      var els=document.elementsFromPoint(x, y);
+      for(var j=0;j<els.length;j++){
+        var el=els[j];
+        if(navIsUnderNav(el, nav)) continue;
+        var c=navBgUnder(el);
+        if(c && navLuminance(c.r,c.g,c.b)>0.4){ bright=true; break; }
+        var t=navTextColor(el);
+        if(t && navLuminance(t.r,t.g,t.b)>0.4){ bright=true; break; }
+        break; /* premier élément hors barre à ce point */
+      }
     }
   }
   nav.classList.toggle("nav-bright", bright);
