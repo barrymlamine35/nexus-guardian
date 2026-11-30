@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- Explorateur de protocoles (données) ---------- */
 var PX_PROTOCOLS = [
-{ id:"http", num:"01", title:"HTTP", layers:[7], cl:"Couche 7", port:"80",
+{ id:"http", num:"01", title:"HTTP", cat:"app", layers:[7], cl:"Couche 7", port:"80",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","80 (HTTPS : 443)"],["Transport","TCP"],["Format des données","Texte (en-têtes + corps)"],["Méthodes","GET, POST, PUT, DELETE, HEAD"],["RFC","RFC 9110, RFC 9112"]],
   nodes:["Client 192.168.1.10","Résolveur 8.8.8.8","Serveur 203.0.113.10"],
   steps:[
@@ -19,7 +19,7 @@ var PX_PROTOCOLS = [
     { time:"0.058s", src:"192.168.1.10", dst:"203.0.113.10", proto:"HTTP", info:"GET / HTTP/1.1", size:"484 B" },
     { time:"0.076s", src:"203.0.113.10", dst:"192.168.1.10", proto:"HTTP", info:"HTTP/1.1 200 OK (text/html), 9 segments", size:"12.8 KB" } ],
   explain:"HTTP est le protocole du Web : le navigateur envoie une requête en texte clair (une méthode comme GET, l’adresse demandée, des en-têtes) et le serveur répond avec un code — 200 OK, 404… — et le contenu demandé. Avant même la requête, il faut résoudre le nom du site en adresse IP via DNS, puis ouvrir une connexion TCP. HTTP seul n’est pas chiffré : tout transite en clair sur le réseau, c’est HTTPS qui ajoute la protection de TLS." },
-{ id:"https", num:"02", title:"HTTPS", layers:[7], cl:"Couche 7", port:"443",
+{ id:"https", num:"02", title:"HTTPS", cat:"sec", layers:[7], cl:"Couche 7", port:"443",
   spec:[["Couche OSI","7 — Application (HTTP sur TLS)"],["Port par défaut","443"],["Transport","TCP"],["Sécurité","TLS 1.3 (1.2 encore courant)"],["Identité","Certificat du serveur"],["RFC","RFC 9110, RFC 8446"]],
   nodes:["Client 192.168.1.10","Résolveur 8.8.8.8","Serveur 203.0.113.10"],
   steps:[
@@ -42,7 +42,7 @@ var PX_PROTOCOLS = [
     { time:"0.110s", src:"203.0.113.10", dst:"192.168.1.10", proto:"TLSv1.3", info:"Application Data (200 OK chiffré)", size:"1.5 KB" },
     { time:"0.127s", src:"192.168.1.10", dst:"203.0.113.10", proto:"TLSv1.3", info:"close_notify", size:"60 B" } ],
   explain:"HTTPS, c’est HTTP transporté dans un tunnel chiffré par TLS. Au début de la connexion, le serveur présente son certificat : le navigateur vérifie qu’il est signé par une autorité de confiance, qu’il correspond bien au nom du site visité et qu’il n’est pas expiré. Les deux côtés s’accordent ensuite sur des clés de session éphémères, sans jamais les transmettre en clair sur le réseau. Tout l’échange HTTP qui suit est chiffré et protégé contre les modifications : un espion placé sur le réseau ne voit que du trafic illisible." },
-{ id:"websocket", num:"03", title:"WebSocket", layers:[7], cl:"Couche 7", port:"80/443",
+{ id:"websocket", num:"03", title:"WebSocket", cat:"app", layers:[7], cl:"Couche 7", port:"80/443",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","80 / 443"],["Transport","TCP"],["RFC","RFC 6455"]],
   nodes:["Client","Serveur"],
   steps:[
@@ -60,7 +60,7 @@ var PX_PROTOCOLS = [
     { time:"30.001s", src:"192.168.1.10", dst:"203.0.113.10", proto:"WebSocket", info:"Pong", size:"6 B" },
     { time:"45.200s", src:"192.168.1.10", dst:"203.0.113.10", proto:"WebSocket", info:"Close (1000, fermeture normale)", size:"8 B" } ],
   explain:"WebSocket transforme une simple requête HTTP en un canal permanent et bidirectionnel : après la réponse 101, client et serveur s’échangent des trames quand ils veulent, sans rouvrir de connexion ni répéter les en-têtes HTTP. C’est l’outil des chats, des notifications et des tableaux de bord en direct. Des trames ping/pong gardent la connexion vivante, et une trame Close la termine proprement." },
-{ id:"webrtc", num:"04", title:"WebRTC", layers:[7], cl:"Couche 7", port:"",
+{ id:"webrtc", num:"04", title:"WebRTC", cat:"app", layers:[7], cl:"Couche 7", port:"",
   spec:[["Couche OSI","7 — Application"],["Transport","UDP (SRTP / SCTP)"],["RFC","RFC 8825"]],
   nodes:["Poste A","Signalisation","Poste B"],
   steps:[
@@ -78,7 +78,7 @@ var PX_PROTOCOLS = [
     { time:"0.400s", src:"192.168.1.10", dst:"203.0.113.11", proto:"SRTP", info:"Audio/vidéo chiffrés (flux continu)", size:"1.3 KB" },
     { time:"125.000s", src:"192.168.1.10", dst:"203.0.113.20", proto:"SDP", info:"Fin d’appel (bye)", size:"120 B" } ],
   explain:"WebRTC fait communiquer deux navigateurs en direct — visio, audio, partage de fichiers — sans plugin. Un serveur de signalisation sert juste à présenter les deux postes et à échanger leurs paramètres SDP ; ensuite, ICE trouve le meilleur chemin (avec l’aide de STUN), DTLS chiffre, et le média passe en SRTP, le plus souvent directement de poste à poste." },
-{ id:"sip", num:"05", title:"SIP", layers:[7], cl:"Couche 7", port:"5060",
+{ id:"sip", num:"05", title:"SIP", cat:"app", layers:[7], cl:"Couche 7", port:"5060",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","5060"],["Transport","UDP / TCP"],["RFC","RFC 3261"]],
   nodes:["Téléphone A","Serveur SIP","Téléphone B"],
   steps:[
@@ -100,7 +100,7 @@ var PX_PROTOCOLS = [
     { time:"65.000s", src:"192.168.1.10", dst:"203.0.113.11", proto:"SIP", info:"BYE", size:"400 B" },
     { time:"65.020s", src:"203.0.113.11", dst:"192.168.1.10", proto:"SIP", info:"200 OK", size:"350 B" } ],
   explain:"SIP est le protocole qui établit les appels voix et vidéo sur IP : il fait sonner, décrocher et raccrocher, mais ne transporte pas la voix. L’INVITE emporte une description SDP des médias ; les réponses provisoires (100 Trying, 180 Ringing) font patienter, puis le 200 OK et l’ACK établissent l’appel. Ensuite, la conversation circule en RTP, souvent en direct entre les téléphones." },
-{ id:"rtsp", num:"06", title:"RTSP", layers:[7], cl:"Couche 7", port:"554",
+{ id:"rtsp", num:"06", title:"RTSP", cat:"app", layers:[7], cl:"Couche 7", port:"554",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","554"],["Transport","TCP (contrôle) / UDP (média RTP)"],["RFC","RFC 2326"]],
   nodes:["Client","Serveur vidéo"],
   steps:[
@@ -120,7 +120,7 @@ var PX_PROTOCOLS = [
     { time:"0.075s", src:"203.0.113.10", dst:"192.168.1.10", proto:"RTP", info:"Flux vidéo (continu)", size:"1.4 KB" },
     { time:"95.000s", src:"192.168.1.10", dst:"203.0.113.10", proto:"RTSP", info:"TEARDOWN", size:"170 B" } ],
   explain:"RTSP est la télécommande des flux vidéo : il ne transporte pas les images, il les contrôle. OPTIONS liste les commandes acceptées, DESCRIBE récupère la description SDP du média, SETUP ouvre la session et négocie le transport, PLAY lance la lecture. Le flux lui-même part en RTP, et TEARDOWN ferme la session — c’est le protocole des caméras IP et du streaming piloté." },
-{ id:"rtmp", num:"07", title:"RTMP", layers:[7], cl:"Couche 7", port:"1935",
+{ id:"rtmp", num:"07", title:"RTMP", cat:"app", layers:[7], cl:"Couche 7", port:"1935",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","1935"],["Transport","TCP"]],
   nodes:["Encodeur","Serveur RTMP"],
   steps:[
@@ -139,7 +139,7 @@ var PX_PROTOCOLS = [
     { time:"0.096s", src:"192.168.1.10", dst:"203.0.113.10", proto:"RTMP", info:"publish « ma-cle-de-flux »", size:"150 B" },
     { time:"0.112s", src:"192.168.1.10", dst:"203.0.113.10", proto:"RTMP", info:"Données vidéo (flux continu)", size:"1.4 KB" } ],
   explain:"RTMP a longtemps été le protocole des directs (Twitch, YouTube Live) côté envoi : l’encodeur ouvre une connexion TCP vers le serveur, fait sa poignée de main en trois blocs, se connecte à l’application, crée un flux et publie la vidéo par morceaux. Sa connexion permanente et sa faible latence l’ont rendu populaire, même s’il n’a jamais été normalisé dans une RFC." },
-{ id:"quic", num:"08", title:"QUIC", layers:[4], cl:"Couche 4", port:"443",
+{ id:"quic", num:"08", title:"QUIC", cat:"core", layers:[4], cl:"Couche 4", port:"443",
   spec:[["Couche OSI","4 — Transport"],["Port par défaut","443"],["Transport","UDP"],["RFC","RFC 9000"]],
   nodes:["Client","Serveur"],
   steps:[
@@ -156,7 +156,7 @@ var PX_PROTOCOLS = [
     { time:"12.500s", src:"192.168.1.10", dst:"203.0.113.10", proto:"QUIC", info:"PATH_CHALLENGE (nouveau réseau)", size:"1200 B" },
     { time:"30.000s", src:"192.168.1.10", dst:"203.0.113.10", proto:"QUIC", info:"CONNECTION_CLOSE", size:"100 B" } ],
   explain:"QUIC refait le transport sur UDP en intégrant TLS 1.3 dès le départ : la connexion chiffrée est prête en un aller-retour, contre trois pour TCP + TLS. Ses flux (streams) indépendants évitent qu’un paquet perdu bloque tout le reste, et son identifiant de connexion survit aux changements de réseau — passer du Wi-Fi à la 4G ne coupe pas la session. C’est le transport de HTTP/3." },
-{ id:"tcp", num:"09", title:"TCP", layers:[4], cl:"Couche 4", port:"",
+{ id:"tcp", num:"09", title:"TCP", cat:"core", layers:[4], cl:"Couche 4", port:"",
   spec:[["Couche OSI","4 — Transport"],["Poignée de main","En 3 temps (SYN, SYN-ACK, ACK)"],["Fiabilité","Numéros de séquence + ACK"],["Récupération","Retransmission"],["En-tête","20–60 octets"],["RFC","RFC 9293"]],
   nodes:["Client","Serveur"],
   steps:[
@@ -182,7 +182,7 @@ var PX_PROTOCOLS = [
     { time:"0.137s", src:"203.0.113.10", dst:"192.168.1.10", proto:"TCP", info:"80 → 49152 [FIN, ACK]", size:"60 B" },
     { time:"0.154s", src:"192.168.1.10", dst:"203.0.113.10", proto:"TCP", info:"49152 → 80 [ACK]", size:"60 B" } ],
   explain:"Avant d’envoyer la moindre donnée, TCP ouvre la connexion par une poignée de main en trois temps : l’ordinateur envoie SYN, le serveur répond SYN-ACK, et l’ordinateur confirme par ACK. Chaque segment envoyé est ensuite numéroté et acquitté par le destinataire : si un accusé de réception manque, l’émetteur renvoie le segment perdu. Les données arrivent donc complètes et dans l’ordre, contrairement à UDP qui n’offre aucune de ces garanties. À la fin de l’échange, la connexion se ferme proprement par un échange FIN/ACK." },
-{ id:"udp", num:"10", title:"UDP", layers:[4], cl:"Couche 4", port:"",
+{ id:"udp", num:"10", title:"UDP", cat:"core", layers:[4], cl:"Couche 4", port:"",
   spec:[["Couche OSI","4 — Transport"],["En-tête","8 octets"],["Mode","Sans connexion, sans garantie"],["RFC","RFC 768"]],
   nodes:["Client","Serveur DNS"],
   steps:[
@@ -194,7 +194,7 @@ var PX_PROTOCOLS = [
     { time:"0.000s", src:"192.168.1.10", dst:"8.8.8.8", proto:"DNS", info:"Requête A www.example.com (sur UDP)", size:"75 B" },
     { time:"0.012s", src:"8.8.8.8", dst:"192.168.1.10", proto:"DNS", info:"Réponse A 203.0.113.10", size:"91 B" } ],
   explain:"UDP est le transport minimal : un en-tête de 8 octets, aucun établissement de connexion, aucun accusé de réception, aucune retransmission. Un datagramme peut se perdre ou arriver en double sans que personne ne s’en occupe — c’est à l’application de gérer, ou de s’en passer. En échange, il est rapide et léger : parfait pour le DNS, la voix et le jeu en ligne, où un paquet en retard ne sert plus à rien." },
-{ id:"ip", num:"11", title:"IP", layers:[3], cl:"Couche 3", port:"",
+{ id:"ip", num:"11", title:"IP", cat:"core", layers:[3], cl:"Couche 3", port:"",
   spec:[["Couche OSI","3 — Réseau"],["En-tête","20 octets (IPv4)"],["RFC","RFC 791"]],
   nodes:["Hôte A","Routeur","Hôte B"],
   steps:[
@@ -208,7 +208,7 @@ var PX_PROTOCOLS = [
     { time:"0.002s", src:"192.168.1.1", dst:"203.0.113.10", proto:"IPv4", info:"Exemple : fragment 1 sur 2 (MTU dépassée)", size:"100 B" },
     { time:"0.004s", src:"203.0.113.1", dst:"203.0.113.10", proto:"IPv4", info:"Livraison finale à l’hôte B", size:"100 B" } ],
   explain:"IP est le facteur d’Internet : chaque paquet porte les adresses source et destination, et les routeurs le font avancer de saut en saut en lisant uniquement la destination. Son en-tête IPv4 fait 20 octets, avec un TTL décrémenté à chaque routeur pour tuer les paquets pris dans une boucle. Si un lien est trop petit, le paquet est fragmenté puis réassemblé à l’arrivée. IP ne garantit rien — ni l’arrivée, ni l’ordre : c’est le travail de TCP, au-dessus." },
-{ id:"bgp", num:"12", title:"BGP", layers:[7], cl:"Couche 7", port:"179",
+{ id:"bgp", num:"12", title:"BGP", cat:"core", layers:[7], cl:"Couche 7", port:"179",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","179"],["Transport","TCP"],["RFC","RFC 4271"]],
   nodes:["AS 65001","AS 65002"],
   steps:[
@@ -224,7 +224,7 @@ var PX_PROTOCOLS = [
     { time:"0.040s", src:"192.0.2.2", dst:"192.0.2.1", proto:"BGP", info:"UPDATE : annonce 192.0.2.0/24", size:"60 B" },
     { time:"0.050s", src:"192.0.2.2", dst:"192.0.2.1", proto:"BGP", info:"NOTIFICATION (exemple d’erreur)", size:"21 B" } ],
   explain:"BGP est le protocole qui fait tenir Internet : les grands réseaux — les systèmes autonomes, AS — s’annoncent mutuellement les préfixes IP qu’ils savent joindre. La session s’ouvre par des messages OPEN sur TCP 179, des KEEPALIVE la maintiennent, et les UPDATE propagent les routes, ou les retirent. Chaque routeur choisit ensuite son meilleur chemin selon sa politique, pas seulement selon la distance." },
-{ id:"ipv6", num:"13", title:"IPv6", layers:[3], cl:"Couche 3", port:"",
+{ id:"ipv6", num:"13", title:"IPv6", cat:"core", layers:[3], cl:"Couche 3", port:"",
   spec:[["Couche OSI","3 — Réseau"],["En-tête","40 octets"],["Adresses","128 bits"],["RFC","RFC 8200"]],
   nodes:["Hôte A","Routeur","Hôte B"],
   steps:[
@@ -238,7 +238,7 @@ var PX_PROTOCOLS = [
     { time:"0.002s", src:"2001:db8:1::10", dst:"2001:db8:2::10", proto:"IPv6", info:"Paquet de données (Hop Limit 64)", size:"140 B" },
     { time:"0.003s", src:"2001:db8:1::1", dst:"2001:db8:2::10", proto:"IPv6", info:"Paquet livré (Hop Limit 63, jamais fragmenté)", size:"140 B" } ],
   explain:"IPv6 succède à IPv4 avec des adresses de 128 bits — assez pour ne jamais en manquer. Son en-tête, fixe à 40 octets, est simplifié pour un traitement rapide par les routeurs. ARP disparaît, remplacé par Neighbor Discovery sur ICMPv6, et les routeurs ne fragmentent plus jamais les paquets : c’est l’émetteur qui s’adapte à la taille des liens." },
-{ id:"dns", num:"14", title:"DNS", layers:[7], cl:"Couche 7", port:"53",
+{ id:"dns", num:"14", title:"DNS", cat:"core", layers:[7], cl:"Couche 7", port:"53",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","53"],["Transport","UDP (TCP si gros)"],["Hiérarchie","Racine → TLD → autoritaire"],["Cache","Selon le TTL"],["RFC","RFC 1034, RFC 1035"]],
   nodes:["Client","Résolveur 8.8.8.8","Racine","TLD .com","Autorité"],
   steps:[
@@ -257,7 +257,7 @@ var PX_PROTOCOLS = [
     { time:"0.061s", src:"192.0.2.1", dst:"8.8.8.8", proto:"DNS", info:"Réponse A 203.0.113.10", size:"91 B" },
     { time:"0.082s", src:"8.8.8.8", dst:"192.168.1.10", proto:"DNS", info:"Réponse A 203.0.113.10", size:"91 B" } ],
   explain:"Quand tu tapes www.example.com, ton ordinateur ne sait pas à quelle adresse IP écrire : il interroge le résolveur DNS configuré sur la machine. Le résolveur cherche d’abord la réponse dans son cache ; s’il ne l’a pas, il remonte la hiérarchie — serveurs racine, domaine de premier niveau (.com), puis serveur faisant autorité pour example.com. Il renvoie alors l’adresse IP associée, ici 203.0.113.10, et la garde en cache pendant la durée indiquée par le TTL. L’ordinateur peut enfin contacter directement le serveur avec cette adresse IP." },
-{ id:"doh", num:"15", title:"DNS over HTTPS", layers:[7], cl:"Couche 7", port:"443",
+{ id:"doh", num:"15", title:"DNS over HTTPS", cat:"sec", layers:[7], cl:"Couche 7", port:"443",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","443"],["Transport","TCP (HTTPS)"],["RFC","RFC 8484"]],
   nodes:["Client","Résolveur DoH"],
   steps:[
@@ -269,7 +269,7 @@ var PX_PROTOCOLS = [
     { time:"0.030s", src:"203.0.113.53", dst:"192.168.1.10", proto:"HTTPS", info:"200 OK (réponse DNS : 203.0.113.10)", size:"300 B" },
     { time:"0.031s", src:"Client", dst:"Cache local", proto:"DoH", info:"Réponse mise en cache (selon TTL)", size:"91 B" } ],
   explain:"DNS over HTTPS envoie les requêtes DNS dans des connexions HTTPS chiffrées, sur le port 443 : un observateur du réseau ne peut plus voir quels noms de domaine tu consultes, et personne ne peut modifier les réponses en route. Le format des questions et des réponses DNS reste le même — c’est l’enveloppe qui change. Le résolveur répond, et la réponse part en cache selon son TTL, comme en DNS classique." },
-{ id:"dnssec", num:"16", title:"DNSSEC", layers:[7], cl:"Couche 7", port:"",
+{ id:"dnssec", num:"16", title:"DNSSEC", cat:"sec", layers:[7], cl:"Couche 7", port:"",
   spec:[["Couche OSI","7 — Application"],["Signature","RRSIG / DNSKEY / DS"],["RFC","RFC 4033"]],
   nodes:["Résolveur","Serveur autorité"],
   steps:[
@@ -283,7 +283,7 @@ var PX_PROTOCOLS = [
     { time:"0.025s", src:"8.8.8.8", dst:"192.5.6.30", proto:"DNS", info:"Requête DS example.com (parent .com)", size:"85 B" },
     { time:"0.045s", src:"Résolveur", dst:"Résolveur", proto:"DNSSEC", info:"Validation locale : signature correcte", size:"—" } ],
   explain:"DNSSEC signe les réponses DNS au lieu de les chiffrer : chaque enregistrement important reçoit une signature (RRSIG), produite avec la clé du domaine (DNSKEY). Le domaine parent publie l’empreinte de cette clé (DS), ce qui crée une chaîne de confiance depuis la racine. Le résolveur peut ainsi vérifier que la réponse vient bien du domaine et n’a pas été falsifiée — une réponse empoisonnée est rejetée." },
-{ id:"dhcp", num:"17", title:"DHCP", layers:[7], cl:"Couche 7", port:"67/68",
+{ id:"dhcp", num:"17", title:"DHCP", cat:"core", layers:[7], cl:"Couche 7", port:"67/68",
   spec:[["Couche OSI","7 — Application"],["Ports","UDP 67 (serveur), 68 (client)"],["Distribue","IP, masque, passerelle, DNS"],["Échange","Discover, Offer, Request, Ack"],["Bail","Renouvelé à la moitié"],["RFC","RFC 2131, RFC 2132"]],
   nodes:["Ordinateur","Serveur DHCP"],
   steps:[
@@ -301,7 +301,7 @@ var PX_PROTOCOLS = [
     { time:"43200.000s", src:"0.0.0.0", dst:"255.255.255.255", proto:"DHCP", info:"Request – Transaction ID 0x7a1c22e5", size:"364 B" },
     { time:"43200.003s", src:"192.168.1.1", dst:"192.168.1.10", proto:"DHCP", info:"ACK – Transaction ID 0x7a1c22e5", size:"342 B" } ],
   explain:"Quand un appareil arrive sur le réseau, il ne connaît ni son adresse IP ni celle de la passerelle : il envoie donc une demande DHCP en diffusion (DISCOVER) à tout le réseau local. Le serveur DHCP lui répond avec une proposition (OFFER) contenant une adresse libre, le masque, la passerelle et les serveurs DNS. L’appareil accepte (REQUEST), puis le serveur confirme (ACK) : l’adresse est louée pour une durée limitée, c’est le bail. À l’approche de la fin du bail, l’appareil renouvelle sa demande pour garder la même adresse." },
-{ id:"icmp", num:"18", title:"ICMP", layers:[3], cl:"Couche 3", port:"",
+{ id:"icmp", num:"18", title:"ICMP", cat:"core", layers:[3], cl:"Couche 3", port:"",
   spec:[["Couche OSI","3 — Réseau"],["Usage connu","ping (Echo Request / Reply)"],["RFC","RFC 792"]],
   nodes:["Ordinateur","8.8.8.8"],
   steps:[
@@ -312,7 +312,7 @@ var PX_PROTOCOLS = [
     { time:"0.000s", src:"192.168.1.10", dst:"8.8.8.8", proto:"ICMP", info:"Echo Request (ping)", size:"74 B" },
     { time:"0.012s", src:"8.8.8.8", dst:"192.168.1.10", proto:"ICMP", info:"Echo Reply (time=12 ms)", size:"74 B" } ],
   explain:"ICMP sert aux messages de contrôle et d’erreur du protocole IP ; son usage le plus connu est la commande ping. L’ordinateur envoie un message Echo Request vers 8.8.8.8 ; si la machine distante répond par un Echo Reply, elle est joignable. Le temps aller-retour mesuré (ici 12 ms dans l’exemple) donne une idée de la latence de la liaison. Si aucune réponse n’arrive, ping signale un délai dépassé ou un hôte injoignable : c’est le premier réflexe de diagnostic réseau." },
-{ id:"igmp", num:"19", title:"IGMP", layers:[3], cl:"Couche 3", port:"",
+{ id:"igmp", num:"19", title:"IGMP", cat:"core", layers:[3], cl:"Couche 3", port:"",
   spec:[["Couche OSI","3 — Réseau"],["Rôle","Abonnements multicast"],["RFC","RFC 2236"]],
   nodes:["Hôte","Routeur"],
   steps:[
@@ -326,7 +326,7 @@ var PX_PROTOCOLS = [
     { time:"0.100s", src:"192.168.1.1", dst:"192.168.1.10", proto:"UDP", info:"Flux multicast du groupe (vidéo)", size:"1.3 KB" },
     { time:"60.000s", src:"192.168.1.10", dst:"224.0.0.2", proto:"IGMP", info:"Leave Group", size:"60 B" } ],
   explain:"IGMP gère les abonnements au multicast IPv4 : au lieu d’envoyer le même flux à tout le monde, un routeur ne le transmet qu’aux réseaux où des hôtes l’ont demandé. L’hôte rejoint un groupe avec un Membership Report, répond aux Membership Query du routeur pour confirmer qu’il écoute toujours, et envoie un Leave Group quand il arrête. C’est le mécanisme des flux vidéo diffusés à beaucoup de récepteurs à la fois." },
-{ id:"ntp", num:"20", title:"NTP", layers:[7], cl:"Couche 7", port:"123",
+{ id:"ntp", num:"20", title:"NTP", cat:"core", layers:[7], cl:"Couche 7", port:"123",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","123"],["Transport","UDP"],["RFC","RFC 5905"]],
   nodes:["Client","Serveur NTP"],
   steps:[
@@ -338,7 +338,7 @@ var PX_PROTOCOLS = [
     { time:"0.000s", src:"192.168.1.10", dst:"203.0.113.123", proto:"NTP", info:"Requête (T1 = départ client)", size:"76 B" },
     { time:"0.024s", src:"203.0.113.123", dst:"192.168.1.10", proto:"NTP", info:"Réponse (T2, T3 du serveur ; T4 à l’arrivée)", size:"76 B" } ],
   explain:"NTP synchronise les horloges des machines sur le réseau. Le client note l’heure d’envoi de sa requête (T1) et celle de l’arrivée de la réponse (T4) ; le serveur ajoute ses heures de réception (T2) et d’émission (T3). Ces quatre horodatages permettent de calculer le délai aller-retour et le décalage réel de l’horloge locale, puis de la corriger — à la milliseconde près sur un réseau local." },
-{ id:"ethernet", num:"21", title:"Ethernet", layers:[2], cl:"Couche 2", port:"",
+{ id:"ethernet", num:"21", title:"Ethernet", cat:"core", layers:[2], cl:"Couche 2", port:"",
   spec:[["Couche OSI","2 — Liaison"],["Norme","IEEE 802.3"],["Adressage","Adresses MAC"]],
   nodes:["Poste A","Switch","Poste B"],
   steps:[
@@ -351,7 +351,7 @@ var PX_PROTOCOLS = [
     { time:"0.001s", src:"Switch", dst:"Poste B", proto:"Ethernet", info:"Trame relayée vers B", size:"114 B" },
     { time:"0.002s", src:"Poste B", dst:"Poste B", proto:"Ethernet", info:"FCS vérifié : trame acceptée", size:"114 B" } ],
   explain:"Ethernet est la technologie des réseaux locaux filaires : les données voyagent dans des trames adressées par les adresses MAC. Chaque trame annonce son contenu par un champ EtherType (IPv4, IPv6, ARP…) et se termine par un FCS, une somme de contrôle que le destinataire recalcule pour détecter les erreurs de transmission. Une trame au FCS faux est simplement jetée." },
-{ id:"pppoe", num:"22", title:"PPPoE", layers:[2], cl:"Couche 2", port:"",
+{ id:"pppoe", num:"22", title:"PPPoE", cat:"core", layers:[2], cl:"Couche 2", port:"",
   spec:[["Couche OSI","2 — Liaison"],["Découverte","PADI, PADO, PADR, PADS"],["Session","PPP (LCP, IPCP)"],["RFC","RFC 2516"]],
   nodes:["Client","Concentrateur"],
   steps:[
@@ -367,7 +367,7 @@ var PX_PROTOCOLS = [
     { time:"0.020s", src:"Client", dst:"Concentrateur", proto:"PPP", info:"LCP + authentification (identifiants FAI)", size:"80 B" },
     { time:"0.030s", src:"Concentrateur", dst:"Client", proto:"PPP", info:"IPCP : adresse IP attribuée", size:"80 B" } ],
   explain:"PPPoE fait passer PPP — le protocole des anciennes connexions d’abonné, avec authentification et attribution d’adresse IP — sur un réseau Ethernet. Il commence par une phase de découverte en quatre messages (PADI, PADO, PADR, PADS) qui ouvre une session identifiée. Ensuite, PPP négocie ses paramètres (LCP), vérifie les identifiants de l’abonné, et IPCP lui attribue son adresse IP. C’est encore le mécanisme de beaucoup de connexions fibre et DSL." },
-{ id:"wifi", num:"23", title:"Wi-Fi", layers:[2], cl:"Couche 2", port:"",
+{ id:"wifi", num:"23", title:"Wi-Fi", cat:"core", layers:[2], cl:"Couche 2", port:"",
   spec:[["Couche OSI","2 — Liaison"],["Norme","IEEE 802.11"],["Sécurité","WPA2 / WPA3"]],
   nodes:["Poste","Point d’accès"],
   steps:[
@@ -383,7 +383,7 @@ var PX_PROTOCOLS = [
     { time:"0.040s", src:"Point d’accès", dst:"Poste", proto:"Wi-Fi", info:"4-way handshake (4 messages)", size:"500 B" },
     { time:"0.060s", src:"Poste", dst:"Point d’accès", proto:"Wi-Fi", info:"Données chiffrées", size:"200 B" } ],
   explain:"Le Wi-Fi (IEEE 802.11) commence par la découverte : le point d’accès envoie des balises qui annoncent son réseau, et le poste peut sonder activement. Viennent ensuite l’authentification et l’association, qui rattachent le poste au réseau. En WPA2/WPA3, une poignée de main en 4 temps prouve la connaissance du mot de passe et dérive les clés de session : à partir de là, les données circulent chiffrées entre le poste et le point d’accès." },
-{ id:"wpa3", num:"24", title:"WPA3", layers:[2], cl:"Couche 2", port:"",
+{ id:"wpa3", num:"24", title:"WPA3", cat:"sec", layers:[2], cl:"Couche 2", port:"",
   spec:[["Couche OSI","2 — Liaison"],["Authentification","SAE"],["Chiffrement","GCMP"],["Propriété","Confidentialité persistante"]],
   nodes:["Poste","Point d’accès"],
   steps:[
@@ -397,7 +397,7 @@ var PX_PROTOCOLS = [
     { time:"0.020s", src:"Point d’accès", dst:"Poste", proto:"WPA3", info:"4-way handshake (4 messages)", size:"500 B" },
     { time:"0.040s", src:"Poste", dst:"Point d’accès", proto:"Wi-Fi", info:"Données chiffrées (GCMP)", size:"200 B" } ],
   explain:"WPA3 renforce le Wi-Fi en remplaçant l’échange de clé classique par SAE : poste et point d’accès prouvent simultanément qu’ils connaissent le mot de passe, sans jamais l’exposer — fini les attaques par dictionnaire hors ligne sur une capture. Chaque connexion dérive une clé maître fraîche, ce qui apporte la confidentialité persistante : même avec le mot de passe, on ne peut pas déchiffrer le trafic capturé avant. Le 4-way handshake crée ensuite les clés de session, et les données partent chiffrées en GCMP." },
-{ id:"radius", num:"25", title:"RADIUS", layers:[7], cl:"Couche 7", port:"1812/1813",
+{ id:"radius", num:"25", title:"RADIUS", cat:"sec", layers:[7], cl:"Couche 7", port:"1812/1813",
   spec:[["Couche OSI","7 — Application"],["Ports","1812 (authentification) / 1813 (comptabilité)"],["Transport","UDP"],["RFC","RFC 2865"]],
   nodes:["Équipement","Serveur RADIUS"],
   steps:[
@@ -413,7 +413,7 @@ var PX_PROTOCOLS = [
     { time:"0.930s", src:"192.168.1.1", dst:"203.0.113.181", proto:"RADIUS", info:"Accounting-Request Start (port 1813)", size:"100 B" },
     { time:"0.945s", src:"203.0.113.181", dst:"192.168.1.1", proto:"RADIUS", info:"Accounting-Response", size:"60 B" } ],
   explain:"RADIUS centralise l’authentification réseau : quand un utilisateur se connecte (Wi-Fi d’entreprise, VPN, port de switch), l’équipement ne décide pas seul — il transmet la demande au serveur RADIUS par un Access-Request. Le serveur peut poser une question supplémentaire (Access-Challenge), puis accepte avec des attributs (le VLAN à appliquer, par exemple) ou refuse. La comptabilité (Accounting) journalise ensuite les sessions, sur le port 1813." },
-{ id:"captive", num:"26", title:"Captive Portal", layers:[7], cl:"Couche 7", port:"",
+{ id:"captive", num:"26", title:"Captive Portal", cat:"sec", layers:[7], cl:"Couche 7", port:"",
   spec:[["Où","Hôtels, cafés, aéroports"],["Comment","Attrape les requêtes HTTP en clair"],["Détecté par","La page de test de ton système"],["Connexion","Laisse passer ton adresse MAC"],["Nouvelle méthode","Option DHCP 114 (RFC 8910)"],["Décrit dans","RFC 8952"]],
   nodes:["Client","Routeur","Internet"],
   steps:[
@@ -444,7 +444,7 @@ var PX_PROTOCOLS = [
     { time:"2.534s", src:"192.168.1.10", dst:"203.0.113.30", proto:"HTTP", info:"GET /connecttest.txt HTTP/1.1", size:"350 B" },
     { time:"9.361s", src:"203.0.113.30", dst:"192.168.1.10", proto:"HTTP", info:"HTTP/1.1 200 OK (text/plain)", size:"204 B" } ],
   explain:"Dans un hôtel, un café ou un aéroport, le Wi-Fi te connecte au réseau local mais bloque Internet : la première page web demandée est attrapée et redirigée (HTTP 302) vers la page de connexion du lieu. Ton système le détecte en demandant une page de test connue : si la réponse n’est pas celle attendue, il affiche la page de connexion. Une fois les conditions acceptées, le routeur laisse passer ton adresse MAC et Internet s’ouvre. La méthode moderne passe par l’option DHCP 114 (RFC 8910), décrite dans la RFC 8952." },
-{ id:"smtp", num:"27", title:"SMTP", layers:[7], cl:"Couche 7", port:"25",
+{ id:"smtp", num:"27", title:"SMTP", cat:"app", layers:[7], cl:"Couche 7", port:"25",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","25 (587 pour la soumission)"],["Transport","TCP"],["RFC","RFC 5321"]],
   nodes:["Client mail","Serveur SMTP"],
   steps:[
@@ -462,7 +462,7 @@ var PX_PROTOCOLS = [
     { time:"0.090s", src:"203.0.113.25", dst:"192.168.1.10", proto:"SMTP", info:"250 OK (message accepté)", size:"60 B" },
     { time:"0.095s", src:"192.168.1.10", dst:"203.0.113.25", proto:"SMTP", info:"QUIT", size:"40 B" } ],
   explain:"SMTP est le protocole d’envoi du courrier : le client se présente (EHLO), annonce l’expéditeur (MAIL FROM) et le destinataire (RCPT TO), puis transmet le message après la commande DATA. Le serveur répond à chaque étape par des codes — 250 pour OK. Le port 25 sert aux échanges entre serveurs ; la soumission depuis un poste passe plutôt par le port 587, avec authentification et chiffrement." },
-{ id:"pop3", num:"28", title:"POP3", layers:[7], cl:"Couche 7", port:"110",
+{ id:"pop3", num:"28", title:"POP3", cat:"app", layers:[7], cl:"Couche 7", port:"110",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","110 (995 avec TLS)"],["Transport","TCP"],["RFC","RFC 1939"]],
   nodes:["Client mail","Serveur POP3"],
   steps:[
@@ -482,7 +482,7 @@ var PX_PROTOCOLS = [
     { time:"0.080s", src:"203.0.113.110", dst:"192.168.1.10", proto:"POP3", info:"Message 1 complet (+OK, fin par « . »)", size:"2.4 KB" },
     { time:"0.100s", src:"192.168.1.10", dst:"203.0.113.110", proto:"POP3", info:"QUIT", size:"40 B" } ],
   explain:"POP3 récupère le courrier en le téléchargeant : après l’accueil +OK et l’identification (USER, PASS), le client interroge la boîte (STAT, LIST) puis rapatrie les messages un par un avec RETR. Historiquement, les messages étaient supprimés du serveur après récupération — la boîte vivait donc sur le poste. C’est le contraire d’IMAP, qui laisse le courrier sur le serveur ; le port 995 ajoute TLS." },
-{ id:"imap", num:"29", title:"IMAP", layers:[7], cl:"Couche 7", port:"143",
+{ id:"imap", num:"29", title:"IMAP", cat:"app", layers:[7], cl:"Couche 7", port:"143",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","143 (993 avec TLS)"],["Transport","TCP"],["RFC","RFC 3501"]],
   nodes:["Client mail","Serveur IMAP"],
   steps:[
@@ -500,7 +500,7 @@ var PX_PROTOCOLS = [
     { time:"0.080s", src:"192.168.1.10", dst:"203.0.113.143", proto:"IMAP", info:"a5 STORE 12 +FLAGS (\\Seen)", size:"60 B" },
     { time:"0.090s", src:"192.168.1.10", dst:"203.0.113.143", proto:"IMAP", info:"a6 LOGOUT", size:"45 B" } ],
   explain:"IMAP gère le courrier là où il vit : sur le serveur. Le client explore les dossiers (SELECT INBOX), récupère à la demande en-têtes et corps des messages (FETCH), et pose des drapeaux côté serveur (STORE : lu, important…) — tous tes appareils voient donc le même état. LOGIN identifie l’utilisateur, CAPABILITY négocie les extensions. Le port 993 ajoute TLS ; c’est le protocole des webmails et des boîtes consultées depuis plusieurs appareils." },
-{ id:"ftp", num:"30", title:"FTP", layers:[7], cl:"Couche 7", port:"21",
+{ id:"ftp", num:"30", title:"FTP", cat:"app", layers:[7], cl:"Couche 7", port:"21",
   spec:[["Couche OSI","7 — Application"],["Ports","21 (contrôle) / 20 (données)"],["Transport","TCP"],["RFC","RFC 959"]],
   nodes:["Client","Serveur FTP"],
   steps:[
@@ -518,7 +518,7 @@ var PX_PROTOCOLS = [
     { time:"0.060s", src:"203.0.113.21", dst:"192.168.1.10", proto:"FTP-DATA", info:"Contenu du fichier (connexion de données)", size:"48 KB" },
     { time:"1.200s", src:"203.0.113.21", dst:"192.168.1.10", proto:"FTP", info:"226 (transfert terminé) → QUIT", size:"60 B" } ],
   explain:"FTP sépare deux canaux : la connexion de contrôle (port 21) pour les commandes — USER, PASS, PASV, RETR, STOR — et une connexion de données pour les fichiers eux-mêmes. En mode passif (PASV), c’est le client qui ouvre la connexion de données vers un port annoncé par le serveur, ce qui traverse mieux les pare-feu. Attention : FTP classique ne chiffre rien, ni les mots de passe ni les fichiers." },
-{ id:"smb", num:"31", title:"SMB", layers:[7], cl:"Couche 7", port:"445",
+{ id:"smb", num:"31", title:"SMB", cat:"app", layers:[7], cl:"Couche 7", port:"445",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","445"],["Transport","TCP"]],
   nodes:["Poste","Serveur de fichiers"],
   steps:[
@@ -536,7 +536,7 @@ var PX_PROTOCOLS = [
     { time:"0.075s", src:"203.0.113.45", dst:"192.168.1.10", proto:"SMB2", info:"READ (contenu du fichier)", size:"4 KB" },
     { time:"0.120s", src:"192.168.1.10", dst:"203.0.113.45", proto:"SMB2", info:"CLOSE", size:"120 B" } ],
   explain:"SMB est le protocole des partages Windows : après avoir négocié la version du protocole (NEGOTIATE) et authentifié l’utilisateur (SESSION_SETUP), le poste se connecte à un partage (TREE_CONNECT) puis ouvre et lit les fichiers (CREATE, READ, CLOSE). Il circule sur le port 445 — un port à ne jamais exposer sur Internet, car il est une cible favorite des rançongiciels." },
-{ id:"ssh", num:"32", title:"SSH", layers:[7], cl:"Couche 7", port:"22",
+{ id:"ssh", num:"32", title:"SSH", cat:"sec", layers:[7], cl:"Couche 7", port:"22",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","22"],["Transport","TCP"],["RFC","RFC 4251"]],
   nodes:["Client","Serveur"],
   steps:[
@@ -553,7 +553,7 @@ var PX_PROTOCOLS = [
     { time:"0.075s", src:"192.168.1.10", dst:"203.0.113.22", proto:"SSH", info:"Ouverture du canal session", size:"200 B" },
     { time:"0.200s", src:"192.168.1.10", dst:"203.0.113.22", proto:"SSH", info:"Commande « ls » → résultat (chiffré)", size:"300 B" } ],
   explain:"SSH donne un terminal distant entièrement chiffré sur le port 22. Après l’échange des bannières de version, client et serveur créent une clé de session par échange de clés, sans la transmettre. L’utilisateur s’authentifie ensuite — par mot de passe ou, mieux, par clé publique — puis un canal sécurisé transporte commandes et résultats. C’est l’outil quotidien d’administration des serveurs, qui remplace les anciens protocoles en clair comme Telnet." },
-{ id:"tls", num:"33", title:"TLS/SSL", layers:[6], cl:"Couche 6", port:"",
+{ id:"tls", num:"33", title:"TLS/SSL", cat:"sec", layers:[6], cl:"Couche 6", port:"",
   spec:[["Place","Entre TCP et l’application"],["Couche OSI","Souvent 6 (Présentation)"],["Version actuelle","TLS 1.3 (RFC 8446)"],["Versions retirées","SSL 2 et 3, TLS 1.0 et 1.1"],["Identité","Certificat du serveur"],["Port","Celui de l’application (443, 993…)"]],
   nodes:["Client","Serveur"],
   steps:[
@@ -579,7 +579,7 @@ var PX_PROTOCOLS = [
     { time:"75.103s", src:"203.0.113.10", dst:"192.168.1.10", proto:"TLSv1.3", info:"close_notify", size:"60 B" },
     { time:"75.105s", src:"192.168.1.10", dst:"203.0.113.10", proto:"TCP", info:"52411 → 443 [FIN, ACK]", size:"60 B" } ],
   explain:"TLS est le cadenas d’Internet : il se glisse entre la connexion TCP et l’application pour chiffrer l’échange et prouver l’identité du serveur grâce à son certificat. En TLS 1.3, la poignée de main tient en un aller-retour : Client Hello, réponse du serveur avec son certificat, Finished des deux côtés — puis les données partent chiffrées avec des clés de session éphémères. Les vieilles versions (SSL 2 et 3, TLS 1.0 et 1.1) ont été retirées : elles ne protégeaient plus assez." },
-{ id:"httpproxy", num:"34", title:"HTTP Proxy", layers:[7], cl:"Couche 7", port:"8080",
+{ id:"httpproxy", num:"34", title:"HTTP Proxy", cat:"sec", layers:[7], cl:"Couche 7", port:"8080",
   spec:[["Couche OSI","7 — Application"],["Port courant","8080"],["Rôle","Intermédiaire qui relaie les requêtes"]],
   nodes:["Client","Proxy","Serveur"],
   steps:[
@@ -594,7 +594,7 @@ var PX_PROTOCOLS = [
     { time:"0.500s", src:"192.168.1.2", dst:"203.0.113.10", proto:"HTTP", info:"GET / (requête relayée, site en clair)", size:"400 B" },
     { time:"0.530s", src:"203.0.113.10", dst:"192.168.1.2", proto:"HTTP", info:"200 OK (réponse renvoyée au client)", size:"1.2 KB" } ],
   explain:"Un proxy HTTP reçoit les requêtes web du client et les transmet à sa place : le serveur ne voit que l’adresse du proxy. Pour HTTPS, la commande CONNECT ouvre un tunnel brut : le proxy relaie alors des octets TLS qu’il ne peut pas lire. Pour HTTP en clair, il relaie la requête elle-même et peut la mettre en cache. Les entreprises l’utilisent pour filtrer et journaliser les accès web." },
-{ id:"socks5", num:"35", title:"SOCKS5", layers:[5], cl:"Couche 5", port:"1080",
+{ id:"socks5", num:"35", title:"SOCKS5", cat:"sec", layers:[5], cl:"Couche 5", port:"1080",
   spec:[["Couche OSI","5 — Session"],["Port par défaut","1080"],["RFC","RFC 1928"]],
   nodes:["Client","Proxy SOCKS","Serveur"],
   steps:[
@@ -610,7 +610,7 @@ var PX_PROTOCOLS = [
     { time:"0.025s", src:"192.168.1.2", dst:"192.168.1.10", proto:"SOCKS5", info:"Réponse : succès, adresse liée 192.168.1.2:40000", size:"22 B" },
     { time:"0.030s", src:"192.168.1.10", dst:"203.0.113.10", proto:"TLSv1.3", info:"Données relayées (TLS du client)", size:"900 B" } ],
   explain:"SOCKS5 est un proxy généraliste de couche 5 : il ne comprend pas les applications, il ouvre des connexions à leur place. Après une courte négociation de la méthode d’authentification, le client envoie sa requête CONNECT avec la destination voulue ; le proxy connecte, confirme, puis relaie les octets dans les deux sens — TCP ou UDP. Navigateurs, messageries et outils réseau l’utilisent pour passer par un intermédiaire neutre." },
-{ id:"revproxy", num:"36", title:"Reverse Proxy", layers:[7], cl:"Couche 7", port:"",
+{ id:"revproxy", num:"36", title:"Reverse Proxy", cat:"sec", layers:[7], cl:"Couche 7", port:"",
   spec:[["Couche OSI","7 — Application"],["Rôle","Intermédiaire côté serveur"],["Atouts","Cache, répartition de charge, TLS"]],
   nodes:["Client","Reverse proxy","Serveur d’origine"],
   steps:[
@@ -625,7 +625,7 @@ var PX_PROTOCOLS = [
     { time:"0.030s", src:"192.168.1.20", dst:"203.0.113.10", proto:"HTTP", info:"200 OK (réponse de l’origine)", size:"1.5 KB" },
     { time:"0.032s", src:"203.0.113.10", dst:"192.168.1.10", proto:"HTTPS", info:"200 OK (réponse livrée au client)", size:"1.5 KB" } ],
   explain:"Le reverse proxy se place devant les serveurs, côté site : le client croit parler au site, il parle en fait au proxy. Celui-ci route chaque requête vers le bon serveur d’origine selon le nom d’hôte ou le chemin, peut servir une réponse depuis son cache, répartir la charge entre plusieurs origines et terminer le TLS. Les serveurs internes restent invisibles depuis Internet." },
-{ id:"wireguard", num:"37", title:"WireGuard", layers:[3], cl:"Couche 3", port:"51820",
+{ id:"wireguard", num:"37", title:"WireGuard", cat:"sec", layers:[3], cl:"Couche 3", port:"51820",
   spec:[["Couche OSI","3 — Réseau"],["Port par défaut","51820"],["Transport","UDP"],["Chiffrement","Noise (clés publiques)"]],
   nodes:["Poste A","Poste B"],
   steps:[
@@ -640,7 +640,7 @@ var PX_PROTOCOLS = [
     { time:"0.020s", src:"192.168.1.10", dst:"203.0.113.10", proto:"WireGuard", info:"Transport Data (paquet IP chiffré)", size:"160 B" },
     { time:"25.000s", src:"192.168.1.10", dst:"203.0.113.10", proto:"WireGuard", info:"Keepalive (datagramme vide)", size:"32 B" } ],
   explain:"WireGuard crée un tunnel VPN au niveau IP avec une idée simple : chaque poste a une paire de clés, et la clé publique sert à la fois d’identité et de destination. Le handshake, basé sur le protocole Noise, tient en deux messages ; ensuite, les paquets IP circulent encapsulés dans UDP et chiffrés. Silencieux quand il n’a rien à dire, il rouvre le tunnel en une fraction de seconde quand le trafic reprend — même après un changement de réseau." },
-{ id:"ipsec", num:"38", title:"IPsec", layers:[3], cl:"Couche 3", port:"500/4500",
+{ id:"ipsec", num:"38", title:"IPsec", cat:"sec", layers:[3], cl:"Couche 3", port:"500/4500",
   spec:[["Couche OSI","3 — Réseau"],["Ports","500 / 4500"],["Transport","UDP"],["Chiffrement","ESP"],["RFC","RFC 4301"]],
   nodes:["Passerelle A","Passerelle B"],
   steps:[
@@ -656,7 +656,7 @@ var PX_PROTOCOLS = [
     { time:"0.080s", src:"192.0.2.1", dst:"192.0.2.2", proto:"ESP", info:"Données du réseau A chiffrées", size:"200 B" },
     { time:"300.000s", src:"192.0.2.1", dst:"192.0.2.2", proto:"IKEv2", info:"INFORMATIONAL (suppression des SA)", size:"100 B" } ],
   explain:"IPsec chiffre le trafic IP entre deux réseaux ou deux machines. IKE (ports 500 et 4500) négocie d’abord les algorithmes et les clés (IKE_SA_INIT), authentifie les deux côtés et crée les associations de sécurité (IKE_AUTH). Ensuite, ESP transporte les données chiffrées et authentifiées dans le tunnel. C’est le socle historique des VPN site-à-site d’entreprise." },
-{ id:"modbus", num:"39", title:"Modbus", layers:[7], cl:"Couche 7", port:"502",
+{ id:"modbus", num:"39", title:"Modbus", cat:"app", layers:[7], cl:"Couche 7", port:"502",
   spec:[["Couche OSI","7 — Application"],["Port par défaut","502"],["Transport","TCP"],["Domaine","Industriel (automates)"]],
   nodes:["Client (maître)","Automate"],
   steps:[
@@ -672,7 +672,7 @@ var PX_PROTOCOLS = [
     { time:"0.200s", src:"192.168.1.10", dst:"192.168.1.50", proto:"Modbus", info:"Fonction 03 : lire registre 9999 (invalide)", size:"68 B" },
     { time:"0.208s", src:"192.168.1.50", dst:"192.168.1.10", proto:"Modbus", info:"Exception 02 (adresse illégale)", size:"67 B" } ],
   explain:"Modbus est le langage historique des automates industriels : un client demande à un équipement de lire ou d’écrire des registres et des bobines, en précisant la fonction, l’adresse et la quantité. La réponse contient les valeurs demandées — ou un code d’exception si la demande est invalide. Sur TCP, il utilise le port 502. Protocole simple et sans authentification : il doit rester sur des réseaux industriels isolés." },
-{ id:"arp", num:"40", title:"ARP", layers:[2], cl:"Couche 2", port:"",
+{ id:"arp", num:"40", title:"ARP", cat:"core", layers:[2], cl:"Couche 2", port:"",
   spec:[["Couche OSI","2 — Liaison"],["RFC","RFC 826"]],
   nodes:["Ordinateur","Switch","PC B · Passerelle"],
   steps:[
@@ -684,7 +684,7 @@ var PX_PROTOCOLS = [
     { time:"0.002s", src:"PC B · Passerelle", dst:"Ordinateur", proto:"ARP", info:"192.168.1.1 is at … (adresse MAC)", size:"60 B" },
     { time:"0.003s", src:"Ordinateur", dst:"192.168.1.1", proto:"IP", info:"Paquet envoyé avec l’adresse MAC trouvée", size:"100 B" } ],
   explain:"Sur le réseau local, les trames circulent grâce aux adresses MAC, pas aux adresses IP. Pour joindre 192.168.1.1, l’ordinateur diffuse donc une requête ARP « Who has 192.168.1.1 ? » que toutes les machines du réseau reçoivent. Seule la machine qui possède cette adresse IP répond, en donnant son adresse MAC. L’ordinateur note alors le couple IP ↔ MAC dans son cache ARP, pour ne pas avoir à redemander à chaque envoi." },
-{ id:"switch", num:"41", title:"SWITCH", layers:[2], cl:"Couche 2", port:"",
+{ id:"switch", num:"41", title:"SWITCH", cat:"core", layers:[2], cl:"Couche 2", port:"",
   spec:[["Couche OSI","2 — Liaison"],["Base","Table d’adresses MAC"]],
   nodes:["PC A","Switch","PC C"],
   steps:[
@@ -696,7 +696,7 @@ var PX_PROTOCOLS = [
     { time:"0.001s", src:"Switch", dst:"Switch", proto:"Ethernet", info:"Consultation table MAC : PC C → Port 3", size:"—" },
     { time:"0.002s", src:"Switch", dst:"PC C", proto:"Ethernet", info:"Trame livrée sur le port 3", size:"100 B" } ],
   explain:"Le switch apprend en permanence : chaque fois qu’une trame arrive sur un port, il note l’adresse MAC source dans sa table MAC, en face de ce port. Quand une trame arrive pour PC C, il consulte sa table, voit que PC C se trouve sur le port 3, et envoie la trame uniquement sur ce port. Les autres machines ne voient donc pas passer un trafic qui ne les concerne pas. Si l’adresse MAC de destination est inconnue, le switch diffuse la trame sur tous ses ports, sauf celui d’arrivée." },
-{ id:"router", num:"42", title:"ROUTEUR", layers:[3], cl:"Couche 3", port:"",
+{ id:"router", num:"42", title:"ROUTEUR", cat:"core", layers:[3], cl:"Couche 3", port:"",
   spec:[["Couche OSI","3 — Réseau"],["RFC","RFC 791 (IPv4)"]],
   nodes:["10.0.1.0/24","Routeur","10.0.2.0/24"],
   steps:[
@@ -708,7 +708,7 @@ var PX_PROTOCOLS = [
     { time:"0.001s", src:"Routeur", dst:"Routeur", proto:"IP", info:"Table de routage : next hop Fa0/1", size:"—" },
     { time:"0.002s", src:"Routeur", dst:"10.0.2.0/24", proto:"IP", info:"Paquet transmis, TTL décrémenté", size:"99 B" } ],
   explain:"Le routeur relie des réseaux différents : il reçoit un paquet, lit son adresse IP de destination et consulte sa table de routage pour choisir la meilleure sortie. Ici, un paquet parti du réseau 10.0.1.0/24 et destiné à 10.0.2.5 repart par l’interface Fa0/1, le prochain saut (next hop) vers le réseau 10.0.2.0/24. À chaque traversée d’un routeur, le champ TTL du paquet est décrémenté pour éviter les boucles infinies. Contrairement au switch, le routeur travaille sur les adresses IP (couche 3), pas sur les adresses MAC." },
-{ id:"nat", num:"43", title:"NAT / PAT", layers:[3], cl:"Couche 3", port:"",
+{ id:"nat", num:"43", title:"NAT / PAT", cat:"core", layers:[3], cl:"Couche 3", port:"",
   spec:[["Couche OSI","3 — Réseau"],["RFC","RFC 2663"]],
   nodes:["Ordinateur","Routeur","Internet"],
   steps:[
@@ -722,7 +722,7 @@ var PX_PROTOCOLS = [
     { time:"0.002s", src:"Routeur", dst:"Internet", proto:"TCP", info:"203.0.113.10:4000 → Internet", size:"100 B" },
     { time:"0.010s", src:"Internet", dst:"Ordinateur", proto:"TCP", info:"Réponse → 203.0.113.10:4000 → 192.168.1.10:5000", size:"100 B" } ],
   explain:"Les adresses privées comme 192.168.1.10 ne circulent pas sur Internet : le routeur NAT les traduit en sa propre adresse publique, ici 203.0.113.10. Avec le PAT, il change aussi le port source (5000 devient 4000) et note cette association dans sa table NAT. Quand la réponse revient sur ce port, le routeur sait à quelle machine interne la renvoyer. C’est ce mécanisme qui permet à tout un foyer ou à toute une entreprise de partager une seule adresse IP publique." },
-{ id:"firewall", num:"44", title:"PARE-FEU", layers:[3,4], cl:"Couches 3–4", port:"",
+{ id:"firewall", num:"44", title:"PARE-FEU", cat:"sec", layers:[3,4], cl:"Couches 3–4", port:"",
   spec:[["Couches OSI","3–4 — Réseau / Transport"],["Décision","Première règle qui correspond"]],
   nodes:["Entrant","Pare-feu","Serveur"],
   steps:[
