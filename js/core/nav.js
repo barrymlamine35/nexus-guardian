@@ -13,6 +13,78 @@ function moveNavLamp(){
   if(!nr.width) return;
   lamp.style.transform="translateX("+(((br.left-nr.left)+br.width/2)-lamp.offsetWidth/2)+"px)";
 }
+/* ---- Contraste de la barre : la pilule est translucide, donc quand elle flotte
+   au-dessus d'un fond clair (ex. bouton cyan « Commencer »), les libellés
+   disparaissent. On regarde ce qu'il y a derrière la barre : fond clair ->
+   classe .nav-bright (libellés et icônes en noir), fond sombre -> classe
+   retirée (couleurs d'origine). Vérifié au changement de vue, au scroll, au
+   redimensionnement et au chargement. ---- */
+function navLuminance(r,g,b){
+  function lin(c){ c/=255; return c<=0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055,2.4); }
+  return 0.2126*lin(r)+0.7152*lin(g)+0.0722*lin(b);
+}
+function navParseColor(str){
+  if(!str) return null;
+  var m=/rgba?\(([^)]+)\)/.exec(str);
+  if(!m) return null;
+  var p=m[1].split(",").map(function(x){ return parseFloat(x); });
+  if(p.length<3 || isNaN(p[0])) return null;
+  if(p.length>3 && p[3]===0) return null; /* transparent */
+  return { r:p[0], g:p[1], b:p[2] };
+}
+function navBgUnder(el){
+  /* Couleur de fond effective : celle de l'élément, sinon celle du premier
+     ancêtre opaque ; un dégradé compte via sa première couleur. */
+  var n=el;
+  while(n){
+    var cs=null;
+    try{ cs=getComputedStyle(n); }catch(e){ cs=null; }
+    if(cs){
+      var c=navParseColor(cs.backgroundColor);
+      if(c) return c;
+      var g=/rgba?\([^)]+\)/.exec(cs.backgroundImage||"");
+      if(g){ c=navParseColor(g[0]); if(c) return c; }
+    }
+    n=n.parentElement||n.parentNode||n.parent||null;
+  }
+  return null;
+}
+function navIsUnderNav(el, nav){
+  var n=el;
+  while(n){ if(n===nav) return true; n=n.parentElement||n.parentNode||n.parent||null; }
+  return false;
+}
+function updateNavContrast(){
+  var nav=document.getElementById("bottomnav");
+  if(!nav) return;
+  if(document.body.classList.contains("gaming") || document.body.classList.contains("authing")){ nav.classList.remove("nav-bright"); return; }
+  if(typeof document.elementsFromPoint!=="function") return;
+  var nr=nav.getBoundingClientRect();
+  if(!nr.width) return;
+  var bright=false;
+  var xs=[];
+  var btns=nav.querySelectorAll("button");
+  if(btns.length){ btns.forEach(function(b){ var br=b.getBoundingClientRect(); xs.push(br.left+br.width/2); }); }
+  else { xs=[nr.left+nr.width*0.25, nr.left+nr.width*0.5, nr.left+nr.width*0.75]; }
+  var y=nr.top+nr.height/2;
+  for(var i=0;i<xs.length && !bright;i++){
+    var els=document.elementsFromPoint(xs[i], y);
+    for(var j=0;j<els.length;j++){
+      var el=els[j];
+      if(navIsUnderNav(el, nav)) continue;
+      var c=navBgUnder(el);
+      if(c && navLuminance(c.r,c.g,c.b)>0.4) bright=true;
+      break; /* premier élément hors barre à ce point */
+    }
+  }
+  nav.classList.toggle("nav-bright", bright);
+}
+var navContrastQueued=false;
+function queueNavContrast(){
+  if(navContrastQueued) return;
+  navContrastQueued=true;
+  requestAnimationFrame(function(){ navContrastQueued=false; updateNavContrast(); });
+}
 /* Onglet surligné pour chaque vue : les trois parcours de leçons (devops, soc,
    cloudlessons) surlignent l'onglet Parcours. Les vues sans onglet (menu, help,
    pack, jeux…) ne surlignent rien : moveNavLamp() ne trouve alors aucun
@@ -29,6 +101,7 @@ function show(view){
   var tab = NAV_TAB[view] || view;
   document.querySelectorAll("#bottomnav button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-nav")===tab); });
   moveNavLamp();
+  updateNavContrast();
   window.scrollTo(0,0);
   if(view==="hub") renderHub();
   if(view==="pack") renderPack();
@@ -54,6 +127,10 @@ document.querySelectorAll("#bottomnav button").forEach(function(b){
 })();
 window.addEventListener("resize", moveNavLamp);
 window.addEventListener("orientationchange", moveNavLamp);
+window.addEventListener("resize", queueNavContrast);
+window.addEventListener("orientationchange", queueNavContrast);
+window.addEventListener("scroll", queueNavContrast, {passive:true});
+updateNavContrast();
 /* ---- Lampe déplaçable au doigt : maintenir et glisser depuis n'importe quel point de la pilule ----
    Tap (doigt levé sans bouger) = clic normal sur l'onglet. Au-delà de ~8 px horizontaux, c'est un
    drag : la lampe suit le doigt, l'onglet sous la lampe s'active au passage, snap au relâchement,
