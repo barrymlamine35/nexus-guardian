@@ -18,9 +18,10 @@ function dojoMapSheet(idx){
   var d = dojoMapReg[idx]; if(!d) return;
   sheet('<h3>'+esc(d.name)+'</h3><p>'+esc(d.mc)+(d.beltTxt ? ' · '+esc(d.beltTxt) : '')+' · <b style="color:var(--txt)">À venir</b></p><p><b style="color:var(--txt)">Modules :</b> '+esc(d.mods)+'</p>'+(d.note ? '<p>'+esc(d.note)+'</p>' : '')+'<div class="sbtns"><button class="btn primary big" onclick="closeSheet()">Compris</button></div>');
 }
-function dojoPlayTile(id, name, meta, done, total, extra){
+function dojoPlayTile(id, name, meta, done, total, extra, rec){
   var pct = total ? Math.round(100*done/total) : 0, fin = total>0 && done>=total, prog = !fin && done>0;
   return '<button class="djtile'+(fin ? " done" : (prog ? " prog" : ""))+'" id="'+id+'"><span class="dj-name">'+esc(name)+'</span>'
+    + (rec ? '<span class="dj-rec">Recommandé</span>' : '')
     + '<span class="dj-meta">'+esc(meta)+'</span>'
     + '<span class="dj-meta">Ici : '+done+' / '+total+' leçons</span>'
     + (extra ? '<span class="dj-meta">'+esc(extra)+'</span>' : '')
