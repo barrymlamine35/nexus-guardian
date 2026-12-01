@@ -53,16 +53,16 @@ var ALERTS = [
     hint:"Un scan peut aussi venir de chez nous.", why:"Scanner officiel de l'équipe sécurité, créneau hebdomadaire connu." },
   { t:"Connexion impossible — deux pays", host:"Compte j.martin", time:"03:11", det:"Connexion depuis la France, puis 20 minutes plus tard depuis un autre pays. Le trajet est physiquement impossible.", ans:"esc", crit:false,
     hint:"20 minutes entre deux pays. Possible, ça ?", why:"Deux pays en 20 minutes : voyage impossible. À escalader pour vérifier auprès de l'utilisateur avant de conclure.",
-    jq:"Quelle information pourrait te faire changer d'avis ?", jopts:["L'utilisateur confirme être en voyage et passer par un VPN", "L'adresse IP source change entre les deux connexions", "L'alerte est arrivée pendant la nuit"], jok:0 },
+    jq:"Quelle information pourrait te faire changer d'avis ?", jopts:["L'utilisateur confirme être en voyage et passer par un VPN","L'adresse IP source change entre les deux connexions","L'alerte est arrivée pendant la nuit, quand personne dort"], jok:0 },
   { t:"Rafale d'échecs de connexion", host:"Compte j.martin", time:"03:12", det:"Événement 4625 répété 312 fois en 4 minutes. IP source : 203.0.113.45.", ans:"vp", crit:true,
     hint:"312 échecs en 4 minutes, ce n'est pas une faute de frappe.", why:"312 échecs 4625 en 4 minutes depuis la même IP : une force brute en cours.",
-    jq:"Quel indice justifie ton choix ?", jopts:["312 échecs 4625 en 4 minutes, depuis la même IP", "L'alerte est arrivée à 03:12, en pleine nuit", "Le compte appartient à un employé ancien"], jok:0 },
+    jq:"Quel indice justifie ton choix ?", jopts:["312 échecs 4625 en 4 minutes, depuis la même IP","L'alerte est arrivée à 03:12, en pleine nuit — personne ne travaille","Le compte appartient à un employé ancien, qui connaît bien le système"], jok:0 },
   { t:"Connexion réussie", host:"Compte j.martin", time:"03:12", det:"Événement 4624. IP source : 203.0.113.45 — la même que la rafale d'échecs. MFA non activée sur ce compte.", ans:"vp", crit:true,
     hint:"Compare l'IP avec celle de l'alerte précédente.", why:"Un 4624 juste après 312 échecs, depuis la même IP et sans MFA : la force brute a réussi.",
-    jq:"Quel indice justifie ton choix ?", jopts:["L'heure : 03:12, personne ne travaille", "Un 4624 depuis la même IP juste après la rafale d'échecs, sans MFA", "Le compte n'a pas de photo de profil"], jok:1 },
+    jq:"Quel indice justifie ton choix ?", jopts:["L'heure : 03:12, personne ne travaille à cette heure-ci, c'est sûr et certain","Un 4624 depuis la même IP juste après la rafale d'échecs, sans MFA","Le compte n'a pas de photo de profil, ce qui est bizarre"], jok:1 },
   { t:"Règle de transfert e-mail créée", host:"Compte j.martin", time:"03:14", det:"Nouvelle règle de boîte mail : tous les messages entrants sont copiés vers une adresse externe inconnue.", ans:"vp", crit:true,
     hint:"Deux minutes après la connexion réussie. Coïncidence ?", why:"Deux minutes après la compromission, une règle copie tous les e-mails vers l'extérieur : persistance et exfiltration.",
-    jq:"Quel indice justifie ton choix ?", jopts:["Le titre de l'alerte est très long", "La règle arrive deux minutes après la compromission", "La règle copie tous les e-mails vers une adresse externe inconnue"], jok:2 },
+    jq:"Quel indice justifie ton choix ?", jopts:["Le titre de l'alerte est très long, bien plus que les autres","La règle arrive deux minutes après la compromission, presque en même temps","La règle copie tous les e-mails vers une adresse externe inconnue"], jok:2 },
   { t:"PowerShell encodé", host:"PC du chef d'équipe", time:"03:40", det:"PowerShell lancé avec le paramètre -EncodedCommand, hors heures de bureau, sans tâche planifiée associée.", ans:"vp", crit:false,
     hint:"Du code encodé, à 03:40, sans raison planifiée…", why:"PowerShell encodé à 03:40, sans tâche planifiée : exécution suspecte, typique d'une attaque." }
 ];
@@ -79,16 +79,16 @@ var A2_ALERTS = [
     hint:"Un scan peut aussi venir de chez nous.", why:"Scanner officiel de l'équipe sécurité de l'université, créneau hebdomadaire connu." },
   { t:"Connexion impossible — deux pays", host:"Compte k.sow", time:"03:05", det:"Connexion depuis la France, puis 20 minutes plus tard depuis un autre pays. Le trajet est physiquement impossible.", ans:"esc", crit:false,
     hint:"20 minutes entre deux pays. Possible, ça ?", why:"Deux pays en 20 minutes : voyage impossible. À escalader pour vérifier auprès de l'utilisatrice avant de conclure.",
-    jq:"Quelle information pourrait te faire changer d'avis ?", jopts:["L'utilisatrice confirme être en déplacement et passer par un VPN", "L'adresse IP source change entre les deux connexions", "L'alerte est arrivée pendant la nuit"], jok:0 },
+    jq:"Quelle information pourrait te faire changer d'avis ?", jopts:["L'utilisatrice confirme être en déplacement et passer par un VPN","L'adresse IP source change entre les deux connexions","L'alerte est arrivée pendant la nuit, quand personne dort"], jok:0 },
   { t:"Rafale d'échecs de connexion", host:"Compte k.sow", time:"03:12", det:"Événement 4625 répété 287 fois en 4 minutes. IP source : 198.51.100.77.", ans:"vp", crit:true,
     hint:"287 échecs en 4 minutes, ce n'est pas une faute de frappe.", why:"287 échecs 4625 en 4 minutes depuis la même IP : une force brute en cours.",
-    jq:"Quel indice justifie ton choix ?", jopts:["287 échecs 4625 en 4 minutes, depuis la même IP", "L'alerte est arrivée à 03:12, en pleine nuit", "Le compte appartient à une doctorante"], jok:0 },
+    jq:"Quel indice justifie ton choix ?", jopts:["287 échecs 4625 en 4 minutes, depuis la même IP","L'alerte est arrivée à 03:12, en pleine nuit — personne ne travaille","Le compte appartient à une doctorante, qui travaille souvent la nuit"], jok:0 },
   { t:"Connexion réussie", host:"Compte k.sow", time:"03:12", det:"Événement 4624. IP source : 198.51.100.77 — la même que la rafale d'échecs. MFA non activée sur ce compte.", ans:"vp", crit:true,
     hint:"Compare l'IP avec celle de l'alerte précédente.", why:"Un 4624 juste après 287 échecs, depuis la même IP et sans MFA : la force brute a réussi.",
-    jq:"Quel indice justifie ton choix ?", jopts:["L'heure : 03:12, personne ne travaille", "Un 4624 depuis la même IP juste après la rafale d'échecs, sans MFA", "Le compte n'a pas de photo de profil"], jok:1 },
+    jq:"Quel indice justifie ton choix ?", jopts:["L'heure : 03:12, personne ne travaille à cette heure-ci, c'est sûr et certain","Un 4624 depuis la même IP juste après la rafale d'échecs, sans MFA","Le compte n'a pas de photo de profil, ce qui est bizarre"], jok:1 },
   { t:"Copie massive vers un stockage externe", host:"Compte k.sow", time:"03:14", det:"12 Go de données de recherche copiés vers un stockage cloud externe inconnu, deux minutes après la connexion réussie.", ans:"vp", crit:true,
     hint:"Deux minutes après la connexion réussie. Coïncidence ?", why:"Deux minutes après la compromission, 12 Go de données de recherche partent vers un stockage externe inconnu : l'exfiltration.",
-    jq:"Quel indice justifie ton choix ?", jopts:["Le volume copié est important", "La copie part deux minutes après la compromission", "12 Go de données de recherche copiés vers un stockage externe inconnu"], jok:2 },
+    jq:"Quel indice justifie ton choix ?", jopts:["Le volume copié est important : 12 Go, ce n'est pas rien","La copie part deux minutes après la compromission, presque en même temps","12 Go de données de recherche copiés vers un stockage externe inconnu"], jok:2 },
   { t:"PowerShell encodé", host:"Poste de la doctorante", time:"03:47", det:"PowerShell lancé avec le paramètre -EncodedCommand par le programme d'installation de la mise à jour CampusSoft, hors heures de bureau, sans tâche planifiée associée.", ans:"vp", crit:false,
     hint:"Un installateur qui lance du code encodé, à 03:47…", why:"Un installateur qui lance PowerShell avec du code encodé, à 03:47 : la fausse mise à jour CampusSoft n'était pas une mise à jour." }
 ];
@@ -107,16 +107,16 @@ var A3_ALERTS = [
     hint:"Un scan peut aussi venir de chez nous.", why:"Scanner officiel de l'équipe sécurité des transports, créneau hebdomadaire connu." },
   { t:"Connexion impossible — deux pays", host:"Compte t.leroy", time:"02:02", det:"Connexion depuis la France, puis 20 minutes plus tard depuis un autre pays. Le trajet est physiquement impossible.", ans:"esc", crit:false,
     hint:"20 minutes entre deux pays. Possible, ça ?", why:"Deux pays en 20 minutes : voyage impossible. À escalader pour vérifier auprès de l'utilisateur avant de conclure.",
-    jq:"Quelle information pourrait te faire changer d'avis ?", jopts:["L'utilisateur confirme être en déplacement et passer par un VPN", "L'adresse IP source change entre les deux connexions", "L'alerte est arrivée pendant la nuit"], jok:0 },
+    jq:"Quelle information pourrait te faire changer d'avis ?", jopts:["L'utilisateur confirme être en déplacement et passer par un VPN","L'adresse IP source change entre les deux connexions","L'alerte est arrivée pendant la nuit, quand personne dort"], jok:0 },
   { t:"Connexions répétées hors horaires", host:"Compte t.leroy", time:"02:14", det:"Événement 4624 répété 38 fois en 5 minutes. IP source : 192.0.2.44. Le compte appartient à un technicien de maintenance, en dehors de ses horaires de travail.", ans:"vp", crit:true,
     hint:"38 connexions réussies en 5 minutes, à 02:14. Personne ne travaille comme ça.", why:"38 connexions 4624 en 5 minutes depuis la même IP, hors horaires : ce n'est pas du travail, c'est un compte utilisé à distance.",
-    jq:"Quel indice justifie ton choix ?", jopts:["38 connexions 4624 en 5 minutes, depuis la même IP, hors horaires", "L'alerte est arrivée à 02:14, en pleine nuit", "Le compte appartient à un technicien de maintenance"], jok:0 },
+    jq:"Quel indice justifie ton choix ?", jopts:["38 connexions 4624 en 5 minutes, depuis la même IP, hors horaires","L'alerte est arrivée à 02:14, en pleine nuit — personne ne travaille","Le compte appartient à un technicien de maintenance, qui connaît les postes"], jok:0 },
   { t:"Connexion réussie depuis une adresse inconnue", host:"Compte t.leroy", time:"02:14", det:"Événement 4624. IP source : 192.0.2.44 — la même que les connexions répétées. MFA non activée sur ce compte.", ans:"vp", crit:true,
     hint:"Compare l'IP avec celle de l'alerte précédente.", why:"Un 4624 depuis la même IP juste après les connexions répétées, sans MFA : le compte est utilisé depuis l'extérieur.",
-    jq:"Quel indice justifie ton choix ?", jopts:["L'heure : 02:14, personne ne travaille", "Un 4624 depuis la même IP juste après les connexions répétées, sans MFA", "Le compte n'a pas de photo de profil"], jok:1 },
+    jq:"Quel indice justifie ton choix ?", jopts:["L'heure : 02:14, personne ne travaille à cette heure-ci, c'est sûr et certain","Un 4624 depuis la même IP juste après les connexions répétées, sans MFA","Le compte n'a pas de photo de profil, ce qui est bizarre"], jok:1 },
   { t:"Transferts réguliers vers un stockage externe", host:"Compte t.leroy", time:"02:16", det:"400 Mo de données d'abonnés copiés vers un stockage cloud externe inconnu, deux minutes après la connexion réussie. Troisième nuit de suite avec le même volume, à la même heure.", ans:"vp", crit:true,
     hint:"Deux minutes après la connexion réussie — et le même volume, trois nuits de suite. Coïncidence ?", why:"Deux minutes après la connexion, 400 Mo de données d'abonnés partent vers un stockage externe inconnu, troisième nuit de suite : l'exfiltration lente.",
-    jq:"Quel indice justifie ton choix ?", jopts:["Le volume copié est important", "La copie part deux minutes après la connexion", "400 Mo de données d'abonnés copiés vers un stockage externe inconnu, troisième nuit de suite"], jok:2 },
+    jq:"Quel indice justifie ton choix ?", jopts:["Le volume copié est important : 400 Mo, ce n'est pas rien","La copie part deux minutes après la connexion, presque en même temps","400 Mo de données d'abonnés copiés vers un stockage externe inconnu, troisième nuit de suite"], jok:2 },
   { t:"Tâche planifiée « MajBillet »", host:"Poste de maintenance", time:"03:52", det:"Tâche créée à 03:52, qui relance un script au démarrage du poste. Auteur : compte t.leroy. Aucune demande de maintenance ne correspond à cette tâche.", ans:"vp", crit:false,
     hint:"Une tâche qui survit au redémarrage, créée à 03:52…", why:"Une tâche planifiée créée à 03:52, sans demande de maintenance derrière : la persistance. C'est elle qui rouvre la porte à chaque démarrage." }
 ];
@@ -154,12 +154,7 @@ var FORENSICS_TIMELINE = [
 var FORENSICS_TIMELINE_WHY = "03:00, la sauvegarde — du bruit normal, avant tout le reste. 03:12, deux événements à la même minute : d'abord la rafale, puis la réussite — l'ordre se lit dans la cause, pas seulement dans l'heure. 03:14, la règle de transfert : deux minutes après la compromission, l'attaque s'installe. 03:40, PowerShell : presque une demi-heure plus tard, l'attaquant passe à l'exécution. Une frise, c'est ça : pas une liste d'heures, une histoire qui tient.";
 var FORENSICS_QCM = {
   q:"Le poste est encore allumé quand tu arrives sur place. Par quoi tu commences ?",
-  opts:[
-    "La mémoire vive et les processus en cours, puis l'image du disque — vérifiée par son empreinte.",
-    "Le disque dur : c'est là qu'il y a le plus de preuves.",
-    "Éteindre le poste proprement pour figer la scène.",
-    "L'historique du navigateur et les derniers fichiers ouverts."
-  ],
+  opts:["La mémoire vive et les processus en cours, puis l'image du disque — vérifiée par son empreinte.","Le disque dur d'abord : c'est là que dorment le plus de preuves.","Éteindre le poste proprement pour figer la scène, avant de toucher à quoi que ce soit.","L'historique du navigateur et les derniers fichiers ouverts, pour voir ce que l'utilisateur faisait."],
   ok:0,
   why:"Ordre de volatilité : la mémoire vive et les processus en cours disparaissent au premier redémarrage — le disque, lui, attend. Et l'image du disque se vérifie par son empreinte avant toute analyse, derrière un bloqueur en écriture : on ne travaille jamais sur l'original, sinon la preuve ne vaut plus rien."
 };
@@ -200,12 +195,7 @@ var A3_FORENSICS_TIMELINE = [
 var A3_FORENSICS_TIMELINE_WHY = "01:00, la sauvegarde — du bruit normal, avant tout le reste. 02:14, deux événements à la même minute : d'abord les connexions répétées, puis la réussite — l'ordre se lit dans la cause, pas seulement dans l'heure. 02:16, les transferts : deux minutes après la connexion, les données sortent. 03:52, la tâche « MajBillet » : presque deux heures plus tard, l'accès s'installe pour durer. Une frise, c'est ça : pas une liste d'heures, une histoire qui tient — et ici, elle tient sur trois semaines, pas une nuit.";
 var A3_FORENSICS_QCM = {
   q:"Le poste de maintenance est encore allumé quand tu arrives sur place. Par quoi tu commences ?",
-  opts:[
-    "La mémoire vive et les processus en cours, puis l'image du disque — vérifiée par son empreinte.",
-    "Le disque dur : c'est là qu'il y a le plus de preuves.",
-    "Éteindre le poste proprement pour figer la scène.",
-    "L'historique du navigateur et les derniers fichiers ouverts."
-  ],
+  opts:["La mémoire vive et les processus en cours, puis l'image du disque — vérifiée par son empreinte.","Le disque dur d'abord : c'est là que dorment le plus de preuves.","Éteindre le poste proprement pour figer la scène, avant de toucher à quoi que ce soit.","L'historique du navigateur et les derniers fichiers ouverts, pour voir ce que l'utilisateur faisait."],
   ok:0,
   why:"Ordre de volatilité : la mémoire vive et les processus en cours disparaissent au premier redémarrage — le disque, lui, attend. Et l'image du disque se vérifie par son empreinte avant toute analyse, derrière un bloqueur en écriture : on ne travaille jamais sur l'original, sinon la preuve ne vaut plus rien. Avec un initié, c'est doublement vrai : la preuve doit tenir devant la direction, pas seulement devant la console."
 };
@@ -230,10 +220,10 @@ var BANQUE_ITEMS = [
 ];
 var BANQUE_DECISIONS = [
   { q:"Le virement de 48 000 € part à 8 h. Le RIB n'a pas été vérifié. Tu fais quoi ?",
-    opts:["Bloquer le virement et appeler Nadia Perrin sur son numéro connu","Laisser partir le virement et vérifier après","Remettre l'ancien RIB et laisser partir"], ok:0,
+    opts:["Bloquer le virement et appeler Nadia Perrin sur son numéro connu","Laisser partir le virement et vérifier après, avec la banque, ensemble","Remettre l'ancien RIB et laisser partir le virement"], ok:0,
     why:"On bloque, puis on vérifie par un canal indépendant — rappeler sur le numéro déjà connu, jamais celui du message suspect. Un virement parti sur un faux RIB ne revient presque jamais." },
   { q:"Un employé signale un virement suspect vers un compte mule. Que fait l'équipe ?",
-    opts:["Escalader à l'équipe fraude et faire geler le compte","Attendre le prochain relevé pour voir","Prévenir le bénéficiaire du virement"], ok:0,
+    opts:["Escalader à l'équipe fraude et faire geler le compte","Attendre le prochain relevé pour voir si l'argent bouge","Prévenir le bénéficiaire du virement, pour qu'il s'explique"], ok:0,
     why:"On escalade et on gèle : chaque heure compte, l'argent bouge vite entre comptes mules. Prévenir le bénéficiaire, c'est prévenir le fraudeur." },
   { q:"La direction propose de « régler ça en interne, sans prévenir la banque ». Tu réponds quoi ?",
     opts:["Prévenir la banque et déposer plainte","Accepter, pour éviter le scandale","Ne rien dire et surveiller en silence"], ok:0,
@@ -261,10 +251,10 @@ var A3_BANQUE_ITEMS = [
 ];
 var A3_BANQUE_DECISIONS = [
   { q:"Le virement de 12 000 € part à 8 h. Aucun contrat ne le justifie. Tu fais quoi ?",
-    opts:["Bloquer le virement et appeler le responsable maintenance sur son numéro connu","Laisser partir le virement et vérifier après","Remettre l'ancien RIB et laisser partir"], ok:0,
+    opts:["Bloquer le virement et appeler le responsable maintenance sur son numéro connu","Laisser partir le virement et vérifier après, avec la banque, ensemble","Remettre l'ancien RIB et laisser partir le virement"], ok:0,
     why:"On bloque, puis on vérifie par un canal indépendant — rappeler sur le numéro déjà connu, jamais celui du message suspect. Un virement parti vers un compte personnel ne revient presque jamais." },
   { q:"Un employé signale un virement suspect vers un compte mule. Que fait l'équipe ?",
-    opts:["Escalader à l'équipe fraude et faire geler le compte","Attendre le prochain relevé pour voir","Prévenir le bénéficiaire du virement"], ok:0,
+    opts:["Escalader à l'équipe fraude et faire geler le compte","Attendre le prochain relevé pour voir si l'argent bouge","Prévenir le bénéficiaire du virement, pour qu'il s'explique"], ok:0,
     why:"On escalade et on gèle : chaque heure compte, l'argent bouge vite entre comptes mules. Prévenir le bénéficiaire, c'est prévenir le fraudeur." },
   { q:"La direction propose de « régler ça en interne, sans prévenir la banque ». Tu réponds quoi ?",
     opts:["Prévenir la banque et déposer plainte","Accepter, pour éviter le scandale","Ne rien dire et surveiller en silence"], ok:0,
@@ -300,12 +290,7 @@ var ROUGE_KILLCHAIN = [
 var ROUGE_KILLCHAIN_WHY = "Une attaque, c'est une chaîne : chaque étape prépare la suivante. La reconnaissance repère la cible, le document piégé ouvre la porte, la persistance la garde ouverte, le beacon reçoit les ordres, et l'exfiltration sort ce qui a de la valeur. Couper un seul maillon, c'est ralentir l'attaque — mais la casser, c'est supprimer la chaîne entière : comptes, sessions, règles, tâches planifiées.";
 var ROUGE_QCM = {
   q:"Premier geste pour couper ÉCLIPSE, maintenant que tu as la chaîne complète ?",
-  opts:[
-    "Bloquer le domaine de commande et isoler les postes qui le contactent",
-    "Éteindre tous les serveurs de la ville",
-    "Changer tous les mots de passe de l'entreprise",
-    "Attendre la prochaine connexion pour observer"
-  ],
+  opts:["Bloquer le domaine de commande et isoler les postes qui le contactent","Éteindre tous les serveurs de la ville, pour couper l'attaque","Changer tous les mots de passe de l'entreprise, partout, d'un coup","Attendre la prochaine connexion pour observer ce que fait l'attaquant"],
   ok:0,
   why:"On coupe le canal de commande et on isole les postes compromis : sans ordres, l'attaque s'arrête. Éteindre tout le monde arrête le travail sans supprimer la persistance — et changer les mots de passe ne ferme pas un beacon déjà installé."
 };
@@ -341,12 +326,7 @@ var A4_ROUGE_KILLCHAIN = [
 var A4_ROUGE_KILLCHAIN_WHY = "Une attaque, c'est une chaîne : chaque étape prépare la suivante. La reconnaissance repère la cible, le document piégé ouvre la porte, la persistance la garde ouverte, le beacon reçoit les ordres, et le chiffrement frappe quand les données sont déjà parties. Couper un seul maillon, c'est ralentir l'attaque — mais la casser, c'est supprimer la chaîne entière : comptes, sessions, règles, tâches planifiées. Et cette fois, la chaîne se termine par une demande de rançon : c'est la double extorsion — on chiffre, et on menace de publier.";
 var A4_ROUGE_QCM = {
   q:"Premier geste pour couper ÉCLIPSE, maintenant que tu as la chaîne complète ?",
-  opts:[
-    "Bloquer le domaine de commande et isoler les postes qui le contactent",
-    "Éteindre tous les serveurs de l'aéroport",
-    "Changer tous les mots de passe de l'aéroport",
-    "Attendre la prochaine connexion pour observer"
-  ],
+  opts:["Bloquer le domaine de commande et isoler les postes qui le contactent","Éteindre tous les serveurs de l'aéroport, pour couper l'attaque à la racine","Changer tous les mots de passe de l'aéroport, partout, d'un coup","Attendre la prochaine connexion pour observer ce que fait l'attaquant"],
   ok:0,
   why:"On coupe le canal de commande et on isole les postes compromis : sans ordres, l'attaque s'arrête. Éteindre tout l'aéroport arrête les vols sans supprimer la persistance — et changer les mots de passe ne ferme pas un beacon déjà installé. À 03:00, avec des vols à 06:00, on ne coupe pas ce qui fait partir les avions : on coupe ce qui pilote l'attaque."
 };
@@ -354,43 +334,38 @@ var A4_ROUGE_QCM = {
 var DEV_ITEMS = [
   { t:"Recherche de client", src:"portail-interne/recherche.js", code:"requête = \"SELECT * FROM clients WHERE id = \" + id_utilisateur", det:"La recherche de client du portail interne : l'identifiant tapé par l'utilisateur est collé tel quel dans la requête.", opts:["Injection SQL","Secret en dur","Aucune vulnérabilité"], ok:0,
     hint:"L'identifiant est collé dans la requête. Et si on tape autre chose qu'un chiffre ?", why:"L'entrée de l'utilisateur est collée telle quelle dans la requête SQL : un attaquant peut y glisser sa propre requête et lire — ou modifier — la base." },
-  { t:"Page de bienvenue", src:"portail-interne/accueil.js", code:"page.innerHTML = \"Bonjour \" + nom_entrant", det:"La page d'accueil du portail affiche le nom tapé par le visiteur, sans aucun traitement.", opts:["Cross-site scripting (XSS)","Traversée de chemin","Aucune vulnérabilité"], ok:0,
+  { t:"Page de bienvenue", src:"portail-interne/accueil.js", code:"page.innerHTML = \"Bonjour \" + nom_entrant", det:"La page d'accueil du portail affiche le nom tapé par le visiteur, sans aucun traitement.", opts:["Cross-site scripting (XSS)","Traversée de chemin","Aucune vulnérabilité, vraiment"], ok:0,
     hint:"Le nom est affiché tel quel dans la page. Et si le nom contient du code ?", why:"Le nom entrant est injecté dans la page sans encodage : un attaquant peut y glisser du script, qui s'exécutera dans le navigateur des autres visiteurs." },
-  { t:"Connexion à l'API", src:"portail-interne/api.js", code:"mot_de_passe_api = \"Atlas2026!\"", det:"Le mot de passe de l'API de facturation, écrit directement dans le code source du portail.", opts:["Secret en dur","Injection SQL","Aucune vulnérabilité"], ok:0,
+  { t:"Connexion à l'API", src:"portail-interne/api.js", code:"mot_de_passe_api = \"Atlas2026!\"", det:"Le mot de passe de l'API de facturation, écrit directement dans le code source du portail.", opts:["Secret en dur","Injection SQL possible","Aucune vulnérabilité ici"], ok:0,
     hint:"Un mot de passe dans le code, ça voyage où, le code ?", why:"Un secret écrit en dur dans le code part avec lui : dépôt, sauvegardes, copies. Il appartient à un coffre à secrets ou à une variable d'environnement, jamais au code." },
-  { t:"Chargement d'un fichier partagé", src:"portail-interne/partage.js", code:"données = désérialiser(données_reçues)", det:"Le serveur exécute des données reçues telles quelles, sans vérifier d'où elles viennent.", opts:["Désérialisation non sécurisée","Cross-site scripting (XSS)","Aucune vulnérabilité"], ok:0,
+  { t:"Chargement d'un fichier partagé", src:"portail-interne/partage.js", code:"données = désérialiser(données_reçues)", det:"Le serveur exécute des données reçues telles quelles, sans vérifier d'où elles viennent.", opts:["Désérialisation non sécurisée","Cross-site scripting (XSS)","Aucune vulnérabilité, vraiment"], ok:0,
     hint:"Des données reçues, exécutées telles quelles…", why:"Désérialiser des données non vérifiées, c'est exécuter ce que l'expéditeur a décidé : un attaquant peut y cacher des instructions." },
-  { t:"Mot de passe stocké", src:"portail-interne/comptes.js", code:"mot_de_passe = hacher(mot_de_passe, sel_aléatoire)", det:"Les mots de passe des utilisateurs sont hashés avec un sel aléatoire avant d'être stockés.", opts:["Injection SQL","Secret en dur","Aucune vulnérabilité"], ok:2,
+  { t:"Mot de passe stocké", src:"portail-interne/comptes.js", code:"mot_de_passe = hacher(mot_de_passe, sel_aléatoire)", det:"Les mots de passe des utilisateurs sont hashés avec un sel aléatoire avant d'être stockés.", opts:["Injection SQL possible","Secret en dur","Aucune vulnérabilité"], ok:2,
     hint:"Hashé, salé… qu'est-ce qu'il manque ?", why:"Rien ne manque : hachage avec sel aléatoire, c'est la bonne pratique. Même si la base fuit, les mots de passe ne sont pas lisibles." },
-  { t:"Recherche sécurisée", src:"portail-interne/recherche.js", code:"requête = préparer(\"SELECT * FROM clients WHERE id = ?\", id_utilisateur)", det:"La même recherche de client, avec une requête préparée : l'identifiant ne touche plus jamais la requête.", opts:["Injection SQL","Traversée de chemin","Aucune vulnérabilité"], ok:2,
+  { t:"Recherche sécurisée", src:"portail-interne/recherche.js", code:"requête = préparer(\"SELECT * FROM clients WHERE id = ?\", id_utilisateur)", det:"La même recherche de client, avec une requête préparée : l'identifiant ne touche plus jamais la requête.", opts:["Injection SQL possible","Traversée de chemin","Aucune vulnérabilité"], ok:2,
     hint:"L'identifiant est un paramètre, pas un morceau de requête.", why:"Requête préparée : l'identifiant est passé comme un paramètre, jamais collé dans la requête. L'injection n'a plus où s'accrocher." },
-  { t:"Téléchargement de fichier", src:"portail-interne/fichiers.js", code:"fichier = ouvrir(\"/données/\" + nom_fichier)", det:"Le portail sert un fichier dont le nom vient de l'utilisateur, sans aucun contrôle.", opts:["Traversée de chemin","Injection SQL","Aucune vulnérabilité"], ok:0,
+  { t:"Téléchargement de fichier", src:"portail-interne/fichiers.js", code:"fichier = ouvrir(\"/données/\" + nom_fichier)", det:"Le portail sert un fichier dont le nom vient de l'utilisateur, sans aucun contrôle.", opts:["Traversée de chemin","Injection SQL possible","Aucune vulnérabilité ici"], ok:0,
     hint:"Le nom du fichier vient de l'utilisateur. Et si le nom contient « .. » ?", why:"Sans contrôle, le nom de fichier peut remonter dans l'arborescence (« .. ») et ouvrir des fichiers hors du dossier prévu. Il faut une liste blanche de fichiers autorisés." },
-  { t:"Journal des connexions", src:"portail-interne/journaux.js", code:"journal(\"Connexion de \" + utilisateur + \" / \" + mot_de_passe)", det:"Les journaux du portail enregistrent le nom d'utilisateur… et le mot de passe en clair.", opts:["Exposition d'informations sensibles","Désérialisation non sécurisée","Aucune vulnérabilité"], ok:0,
+  { t:"Journal des connexions", src:"portail-interne/journaux.js", code:"journal(\"Connexion de \" + utilisateur + \" / \" + mot_de_passe)", det:"Les journaux du portail enregistrent le nom d'utilisateur… et le mot de passe en clair.", opts:["Exposition d'informations sensibles","Désérialisation non sécurisée","Aucune vulnérabilité, vraiment"], ok:0,
     hint:"Un mot de passe dans les journaux, ça se lit par qui ?", why:"Les journaux se relisent, se copient, se sauvegardent : un mot de passe en clair dans un journal, c'est un mot de passe qui circule." }
 ];
 var DEV_FIXES = [
   { q:"Correctif pour la recherche de client (injection SQL) ?",
-    opts:["Requêtes paramétrées, l'identifiant devient un paramètre","Échapper les guillemets à la main, partout","Interdire les chiffres dans la recherche"], ok:0,
+    opts:["Requêtes paramétrées, l'identifiant devient un paramètre","Échapper les guillemets à la main, partout","Interdire les chiffres dans la recherche, pour de bon"], ok:0,
     why:"La requête paramétrée sépare le code des données : l'entrée de l'utilisateur ne peut plus devenir du SQL. Échapper à la main, c'est oublier un cas sur deux." },
   { q:"Correctif pour la page de bienvenue (XSS) ?",
-    opts:["Encoder la sortie avant de l'afficher dans la page","Désactiver JavaScript pour tout le monde","Afficher le nom en image au lieu de texte"], ok:0,
+    opts:["Encoder la sortie avant de l'afficher dans la page","Désactiver JavaScript pour tout le monde, sur tout le portail","Afficher le nom en image au lieu de texte, partout"], ok:0,
     why:"Encoder la sortie neutralise le code injecté : il s'affiche comme du texte, il ne s'exécute plus." },
   { q:"Correctif pour le mot de passe API en dur ?",
-    opts:["Le mettre dans un coffre à secrets, lu au démarrage","Le mettre dans un autre fichier du dépôt","Le remplacer par un mot de passe plus long"], ok:0,
+    opts:["Le mettre dans un coffre à secrets, lu au démarrage","Le mettre dans un autre fichier du dépôt, séparé du code","Le remplacer par un mot de passe plus long, et plus compliqué"], ok:0,
     why:"Un secret appartient à un coffre à secrets ou à une variable d'environnement, jamais au code : le code voyage, le coffre reste fermé." },
   { q:"Correctif pour le téléchargement de fichier (traversée de chemin) ?",
-    opts:["Liste blanche : seuls les fichiers autorisés peuvent être servis","Vérifier seulement l'extension du fichier","Interdire les dossiers dans les noms"], ok:0,
+    opts:["Liste blanche : seuls les fichiers autorisés peuvent être servis","Vérifier seulement l'extension du fichier, avant de le servir","Interdire les dossiers dans les noms de fichiers, pour de bon, vraiment"], ok:0,
     why:"Une liste blanche de fichiers autorisés ferme la porte : on ne sert que ce qui est prévu. Vérifier l'extension ne bloque pas les « .. »." }
 ];
 var DEV_QCM = {
   q:"Le portail est corrigé. Quelle règle protège le mieux, sur la durée ?",
-  opts:[
-    "Plusieurs couches de défense : validation, requêtes paramétrées, moindre privilège",
-    "Un seul pare-feu très fort devant tout",
-    "Faire confiance au code interne, il est relu",
-    "Ne plus rien journaliser, pour ne rien exposer"
-  ],
+  opts:["Plusieurs couches de défense : validation, requêtes paramétrées, moindre privilège","Un seul pare-feu très fort devant tout, et rien d'autre derrière","Faire confiance au code interne : il est relu par l'équipe, ça suffit largement","Ne plus rien journaliser, pour ne rien exposer du tout"],
   ok:0,
   why:"Défense en profondeur : plusieurs couches, pour qu'une faille seule ne suffise pas. Un seul mur, aussi fort soit-il, tombe d'un coup — et le code interne a des bugs, comme tout code."
 };
@@ -398,43 +373,38 @@ var DEV_QCM = {
 var A5_DEV_ITEMS = [
   { t:"Recherche de citoyen", src:"citesoft/recherche.js", code:"requête = \"SELECT * FROM citoyens WHERE id = \" + id_utilisateur", det:"La recherche de citoyen du portail municipal : l'identifiant tapé par l'utilisateur est collé tel quel dans la requête.", opts:["Injection SQL","Secret en dur","Aucune vulnérabilité"], ok:0,
     hint:"L'identifiant est collé dans la requête. Et si on tape autre chose qu'un chiffre ?", why:"L'entrée de l'utilisateur est collée telle quelle dans la requête SQL : un attaquant peut y glisser sa propre requête et lire — ou modifier — la base d'état civil." },
-  { t:"Page d'accueil du portail citoyen", src:"citesoft/accueil.js", code:"page.innerHTML = \"Bonjour \" + nom_entrant", det:"La page d'accueil du portail affiche le nom tapé par le visiteur, sans aucun traitement.", opts:["Cross-site scripting (XSS)","Traversée de chemin","Aucune vulnérabilité"], ok:0,
+  { t:"Page d'accueil du portail citoyen", src:"citesoft/accueil.js", code:"page.innerHTML = \"Bonjour \" + nom_entrant", det:"La page d'accueil du portail affiche le nom tapé par le visiteur, sans aucun traitement.", opts:["Cross-site scripting (XSS)","Traversée de chemin","Aucune vulnérabilité, vraiment"], ok:0,
     hint:"Le nom est affiché tel quel dans la page. Et si le nom contient du code ?", why:"Le nom entrant est injecté dans la page sans encodage : un attaquant peut y glisser du script, qui s'exécutera dans le navigateur des habitants." },
-  { t:"Connexion à l'API d'état civil", src:"citesoft/api.js", code:"mot_de_passe_api = \"CiteSoft2026!\"", det:"Le mot de passe de l'API d'état civil, écrit directement dans le code source du logiciel municipal.", opts:["Secret en dur","Injection SQL","Aucune vulnérabilité"], ok:0,
+  { t:"Connexion à l'API d'état civil", src:"citesoft/api.js", code:"mot_de_passe_api = \"CiteSoft2026!\"", det:"Le mot de passe de l'API d'état civil, écrit directement dans le code source du logiciel municipal.", opts:["Secret en dur","Injection SQL possible","Aucune vulnérabilité ici"], ok:0,
     hint:"Un mot de passe dans le code, ça voyage où, le code ?", why:"Un secret écrit en dur dans le code part avec lui : dépôt, sauvegardes, copies — et ici, copies vers toutes les villes clientes. Il appartient à un coffre à secrets ou à une variable d'environnement, jamais au code." },
-  { t:"Chargement d'un dossier partagé", src:"citesoft/partage.js", code:"données = désérialiser(données_reçues)", det:"Le serveur exécute des données reçues telles quelles, sans vérifier d'où elles viennent.", opts:["Désérialisation non sécurisée","Cross-site scripting (XSS)","Aucune vulnérabilité"], ok:0,
+  { t:"Chargement d'un dossier partagé", src:"citesoft/partage.js", code:"données = désérialiser(données_reçues)", det:"Le serveur exécute des données reçues telles quelles, sans vérifier d'où elles viennent.", opts:["Désérialisation non sécurisée","Cross-site scripting (XSS)","Aucune vulnérabilité, vraiment"], ok:0,
     hint:"Des données reçues, exécutées telles quelles…", why:"Désérialiser des données non vérifiées, c'est exécuter ce que l'expéditeur a décidé : un attaquant peut y cacher des instructions. C'est comme ça qu'un accès dormant se réveille." },
-  { t:"Mot de passe stocké", src:"citesoft/comptes.js", code:"mot_de_passe = hacher(mot_de_passe, sel_aléatoire)", det:"Les mots de passe des agents municipaux sont hashés avec un sel aléatoire avant d'être stockés.", opts:["Injection SQL","Secret en dur","Aucune vulnérabilité"], ok:2,
+  { t:"Mot de passe stocké", src:"citesoft/comptes.js", code:"mot_de_passe = hacher(mot_de_passe, sel_aléatoire)", det:"Les mots de passe des agents municipaux sont hashés avec un sel aléatoire avant d'être stockés.", opts:["Injection SQL possible","Secret en dur","Aucune vulnérabilité"], ok:2,
     hint:"Hashé, salé… qu'est-ce qu'il manque ?", why:"Rien ne manque : hachage avec sel aléatoire, c'est la bonne pratique. Même si la base fuit, les mots de passe ne sont pas lisibles." },
-  { t:"Recherche sécurisée", src:"citesoft/recherche.js", code:"requête = préparer(\"SELECT * FROM citoyens WHERE id = ?\", id_utilisateur)", det:"La même recherche de citoyen, avec une requête préparée : l'identifiant ne touche plus jamais la requête.", opts:["Injection SQL","Traversée de chemin","Aucune vulnérabilité"], ok:2,
+  { t:"Recherche sécurisée", src:"citesoft/recherche.js", code:"requête = préparer(\"SELECT * FROM citoyens WHERE id = ?\", id_utilisateur)", det:"La même recherche de citoyen, avec une requête préparée : l'identifiant ne touche plus jamais la requête.", opts:["Injection SQL possible","Traversée de chemin","Aucune vulnérabilité"], ok:2,
     hint:"L'identifiant est un paramètre, pas un morceau de requête.", why:"Requête préparée : l'identifiant est passé comme un paramètre, jamais collé dans la requête. L'injection n'a plus où s'accrocher." },
-  { t:"Téléchargement d'un acte", src:"citesoft/fichiers.js", code:"fichier = ouvrir(\"/actes/\" + nom_fichier)", det:"Le portail sert un acte d'état civil dont le nom vient de l'utilisateur, sans aucun contrôle.", opts:["Traversée de chemin","Injection SQL","Aucune vulnérabilité"], ok:0,
+  { t:"Téléchargement d'un acte", src:"citesoft/fichiers.js", code:"fichier = ouvrir(\"/actes/\" + nom_fichier)", det:"Le portail sert un acte d'état civil dont le nom vient de l'utilisateur, sans aucun contrôle.", opts:["Traversée de chemin","Injection SQL possible","Aucune vulnérabilité ici"], ok:0,
     hint:"Le nom du fichier vient de l'utilisateur. Et si le nom contient « .. » ?", why:"Sans contrôle, le nom de fichier peut remonter dans l'arborescence (« .. ») et ouvrir des fichiers hors du dossier prévu — y compris d'autres actes que celui demandé. Il faut une liste blanche de fichiers autorisés." },
-  { t:"Journal des connexions", src:"citesoft/journaux.js", code:"journal(\"Connexion de \" + utilisateur + \" / \" + mot_de_passe)", det:"Les journaux du logiciel municipal enregistrent le nom d'utilisateur… et le mot de passe en clair.", opts:["Exposition d'informations sensibles","Désérialisation non sécurisée","Aucune vulnérabilité"], ok:0,
+  { t:"Journal des connexions", src:"citesoft/journaux.js", code:"journal(\"Connexion de \" + utilisateur + \" / \" + mot_de_passe)", det:"Les journaux du logiciel municipal enregistrent le nom d'utilisateur… et le mot de passe en clair.", opts:["Exposition d'informations sensibles","Désérialisation non sécurisée","Aucune vulnérabilité, vraiment"], ok:0,
     hint:"Un mot de passe dans les journaux, ça se lit par qui ?", why:"Les journaux se relisent, se copient, se sauvegardent — et se partagent avec le prestataire : un mot de passe en clair dans un journal, c'est un mot de passe qui circule. Dans un logiciel distribué à douze services, il circule douze fois plus." }
 ];
 var A5_DEV_FIXES = [
   { q:"Correctif pour la recherche de citoyen (injection SQL) ?",
-    opts:["Requêtes paramétrées, l'identifiant devient un paramètre","Échapper les guillemets à la main, partout","Interdire les chiffres dans la recherche"], ok:0,
+    opts:["Requêtes paramétrées, l'identifiant devient un paramètre","Échapper les guillemets à la main, partout","Interdire les chiffres dans la recherche, pour de bon"], ok:0,
     why:"La requête paramétrée sépare le code des données : l'entrée de l'utilisateur ne peut plus devenir du SQL. Échapper à la main, c'est oublier un cas sur deux." },
   { q:"Correctif pour la page d'accueil du portail (XSS) ?",
-    opts:["Encoder la sortie avant de l'afficher dans la page","Désactiver JavaScript pour tout le monde","Afficher le nom en image au lieu de texte"], ok:0,
+    opts:["Encoder la sortie avant de l'afficher dans la page","Désactiver JavaScript pour tout le monde, sur tout le portail","Afficher le nom en image au lieu de texte, partout"], ok:0,
     why:"Encoder la sortie neutralise le code injecté : il s'affiche comme du texte, il ne s'exécute plus." },
   { q:"Correctif pour le mot de passe API en dur ?",
-    opts:["Le mettre dans un coffre à secrets, lu au démarrage","Le mettre dans un autre fichier du dépôt","Le remplacer par un mot de passe plus long"], ok:0,
+    opts:["Le mettre dans un coffre à secrets, lu au démarrage","Le mettre dans un autre fichier du dépôt, séparé du code","Le remplacer par un mot de passe plus long, et plus compliqué"], ok:0,
     why:"Un secret appartient à un coffre à secrets ou à une variable d'environnement, jamais au code : le code voyage, le coffre reste fermé. Et quand le code voyage vers douze services, le secret voyage douze fois." },
   { q:"Correctif pour le téléchargement d'acte (traversée de chemin) ?",
-    opts:["Liste blanche : seuls les fichiers autorisés peuvent être servis","Vérifier seulement l'extension du fichier","Interdire les dossiers dans les noms"], ok:0,
+    opts:["Liste blanche : seuls les fichiers autorisés peuvent être servis","Vérifier seulement l'extension du fichier, avant de le servir","Interdire les dossiers dans les noms de fichiers, pour de bon, vraiment"], ok:0,
     why:"Une liste blanche de fichiers autorisés ferme la porte : on ne sert que ce qui est prévu. Vérifier l'extension ne bloque pas les « .. »." }
 ];
 var A5_DEV_QCM = {
   q:"Le logiciel est corrigé. Quelle règle protège le mieux, sur la durée — et face à un prestataire ?",
-  opts:[
-    "Plusieurs couches de défense : validation, requêtes paramétrées, moindre privilège — et un audit du prestataire avant chaque mise à jour",
-    "Un seul pare-feu très fort devant tout",
-    "Faire confiance au code du prestataire, il est signé",
-    "Ne plus rien journaliser, pour ne rien exposer"
-  ],
+  opts:["Plusieurs couches de défense : validation, requêtes paramétrées, moindre privilège — et un audit du prestataire avant chaque mise à jour","Un seul pare-feu très fort devant tout le logiciel, qui bloque tout ce qui est suspect","Faire confiance au code du prestataire : il est signé, donc il est vérifié par le prestataire lui-même","Ne plus rien journaliser, pour ne rien exposer — ni aux attaquants, ni au régulateur"],
   ok:0,
   why:"Défense en profondeur : plusieurs couches, pour qu'une faille seule ne suffise pas. Un seul mur, aussi fort soit-il, tombe d'un coup — et une signature ne prouve pas que le code est sain, elle prouve seulement qui l'a signé. Quand le certificat est volé, la signature ment."
 };
@@ -444,7 +414,7 @@ var CONSEIL_ITEMS = [
     opts:["Notifier dans le délai, avec les faits vérifiés","Attendre la fin de l'enquête pour tout dire d'un coup","Ne notifier que si la presse en parle"], ok:0, group:"crise",
     why:"Les délais de notification sont réglementaires : attendre, c'est s'exposer à des sanctions. On notifie dans le délai, avec ce qui est vérifié — et on complète ensuite." },
   { q:"ÉCLIPSE demande une rançon en échange des données volées. Le conseil vote :",
-    opts:["Refuser de payer, restaurer depuis les sauvegardes testées","Payer vite pour récupérer les données","Négocier le montant à la baisse"], ok:0, group:"crise",
+    opts:["Refuser de payer, restaurer depuis les sauvegardes testées","Payer vite pour récupérer les données volées","Négocier le montant à la baisse d'abord"], ok:0, group:"crise",
     why:"Payer ne garantit rien : ni la récupération, ni la non-publication — et l'argent finance la prochaine attaque. Les sauvegardes testées restent la seule réponse qui tient." },
   { q:"40 000 € à répartir pour sécuriser Atlas. La priorité ?",
     opts:["MFA partout et journalisation renforcée","Un seul outil de détection très cher","Former toute l'entreprise en une journée"], ok:0, group:"gouv",
@@ -453,7 +423,7 @@ var CONSEIL_ITEMS = [
     opts:["Suspendre son accès tant qu'il refuse l'audit","Lui faire confiance, c'est un partenaire historique","Lui donner plus d'accès pour accélérer le travail"], ok:0, group:"gouv",
     why:"Un tiers non audité, c'est une porte qu'on ne contrôle pas. L'ancienneté ne remplace pas une vérification : on suspend l'accès, on discute ensuite." },
   { q:"Les clients d'Atlas demandent ce qui s'est passé. Que leur dit-on ?",
-    opts:["Les faits vérifiés, ce qui est fait, et ce qu'ils doivent faire","Que tout va bien, pour ne pas inquiéter","Rien du tout, tant que l'enquête n'est pas finie"], ok:0, group:"crise",
+    opts:["Les faits vérifiés, ce qui est fait, et ce qu'ils doivent faire","Que tout va bien, pour ne pas inquiéter inutilement","Rien du tout, tant que l'enquête n'est pas finie"], ok:0, group:"crise",
     why:"La transparence sur des faits vérifiés garde la confiance : ce qui s'est passé, ce qui est fait, ce que les clients doivent faire. Le silence laisse la rumeur décider à notre place." }
 ];
 /* Acte 4 — Aéroport de Nexus City : la direction réunie à 03:30.
@@ -464,16 +434,16 @@ var A4_CONSEIL_ITEMS = [
     opts:["Notifier dans le délai, avec les faits vérifiés","Attendre la fin de l'enquête pour tout dire d'un coup","Ne notifier que si la presse en parle"], ok:0, group:"crise",
     why:"Les délais de notification sont réglementaires : attendre, c'est s'exposer à des sanctions. On notifie dans le délai, avec ce qui est vérifié — et on complète ensuite. 60 000 passagers, ça ne se cache pas." },
   { q:"ÉCLIPSE demande une rançon de 180 000 € en échange des données volées et de la clé de déchiffrement. La direction vote :",
-    opts:["Refuser de payer, restaurer depuis les sauvegardes testées","Payer vite pour récupérer les données","Négocier le montant à la baisse"], ok:0, group:"crise",
+    opts:["Refuser de payer, restaurer depuis les sauvegardes testées","Payer vite pour récupérer les données volées","Négocier le montant à la baisse d'abord"], ok:0, group:"crise",
     why:"Payer ne garantit rien : ni la récupération, ni la non-publication — et l'argent finance la prochaine attaque. Les sauvegardes de billetterie ont été testées le mois dernier : la restauration est une procédure, pas un pari. C'est la seule réponse qui tient — et c'est le responsable SOC qui doit le dire à la direction, pas l'inverse." },
   { q:"60 000 € à répartir pour sécuriser l'aéroport. La priorité ?",
-    opts:["MFA partout et journalisation renforcée","Un seul outil de détection très cher","Former tout l'aéroport en une journée"], ok:0, group:"gouv",
+    opts:["MFA partout et journalisation renforcée","Un seul outil de détection très cher, partout","Former tout l'aéroport en une seule journée"], ok:0, group:"gouv",
     why:"Les mesures de base protègent plus qu'un outil seul : la MFA bloque la plupart des compromissions de comptes, et les journaux disent ce qui s'est passé. La formation compte, mais elle ne remplace pas les contrôles — surtout pas en une journée." },
   { q:"Le prestataire du Wi-Fi passagers a accès au réseau de l'aéroport et refuse un audit de sécurité. On fait quoi ?",
     opts:["Suspendre son accès tant qu'il refuse l'audit","Lui faire confiance, c'est un partenaire historique","Lui donner plus d'accès pour accélérer le travail"], ok:0, group:"gouv",
     why:"Un tiers non audité, c'est une porte qu'on ne contrôle pas — et l'Acte 3 vient de montrer ce qu'un prestataire peut faire avec un accès. L'ancienneté ne remplace pas une vérification : on suspend l'accès, on discute ensuite." },
   { q:"Les passagers du matin demandent ce qui se passe. Que leur dit-on ?",
-    opts:["Les faits vérifiés, ce qui est fait, et ce qu'ils doivent faire","Que tout va bien, pour ne pas inquiéter","Rien du tout, tant que l'enquête n'est pas finie"], ok:0, group:"crise",
+    opts:["Les faits vérifiés, ce qui est fait, et ce qu'ils doivent faire","Que tout va bien, pour ne pas inquiéter inutilement","Rien du tout, tant que l'enquête n'est pas finie"], ok:0, group:"crise",
     why:"La transparence sur des faits vérifiés garde la confiance : ce qui s'est passé, ce qui est fait, ce que les passagers doivent faire — et à quelle heure part leur vol. Le silence laisse la rumeur décider à notre place, et à 06:00, dans un hall plein, la rumeur va vite." }
 ];
 /* Ressources cloud à classer pour l'audit (ans = crit / corr / ok). */
@@ -497,26 +467,21 @@ var CLOUD_ITEMS = [
 ];
 var CLOUD_FIXES = [
   { q:"Remédiation pour les sauvegardes accessibles à tout le monde ?",
-    opts:["Restreindre l'accès et auditer qui a déjà regardé","Supprimer les sauvegardes","Changer le nom du stockage"], ok:0,
+    opts:["Restreindre l'accès et auditer qui a déjà regardé","Supprimer les sauvegardes, pour que personne ne les lise","Changer le nom du stockage, pour qu'on ne le trouve plus"], ok:0,
     why:"On ferme l'accès et on vérifie qui a déjà consulté les données : supprimer les sauvegardes, c'est perdre la protection ; renommer ne ferme rien." },
   { q:"Remédiation pour le compte de service administrateur ?",
-    opts:["Un rôle en lecture seule, juste ce qu'il faut pour les rapports","Donner le même rôle à tout le monde, pour être juste","Supprimer le compte de service"], ok:0,
+    opts:["Un rôle en lecture seule, juste ce qu'il faut pour les rapports","Donner le même rôle à tout le monde, pour être juste","Supprimer le compte de service, et refaire les rapports autrement"], ok:0,
     why:"Le moindre privilège : un rôle en lecture seule, juste ce qu'il faut. Supprimer le compte casserait les rapports — on réduit ses droits, on ne le supprime pas." },
   { q:"Remédiation pour la clé d'accès exposée ?",
-    opts:["Révoquer la clé, en créer une nouvelle, hors du code","Changer le mot de passe du dépôt","Ne rien faire, la clé est ancienne"], ok:0,
+    opts:["Révoquer la clé, en créer une nouvelle, hors du code","Changer le mot de passe du dépôt, et celui de tous les comptes","Ne rien faire : la clé est ancienne, elle ne sert plus à rien"], ok:0,
     why:"Une clé exposée se révoque d'abord — elle a peut-être déjà été copiée — puis on en crée une nouvelle, stockée hors du code. Changer un mot de passe ne révoque pas une clé." },
   { q:"Remédiation pour la journalisation désactivée ?",
-    opts:["Activer la journalisation, avec une alerte sur les accès sensibles","Journaliser seulement les erreurs","Désactiver les journaux pour économiser"], ok:0,
+    opts:["Activer la journalisation, avec une alerte sur les accès sensibles","Journaliser seulement les erreurs, pour ne pas remplir les disques","Désactiver les journaux pour économiser de l'espace disque"], ok:0,
     why:"On active la journalisation et une alerte sur les accès sensibles : les journaux sont la mémoire de l'infrastructure. Les économiser, c'est s'aveugler." }
 ];
 var CLOUD_QCM = {
   q:"Dans le cloud, qui sécurise quoi ?",
-  opts:[
-    "Partagée : l'infrastructure au fournisseur, tes comptes, tes accès et tes données à toi",
-    "Tout au fournisseur, c'est son métier",
-    "Tout à toi, le cloud ne fait rien",
-    "Personne : le cloud est sûr par nature"
-  ],
+  opts:["Partagée : l'infrastructure au fournisseur, tes comptes, tes accès et tes données à toi","Tout au fournisseur : c'est son métier, et c'est lui qui héberge","Tout à toi : le cloud ne fait rien, il loue des machines","Personne : le cloud est sûr par nature, sinon personne ne l'utiliserait"],
   ok:0,
   why:"Responsabilité partagée : le fournisseur sécurise l'infrastructure, tu restes responsable de tes comptes, de tes accès et de tes données. Un compte sans MFA reste une porte ouverte, même dans le cloud."
 };
@@ -542,26 +507,21 @@ var A5_CLOUD_ITEMS = [
 ];
 var A5_CLOUD_FIXES = [
   { q:"Remédiation pour les données d'état civil accessibles à tout le monde ?",
-    opts:["Restreindre l'accès et auditer qui a déjà regardé","Supprimer les actes d'état civil","Changer le nom du stockage"], ok:0,
+    opts:["Restreindre l'accès et auditer qui a déjà regardé","Supprimer les actes d'état civil, pour que personne ne les lise","Changer le nom du stockage, pour qu'on ne le trouve plus"], ok:0,
     why:"On ferme l'accès et on vérifie qui a déjà consulté les données : supprimer les actes, c'est perdre le service ; renommer ne ferme rien." },
   { q:"Remédiation pour le compte de service administrateur ?",
-    opts:["Un rôle en lecture seule, juste ce qu'il faut pour les rapports","Donner le même rôle à tout le monde, pour être juste","Supprimer le compte de service"], ok:0,
+    opts:["Un rôle en lecture seule, juste ce qu'il faut pour les rapports","Donner le même rôle à tout le monde, pour être juste","Supprimer le compte de service, et refaire les rapports autrement"], ok:0,
     why:"Le moindre privilège : un rôle en lecture seule, juste ce qu'il faut. Supprimer le compte casserait les rapports — on réduit ses droits, on ne le supprime pas." },
   { q:"Remédiation pour la clé d'accès exposée ?",
-    opts:["Révoquer la clé, en créer une nouvelle, hors du code","Changer le mot de passe du dépôt","Ne rien faire, la clé est ancienne"], ok:0,
+    opts:["Révoquer la clé, en créer une nouvelle, hors du code","Changer le mot de passe du dépôt, et celui de tous les comptes","Ne rien faire : la clé est ancienne, elle ne sert plus à rien"], ok:0,
     why:"Une clé exposée se révoque d'abord — elle a peut-être déjà été copiée — puis on en crée une nouvelle, stockée hors du code. Changer un mot de passe ne révoque pas une clé." },
   { q:"Remédiation pour la journalisation désactivée ?",
-    opts:["Activer la journalisation, avec une alerte sur les accès sensibles","Journaliser seulement les erreurs","Désactiver les journaux pour économiser"], ok:0,
+    opts:["Activer la journalisation, avec une alerte sur les accès sensibles","Journaliser seulement les erreurs, pour ne pas remplir les disques","Désactiver les journaux pour économiser de l'espace disque"], ok:0,
     why:"On active la journalisation et une alerte sur les accès sensibles : les journaux sont la mémoire de l'infrastructure. Les économiser, c'est s'aveugler — et sans journaux, on ne peut pas notifier le régulateur avec des faits." }
 ];
 var A5_CLOUD_QCM = {
   q:"Dans le cloud municipal, qui sécurise quoi — et qui répond devant le régulateur ?",
-  opts:[
-    "Partagée : l'infrastructure au fournisseur, tes comptes, tes accès et tes données à toi — et c'est la ville qui répond de ses données",
-    "Tout au fournisseur, c'est son métier",
-    "Tout à toi, le cloud ne fait rien",
-    "Personne : le cloud est sûr par nature"
-  ],
+  opts:["Partagée : l'infrastructure au fournisseur, tes comptes, tes accès et tes données à toi — et c'est la ville qui répond de ses données","Tout au fournisseur : c'est son métier, c'est lui qui héberge tout — et c'est lui qui signera la notification lui-même","Tout à toi : le cloud ne fait rien, il ne fait que louer des machines — à toi de tout sécuriser","Personne : le cloud est sûr par nature, sinon personne ne l'utiliserait — la sécurité est incluse dans le prix"],
   ok:0,
   why:"Responsabilité partagée : le fournisseur sécurise l'infrastructure, tu restes responsable de tes comptes, de tes accès et de tes données. Un compte sans MFA reste une porte ouverte, même dans le cloud — et quand les données sont celles de 120 000 habitants, c'est la ville qui signe la notification, pas le fournisseur."
 };
