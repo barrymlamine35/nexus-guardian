@@ -238,7 +238,11 @@ function lazyShowSection(name){
       r2.innerHTML = '<div class="card"><h3>' + sec.label + '</h3>'
         + '<p>Le chargement a échoué — vérifie ta connexion puis réessaie.</p>'
         + '<p class="sub">Rien n\'est perdu : ta progression est conservée sur cet appareil.</p>'
-        + '<button class="btn primary big" id="lazyRetry" onclick="show(\'' + sec.view + '\')">Réessayer</button></div>';
+        + '<button class="btn primary big" id="lazyRetry">Réessayer</button></div>';
+      /* Point 5 (2026-12-01) : le bouton Réessayer est branché après
+         injection — remplace le gestionnaire onclick show(...) en ligne. */
+      var rb = document.getElementById("lazyRetry");
+      if(rb) rb.addEventListener("click", function(){ show(sec.view); });
     }
     if(typeof toast === "function") toast("Chargement du " + sec.label + " impossible — réessaie.");
   });

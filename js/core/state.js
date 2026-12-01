@@ -156,7 +156,7 @@ function validateSave(obj){
    (nexus-guardian-demo) et ne touche jamais la vraie sauvegarde. Aucun
    appel Firebase : la démo marche même hors ligne. */
 function demoLockSheet(what){
-  sheet('<h3>Crée ton compte pour continuer</h3><p>La démo s\'arrête ici — '+esc(what)+' et tout le reste t\'attendent derrière un compte gratuit. Ta progression démo sera gardée si tu crées ton compte.</p><div class="sbtns"><button class="btn primary big" id="dlGo">Créer mon compte</button><button class="btn big" onclick="closeSheet()">Plus tard</button></div>');
+  sheet('<h3>Crée ton compte pour continuer</h3><p>La démo s\'arrête ici — '+esc(what)+' et tout le reste t\'attendent derrière un compte gratuit. Ta progression démo sera gardée si tu crées ton compte.</p><div class="sbtns"><button class="btn primary big" id="dlGo">Créer mon compte</button><button class="btn big" data-close>Plus tard</button></div>');
   $("dlGo").addEventListener("click", function(){ closeSheet(); exitDemoToAuth("signup"); });
 }
 function demoCanPlayDistrict(){ return !guestMode; }

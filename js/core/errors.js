@@ -5,6 +5,9 @@
    Local uniquement : aucune donnée n'est envoyée sur le réseau. */
 (function () {
   var KEY = "nexus-guardian-last-error";
+  var LOG_KEY = "nexus-guardian-error-log";
+  var MAX_LOG = 20;
+  var DEDUPE_MS = 60000; /* même erreur < 60 s : une seule ligne */
   var BANNER_ID = "ng-error-banner";
   var shown = false;
 
@@ -19,6 +22,67 @@
     }
   }
 
+  /* Journal local : les DERNIÈRES erreurs (20 max), avec horodatage et
+     type. La clé historique (dernière erreur seule) est conservée pour
+     la compatibilité. Un journal ancien ou corrompu ne casse jamais le
+     chargement : on repart d'une liste vide. */
+  function readLog() {
+    try {
+      var raw = window.localStorage.getItem(LOG_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      if (!arr || Object.prototype.toString.call(arr) !== "[object Array]") return [];
+      return arr.filter(function (e) { return e && typeof e.message === "string"; });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeLog(arr) {
+    try {
+      window.localStorage.setItem(LOG_KEY, JSON.stringify(arr));
+    } catch (e) {
+      /* Stockage indisponible : on ignore, on ne lève jamais. */
+    }
+  }
+
+  function logError(type, message, source, line, col) {
+    try {
+      if (!message) return;
+      var nowMs = Date.now();
+      var list = readLog();
+      var last = list[0];
+      if (last && last.type === type && last.message === message) {
+        try {
+          if (nowMs - (Date.parse(last.time) || 0) < DEDUPE_MS) return;
+        } catch (e) {}
+      }
+      list.unshift({
+        time: new Date(nowMs).toISOString(),
+        type: type || "autre",
+        message: String(message).slice(0, 500),
+        source: source || "",
+        line: line || 0,
+        col: col || 0
+      });
+      if (list.length > MAX_LOG) list.length = MAX_LOG;
+      writeLog(list);
+    } catch (e) {
+      /* Le journal ne doit jamais faire planter le jeu. */
+    }
+  }
+
+  /* API publique (lecture seule côté jeu) : la vue Profil l'utilise pour
+     afficher le journal, auth.js / sync.js pour y verser les erreurs
+     Firebase. Aucun envoi réseau. */
+  window.NGErrorLog = {
+    list: function () { return readLog(); },
+    clear: function () {
+      try { window.localStorage.removeItem(LOG_KEY); } catch (e) {}
+    },
+    log: function (type, message) { logError(type, message, "", 0, 0); }
+  };
+
   function saveError(info) {
     try {
       var rec = {
@@ -32,6 +96,7 @@
     } catch (e) {
       /* Stockage indisponible : on ignore, on ne lève jamais. */
     }
+    logError(info.type || "autre", info.message, info.source, info.line, info.col);
   }
 
   function techText(info) {
@@ -125,6 +190,7 @@
 
   window.addEventListener("error", function (e) {
     handle({
+      type: "onerror",
       message: safeString(e && e.message),
       source: (e && e.filename) || "",
       line: (e && e.lineno) || 0,
@@ -140,6 +206,7 @@
       msg = msg + " — " + reason.stack.split("\n")[0];
     }
     handle({
+      type: "unhandledrejection",
       message: msg,
       source: "",
       line: 0,

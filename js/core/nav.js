@@ -150,13 +150,15 @@ window.addEventListener("orientationchange", moveNavLamp);
 window.addEventListener("resize", queueNavContrast);
 window.addEventListener("orientationchange", queueNavContrast);
 window.addEventListener("scroll", queueNavContrast, {passive:true});
-/* Filet de sécurité : sur certains téléphones, les événements de scroll ne sont
+window.addEventListener("scrollend", queueNavContrast);
+ /* Filet de sécurité : sur certains téléphones, les événements de scroll ne sont
    pas toujours délivrés pendant le défilement tactile (inertie) — on revérifie
-   donc aussi quand le doigt se lève, au retour dans l'appli, et à intervalle
-   régulier (2 fois par seconde, coût négligeable). */
+   donc aussi quand le doigt se lève, à la fin du défilement (scrollend) et au
+   retour dans l'appli. Plus d'intervalle permanent : le contraste ne se
+   recalcule que sur événements (changement de vue, scroll, scrollend, touchend,
+   resize, orientationchange, visibilitychange, chargement). */
 window.addEventListener("touchend", queueNavContrast, {passive:true});
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) updateNavContrast(); });
-var navContrastTimer = setInterval(function(){ if(!document.hidden) updateNavContrast(); }, 500);
 updateNavContrast();
 /* ---- Lampe déplaçable au doigt : maintenir et glisser depuis n'importe quel point de la pilule ----
    Tap (doigt levé sans bouger) = clic normal sur l'onglet. Au-delà de ~8 px horizontaux, c'est un

@@ -256,6 +256,10 @@ function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("on");
 function sheet(html){ $("sheet").innerHTML=html; $("overlay").classList.add("on"); }
 function closeSheet(){ $("overlay").classList.remove("on"); }
 $("overlay").addEventListener("click", function(e){ if(e.target===$("overlay")) closeSheet(); });
+/* Point 5 (2026-12-01) : délégation — tout bouton [data-close] d'une feuille
+   la ferme (remplace les gestionnaires onclick closeSheet() en ligne). Un seul écouteur
+   sur #overlay, conteneur stable : les feuilles sont rendues dynamiquement. */
+$("overlay").addEventListener("click", function(e){ var b = (e.target && e.target.closest) ? e.target.closest("[data-close]") : null; if(b) closeSheet(); });
 var ICONS = {
   coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.2 9.6c.6-1 1.6-1.4 2.8-1.4 1.5 0 2.6.8 2.6 2 0 2.9-5.6 1.5-5.6 4.1 0 1.2 1.2 2 2.9 2 1.3 0 2.4-.5 3-1.5"/></svg>',
   flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8c.6 3.2-.7 5-2.2 6.8C8.4 11.3 7.4 13 7.4 15.2A4.9 4.9 0 0 0 12.3 20a4.9 4.9 0 0 0 4.9-4.9c0-1.9-.8-3.3-1.7-4.7-.3 1-.9 1.8-1.8 2.3.4-2.7-.4-6.9-1.7-9.9z"/></svg>',
