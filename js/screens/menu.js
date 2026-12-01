@@ -40,7 +40,7 @@ function renderMenu(){
       sheet('<h3>Importer cette sauvegarde ?</h3><p>Ta progression actuelle sera remplacée par celle du fichier.</p>'
         + '<p><b>'+esc(obj.alias)+'</b> · XP total : <b>'+xp+'</b> · Crédits : <b>'+obj.credits+'</b>'
         + (dateStr ? '<br>Fichier du '+dateStr : '') + '</p>'
-        + '<div class="sbtns"><button class="btn big" style="color:var(--red);border-color:#5b2330" id="impYes">Oui, remplacer ma progression</button><button class="btn primary big" onclick="closeSheet()">Annuler</button></div>');
+        + '<div class="sbtns"><button class="btn big" style="color:var(--red);border-color:#5b2330" id="impYes">Oui, remplacer ma progression</button><button class="btn primary big" data-close>Annuler</button></div>');
       $("impYes").addEventListener("click", function(){
         var snd = S.sound;
         S = obj; S.sound = snd;
@@ -56,7 +56,7 @@ function renderMenu(){
   $("mHelp").addEventListener("click", function(){ renderHelp(); show("help"); });
   $("mSound").addEventListener("click", function(){ S.sound=!S.sound; save(); renderMenu(); if(S.sound) sndTap(); });
   $("mReset").addEventListener("click", function(){
-    sheet('<h3>Réinitialiser la progression ?</h3><p>XP, crédits, succès, Cyberdex et série de jours repartent de zéro. C\'est définitif.</p><div class="sbtns"><button class="btn big" style="color:var(--red);border-color:#5b2330" id="rstYes">Oui, tout effacer</button><button class="btn primary big" onclick="closeSheet()">Annuler</button></div>');
+    sheet('<h3>Réinitialiser la progression ?</h3><p>XP, crédits, succès, Cyberdex et série de jours repartent de zéro. C\'est définitif.</p><div class="sbtns"><button class="btn big" style="color:var(--red);border-color:#5b2330" id="rstYes">Oui, tout effacer</button><button class="btn primary big" data-close>Annuler</button></div>');
     $("rstYes").addEventListener("click", function(){
       var snd = S.sound;
       S = defState(); S.sound = snd; S.lastDay = todayStr(); S.streak = 1;

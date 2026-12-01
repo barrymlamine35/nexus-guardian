@@ -1,5 +1,33 @@
 "use strict";
 /* ================= PROFIL ================= */
+function errLogList(){
+  try{
+    if(typeof NGErrorLog !== "undefined" && NGErrorLog && NGErrorLog.list) return NGErrorLog.list();
+  }catch(e){}
+  return [];
+}
+function errLogHtml(){
+  var list = errLogList();
+  if(!list.length) return '<p style="color:var(--mut)">Aucune erreur enregistrée pour le moment.</p>';
+  var labels = { onerror:"Erreur", unhandledrejection:"Promesse", firebase:"Firebase", autre:"Autre" };
+  var out = '<ul class="errlog">';
+  list.forEach(function(e){
+    var when = e.time || "";
+    try{ when = new Date(e.time).toLocaleString("fr-FR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }); }catch(err){}
+    out += '<li><span class="err-meta">'+esc(when)+' · '+esc(labels[e.type] || "Autre")+'</span><br>'+esc(e.message)+'</li>';
+  });
+  return out + '</ul>';
+}
+function errCopyFallback(txt, done){
+  try{
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = document.execCommand("copy");
+    document.body.removeChild(ta); done(!!ok);
+  }catch(e){ done(false); }
+}
 function renderProfil(){
   var html = '<h1>Profil</h1>';
   html += '<div class="card"><div class="row between"><div><h3>'+esc(S.alias)+'</h3><p>Grade : '+actGrade()+' — Nexus City</p></div><span class="chip credits">'+ICONS.coin+S.credits+'</span></div>'
@@ -37,6 +65,10 @@ function renderProfil(){
     html += '<span class="badge '+(on?'on':'off')+'" title="'+esc(b.desc)+'">'+ICONS.medal+b.name+'</span>';
   });
   html += '</div><p style="margin-top:10px">Faux positifs bien classés (cumul) : <b style="color:var(--txt)">'+S.fpTotal+' / 50</b></p></div>';
+  html += '<div class="card"><h3>Journal des erreurs</h3>'
+    + '<p style="margin:0 0 8px">Si le jeu se comporte bizarrement, les dernières erreurs apparaissent ici. Tu peux les copier et les envoyer à Meckuine.</p>'
+    + errLogHtml()
+    + '<div class="btnrow"><button class="btn" id="errCopy">Copier le journal</button><button class="btn danger" id="errClear">Effacer le journal</button></div></div>';
   var dexOn = S.dex.length, dexTot = DEXDATA.length;
   if(isGuest()){
     html += '<h2>Cyberdex</h2><div class="card"><h3>Le Cyberdex complet</h3><p>'+dexTot+' fiches — débloque-les en jouant avec un compte.</p><button class="btn primary big" id="dexSignup">Créer mon compte</button></div>';
@@ -93,8 +125,25 @@ function renderProfil(){
     if(v){ S.alias = v; save(); toast("Alias mis à jour."); renderProfil(); }
   });
   var dx = $("dexSignup"); if(dx) dx.addEventListener("click", function(){ exitDemoToAuth("signup"); });
+  var ec = $("errCopy");
+  if(ec) ec.addEventListener("click", function(){
+    var list = errLogList();
+    var txt = list.length ? list.map(function(e){ return (e.time || "")+" ["+(e.type || "autre")+"] "+(e.message || ""); }).join("\n") : "Journal des erreurs — aucune erreur enregistrée.";
+    function done(ok){ toast(ok ? "Journal copié." : "Copie impossible — sélectionne le texte à la main."); }
+    try{
+      if(typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ errCopyFallback(txt, done); });
+      } else errCopyFallback(txt, done);
+    }catch(e){ errCopyFallback(txt, done); }
+  });
+  var ex = $("errClear");
+  if(ex) ex.addEventListener("click", function(){
+    try{ if(typeof NGErrorLog !== "undefined" && NGErrorLog) NGErrorLog.clear(); }catch(e){}
+    toast("Journal des erreurs effacé.");
+    renderProfil();
+  });
   var pl = $("pLogout"); if(pl) pl.addEventListener("click", function(){ doSignOut(); });
   var pr = $("pResend"); if(pr) pr.addEventListener("click", function(){
-    if(FBUser) FBUser.sendEmailVerification().then(function(){ toast("E-mail de vérification renvoyé."); }).catch(function(e){ toast(fbErrMsg(e)); });
+    if(FBUser) FBUser.sendEmailVerification().then(function(){ toast("E-mail de vérification renvoyé."); }).catch(function(e){ toast(fbErrMsg(e)); try{ if(typeof fbLogErr === "function") fbLogErr("E-mail de vérification : " + fbErrMsg(e), e); }catch(err){} });
   });
 }

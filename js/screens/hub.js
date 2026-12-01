@@ -134,27 +134,27 @@ function bindActions(root){
       if(act==="kevin-stop"){
         S.kevinDone = true; S.kevinStage = 1; unlockBadge("kevin"); unlockDex("phishing");
         S.credits += 10; save(); sndOk();
-        sheet('<h3>Kevin, non !</h3><p>Kevin a lâché sa souris. En regardant de près : le message imitait sa responsable et le portail paie officiel est tellement confus que tout le monde vérifie par e-mail. L\'erreur n\'était pas que de Kevin. L\'e-mail part en analyse, son poste reste propre.</p><p><b style="color:var(--txt)">+10 crédits</b> · Succès débloqué : <b style="color:var(--orange)">Kevin, non !</b></p><div class="sbtns"><button class="btn primary big" onclick="closeSheet()">Continuer</button></div>');
+        sheet('<h3>Kevin, non !</h3><p>Kevin a lâché sa souris. En regardant de près : le message imitait sa responsable et le portail paie officiel est tellement confus que tout le monde vérifie par e-mail. L\'erreur n\'était pas que de Kevin. L\'e-mail part en analyse, son poste reste propre.</p><p><b style="color:var(--txt)">+10 crédits</b> · Succès débloqué : <b style="color:var(--orange)">Kevin, non !</b></p><div class="sbtns"><button class="btn primary big" data-close>Continuer</button></div>');
         renderHub();
       }
       if(act==="kevin-open"){
         S.kevinFailed = true; S.kevinStage = 1; save(); sndBad();
-        sheet('<h3>Trop tard.</h3><p>Kevin a cliqué. Le document piégé s\'est ouvert et son poste est compromis : l\'équipe SOC passe la soirée à le réinstaller. Pour sa défense : le message imitait sa responsable et le portail interne est illisible. Kevin suivra la formation phishing — et il retiendra la leçon.</p><div class="sbtns"><button class="btn primary big" onclick="closeSheet()">Aïe.</button></div>');
+        sheet('<h3>Trop tard.</h3><p>Kevin a cliqué. Le document piégé s\'est ouvert et son poste est compromis : l\'équipe SOC passe la soirée à le réinstaller. Pour sa défense : le message imitait sa responsable et le portail interne est illisible. Kevin suivra la formation phishing — et il retiendra la leçon.</p><div class="sbtns"><button class="btn primary big" data-close>Aïe.</button></div>');
         renderHub();
       }
       if(act==="kevin-signal"){
         S.kevinStage = 2; S.credits += 15; save(); sndOk();
-        sheet('<h3>Bien vu, Kevin.</h3><p>Son signalement était juste : domaine usurpé, urgence fabriquée. Il a même joint une capture d\'écran nette. La Compta a un nouveau réflexe — et toi, un allié de plus.</p><p><b style="color:var(--txt)">+15 crédits</b></p><div class="sbtns"><button class="btn primary big" onclick="closeSheet()">Continuer</button></div>');
+        sheet('<h3>Bien vu, Kevin.</h3><p>Son signalement était juste : domaine usurpé, urgence fabriquée. Il a même joint une capture d\'écran nette. La Compta a un nouveau réflexe — et toi, un allié de plus.</p><p><b style="color:var(--txt)">+15 crédits</b></p><div class="sbtns"><button class="btn primary big" data-close>Continuer</button></div>');
         renderHub();
       }
       if(act==="kevin-ignore"){
         S.kevinStage = 2; save(); sndTap();
-        sheet('<h3>Signalement en attente.</h3><p>Meckuine Barry l\'a traité une heure plus tard : c\'était bien un piège. Kevin avait raison — la prochaine fois, son signalement mérite une réponse rapide, sinon il cessera de signaler.</p><div class="sbtns"><button class="btn primary big" onclick="closeSheet()">Continuer</button></div>');
+        sheet('<h3>Signalement en attente.</h3><p>Meckuine Barry l\'a traité une heure plus tard : c\'était bien un piège. Kevin avait raison — la prochaine fois, son signalement mérite une réponse rapide, sinon il cessera de signaler.</p><div class="sbtns"><button class="btn primary big" data-close>Continuer</button></div>');
         renderHub();
       }
       if(act==="kevin-clue"){
         S.kevinStage = 3; S.credits += 10; if(unlockDex("brute")){} save(); sndOk();
-        sheet('<h3>L\'indice de Kevin.</h3><p>« j.martin ne voyage jamais » : gardé en tête, ce détail rend l\'alerte « deux pays en 20 minutes » limpide. Les gens de terrain voient ce que les consoles ne voient pas.</p><p><b style="color:var(--txt)">+10 crédits</b></p><div class="sbtns"><button class="btn primary big" onclick="closeSheet()">Continuer</button></div>');
+        sheet('<h3>L\'indice de Kevin.</h3><p>« j.martin ne voyage jamais » : gardé en tête, ce détail rend l\'alerte « deux pays en 20 minutes » limpide. Les gens de terrain voient ce que les consoles ne voient pas.</p><p><b style="color:var(--txt)">+10 crédits</b></p><div class="sbtns"><button class="btn primary big" data-close>Continuer</button></div>');
         renderHub();
       }
     });
