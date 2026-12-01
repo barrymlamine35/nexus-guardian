@@ -64,8 +64,8 @@ function emailsForVariant(v){
     list[1].link.real = "hxxp://paie-secure.example/verifier"; list[1].attach = "Bulletin_nov.docm";
     list[1].hint = "« log1stics »… avec un 1 à la place du i. Et ce .docm, tu en penses quoi ?";
     list[1].why = "Domaine usurpé (log1stics avec un 1), urgence fabriquée autour d'un montant précis, lien vers un faux site et pièce jointe .docm : phishing classique.";
-    list[2].from = "L. Fabre — Manager"; list[2].time = "09:18";
-    list[2].body = "Bonjour à tous,\n\nRéunion d'équipe jeudi à 10h en salle B, comme d'habitude. Ordre du jour : point sur les livraisons de décembre.\n\nÀ jeudi,\nL. Fabre";
+    list[2].from = "L. Durand — Manager"; list[2].time = "09:18";
+    list[2].body = "Bonjour à tous,\n\nRéunion d'équipe jeudi à 10h en salle B, comme d'habitude. Ordre du jour : point sur les livraisons de décembre.\n\nÀ jeudi,\nL. Durand";
     list[3].addr = "pdg@atlas-logistics-help.example"; list[3].time = "09:52";
     list[3].body = "Je suis en réunion avec un partenaire, je ne peux pas parler. J'ai besoin que vous fassiez un virement de 18 400 €, urgent et confidentiel, aujourd'hui même.\n\nNe le dites à personne, je vous expliquerai après. Répondez-moi vite.";
     list[3].hint = "Un PDG qui écrit depuis « atlas-logistics-help » et demande le secret ?";
@@ -166,8 +166,8 @@ function a5EmailsForVariant(v){
     list[1].link.real = "hxxp://dossier-secure.example/verifier"; list[1].attach = "Dossier_etat_civil.docm";
     list[1].hint = "« m4irie-nexus »… avec un 4 à la place du a. Et ce .docm, tu en penses quoi ?";
     list[1].why = "Domaine usurpé (m4irie-nexus, 4 à la place du a), urgence fabriquée autour d'un montant précis, lien vers un faux site et pièce jointe .docm : phishing classique.";
-    list[2].from = "Mme L. Fabre — Direction des services"; list[2].time = "09:18";
-    list[2].body = "Bonjour à tous,\n\nRéunion des services jeudi à 10h en salle du conseil, comme d'habitude. Ordre du jour : point sur les dossiers en cours.\n\nÀ jeudi,\nL. Fabre";
+    list[2].from = "Mme L. Durand — Direction des services"; list[2].time = "09:18";
+    list[2].body = "Bonjour à tous,\n\nRéunion des services jeudi à 10h en salle du conseil, comme d'habitude. Ordre du jour : point sur les dossiers en cours.\n\nÀ jeudi,\nL. Durand";
     list[3].addr = "maire@mairie-nexus-direction.example"; list[3].time = "09:52";
     list[3].body = "Je suis en réunion avec un partenaire, je ne peux pas parler. J'ai besoin que vous fassiez un virement de 45 000 €, urgent et confidentiel, aujourd'hui même.\n\nNe le dites à personne, je vous expliquerai après. Répondez-moi vite.";
     list[3].hint = "Un Maire qui écrit depuis « mairie-nexus-direction » et demande le secret ?";
