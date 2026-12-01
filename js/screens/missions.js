@@ -27,7 +27,7 @@ function renderMissions(){
   if(camp2Done>=3) html += '<div class="card"><h3>Campagne SOC — Acte 2 terminée</h3><p>L\'incident de l\'Université est bouclé : tri, phishing, défense. Le Collectionneur a pris 12 Go de recherche — mais il n\'aura pas la suite. La maîtrise, elle, se confirmera à l\'épreuve différée.</p></div>';
   var camp3Done = ["tri3","for3","bq3"].filter(function(g){ return S.best[g]>0; }).length;
   html += '<h2>Campagne SOC — Acte 3 · Analyste SOC confirmé</h2><p class="sub">Transports de Nexus City · '+camp3Done+' / 3 missions terminées</p>';
-  html += '<p class="sub">Un prestataire vend l\'accès au réseau billettique. Trois missions, mêmes règles que les autres actes, autre histoire.</p>';
+  html += '<p class="sub">Nicolas Fabre, prestataire de maintenance, vend l\'accès au réseau billettique. Trois missions, mêmes règles que les autres actes, autre histoire.</p>';
   html += '<div class="campsteps"><i class="'+(S.best.tri3>0?"done":"")+'"></i><i class="'+(S.best.for3>0?"done":"")+'"></i><i class="'+(S.best.bq3>0?"done":"")+'"></i></div>';
   ["tri3","for3","bq3"].forEach(function(id, n){
     var g = GAMES[id], dg = dailyGame()===id;
@@ -35,7 +35,7 @@ function renderMissions(){
       + '<h3 style="margin-top:8px">'+g.name+'</h3><p>'+g.lieu+' · XP de base : '+g.xpBase+(S.plays[id]>0?' · Jouée '+S.plays[id]+' fois':'')+(S.plays[id]>0 && id==="tri3" ? ' · Variante suivante : '+(S.plays[id]%3+1)+' / 3 — paramètres différents, récompense pleine' : '')+'</p>'
       + '<button class="btn primary big" data-act="play" data-game="'+id+'">'+(S.plays[id]>0?'Rejouer':'Commencer')+'</button></div>';
   });
-  if(camp3Done>=3) html += '<div class="card"><h3>Campagne SOC — Acte 3 terminée</h3><p>L\'incident des Transports est bouclé : tri, preuves, virements. L\'initié a vendu l\'accès — mais la porte est fermée, et l\'acheteur n\'aura pas la suite. La maîtrise, elle, se confirmera à l\'épreuve différée.</p></div>';
+  if(camp3Done>=3) html += '<div class="card"><h3>Campagne SOC — Acte 3 terminée</h3><p>L\'incident des Transports est bouclé : tri, preuves, virements. Nicolas Fabre a vendu l\'accès — mais la porte est fermée, et l\'acheteur n\'aura pas la suite. La maîtrise, elle, se confirmera à l\'épreuve différée.</p></div>';
   var camp4Done = ["rg4","cn4","def4"].filter(function(g){ return S.best[g]>0; }).length;
   html += '<h2>Campagne SOC — Acte 4 · Responsable SOC</h2><p class="sub">Aéroport de Nexus City · '+camp4Done+' / 3 missions terminées</p>';
   html += '<p class="sub">ÉCLIPSE chiffre la billetterie et demande 180 000 €. Trois missions, mêmes règles que les autres actes, autre histoire.</p>';
