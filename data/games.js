@@ -16,9 +16,9 @@ var GAMES = {
   tri3:{ name:"Tri d'alertes", lieu:"Le SOC — Transports de Nexus City", domaine:"soc", domLabel:"SOC", xpBase:150,
     briefing:"Nuit de dimanche à lundi. Huit alertes des Transports de Nexus City viennent de tomber sur la console, et la relève est à 04h00. Cette fois, Darkman, il n'y a pas de force brute : les identifiants sont bons. C'est ça qui doit t'inquiéter. — Meckuine Barry" },
   for3:{ name:"Analyse de preuves", lieu:"Labo Forensics — Poste de maintenance", domaine:"soc", domLabel:"SOC", xpBase:150,
-    briefing:"Le poste de maintenance est saisi et son image est sur le banc, bloqueur en écriture en place. Dix artefacts à classer, trois semaines à remettre en ordre, et une question qui ne pardonne pas : qu'est-ce qu'on préserve en premier, quand l'accusé travaille encore dans le bâtiment ? — Meckuine Barry" },
+    briefing:"Le poste de maintenance est saisi et son image est sur le banc, bloqueur en écriture en place. Dix artefacts à classer, trois semaines à remettre en ordre, et une question qui ne pardonne pas : qu'est-ce qu'on préserve en premier, quand l'accusé, Nicolas Fabre, travaille encore dans le bâtiment ? — Meckuine Barry" },
   bq3:{ name:"Fraude aux virements", lieu:"La Banque — Comptes de la régie", domaine:"soc", domLabel:"SOC", xpBase:150,
-    briefing:"La banque de la régie a signalé des virements suspects. Huit opérations à trier avant 10 h — c'est l'heure où part le prochain virement — puis trois décisions à trancher avec l'équipe fraude. Un initié, ça se paie. Et ça se paie en virements. — Meckuine Barry" },
+    briefing:"La banque de la régie a signalé des virements suspects. Huit opérations à trier avant 10 h — c'est l'heure où part le prochain virement — puis trois décisions à trancher avec l'équipe fraude. L'initié, Nicolas Fabre, ça se paie. Et ça se paie en virements. — Meckuine Barry" },
   rg4:{ name:"Chasse à ÉCLIPSE", lieu:"Tour Rouge — Aéroport de Nexus City", domaine:"soc", domLabel:"SOC", xpBase:150,
     briefing:"ÉCLIPSE est de retour, Darkman — même signature, même patience, mais cette fois à l'aéroport, la veille d'un week-end de grands départs. Huit flux sortent de la ville vers des serveurs inconnus. Tu connais la chaîne : retrouve-la, remets-la en ordre, et coupe-la. — Meckuine Barry" },
   cn4:{ name:"La crise, côté direction", lieu:"Tour du Conseil — Aéroport", domaine:"soc", domLabel:"SOC", xpBase:150,
@@ -232,7 +232,7 @@ var BANQUE_DECISIONS = [
 /* Acte 3 — Transports de Nexus City : les comptes de la régie.
    Opération 5 construite pour préserver le déblocage « Compte mule ». */
 var A3_BANQUE_ITEMS = [
-  { t:"Virement 12 000 € — « prestation maintenance »", src:"Compte Régie des Transports — virement programmé", time:"08:00", det:"12 000 € vers le compte personnel du technicien de maintenance, libellé « prestation maintenance », aucun contrat ni bon de commande joint. Virement programmé à 8 h.", ans:"fraud",
+  { t:"Virement 12 000 € — « prestation maintenance »", src:"Compte Régie des Transports — virement programmé", time:"08:00", det:"12 000 € vers le compte personnel de Nicolas Fabre, technicien de maintenance, libellé « prestation maintenance », aucun contrat ni bon de commande joint. Virement programmé à 8 h.", ans:"fraud",
     hint:"Une « prestation », sans contrat ni bon de commande…", why:"Un virement vers un compte personnel, sans contrat ni bon de commande : ce n'est pas une prestation, c'est un paiement caché. Le libellé est écrit par celui qui envoie." },
   { t:"Virement fournisseur habituel — 8 900 €", src:"Compte Régie des Transports — virement programmé", time:"09:15", det:"8 900 € vers le fournisseur de pièces de valideurs, même RIB depuis trois ans, facture jointe et rapprochée.", ans:"legit",
     hint:"RIB connu, facture jointe… qu'est-ce qui manque pour être une fraude ?", why:"Fournisseur connu, RIB inchangé depuis trois ans, facture rapprochée : une opération normale, documentée." },
@@ -258,7 +258,7 @@ var A3_BANQUE_DECISIONS = [
     why:"On escalade et on gèle : chaque heure compte, l'argent bouge vite entre comptes mules. Prévenir le bénéficiaire, c'est prévenir le fraudeur." },
   { q:"La direction propose de « régler ça en interne, sans prévenir la banque ». Tu réponds quoi ?",
     opts:["Prévenir la banque et déposer plainte","Accepter, pour éviter le scandale","Ne rien dire et surveiller en silence"], ok:0,
-    why:"Une fraude bancaire se signale à la banque et aux autorités — et une fraude d'initié, encore plus : sans plainte, le technicien garde son accès et l'acheteur garde ses données. La dissimulation n'arrête pas la fraude — elle l'aggrave, et elle engage la responsabilité de ceux qui savaient." }
+    why:"Une fraude bancaire se signale à la banque et aux autorités — et une fraude d'initié, encore plus : sans plainte, Nicolas Fabre garde son accès et l'acheteur garde ses données. La dissimulation n'arrête pas la fraude — elle l'aggrave, et elle engage la responsabilité de ceux qui savaient." }
 ];
 /* Flux à analyser sur la Tour Rouge (ans = c2 / legit / verif). */
 var ROUGE_ITEMS = [
@@ -441,7 +441,7 @@ var A4_CONSEIL_ITEMS = [
     why:"Les mesures de base protègent plus qu'un outil seul : la MFA bloque la plupart des compromissions de comptes, et les journaux disent ce qui s'est passé. La formation compte, mais elle ne remplace pas les contrôles — surtout pas en une journée." },
   { q:"Le prestataire du Wi-Fi passagers a accès au réseau de l'aéroport et refuse un audit de sécurité. On fait quoi ?",
     opts:["Suspendre son accès tant qu'il refuse l'audit","Lui faire confiance, c'est un partenaire historique","Lui donner plus d'accès pour accélérer le travail"], ok:0, group:"gouv",
-    why:"Un tiers non audité, c'est une porte qu'on ne contrôle pas — et l'Acte 3 vient de montrer ce qu'un prestataire peut faire avec un accès. L'ancienneté ne remplace pas une vérification : on suspend l'accès, on discute ensuite." },
+    why:"Un tiers non audité, c'est une porte qu'on ne contrôle pas — et l'Acte 3 vient de montrer ce que Nicolas Fabre a pu faire avec un accès. L'ancienneté ne remplace pas une vérification : on suspend l'accès, on discute ensuite." },
   { q:"Les passagers du matin demandent ce qui se passe. Que leur dit-on ?",
     opts:["Les faits vérifiés, ce qui est fait, et ce qu'ils doivent faire","Que tout va bien, pour ne pas inquiéter inutilement","Rien du tout, tant que l'enquête n'est pas finie"], ok:0, group:"crise",
     why:"La transparence sur des faits vérifiés garde la confiance : ce qui s'est passé, ce qui est fait, ce que les passagers doivent faire — et à quelle heure part leur vol. Le silence laisse la rumeur décider à notre place, et à 06:00, dans un hall plein, la rumeur va vite." }
