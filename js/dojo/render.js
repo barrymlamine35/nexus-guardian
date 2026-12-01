@@ -240,7 +240,35 @@ function djSplitParagraph(p, cap){
     else { cur = cur ? cur + " " + s : s; curW += w; }
   });
   if(cur) chunks.push(cur);
-  return chunks;
+  return djMergeOrphans(chunks);
+}
+
+/* Fusion des blocs orphelins (< 8 mots) : un bloc trop court est
+   rattaché au précédent si le total reste <= 80 mots, sinon au
+   suivant ; en dernier recours (dernier bloc, précédent déjà plein),
+   au précédent quand même — le texte prime sur le plafond. La jointure
+   " " préserve le texte : la concaténation des blocs égale le
+   paragraphe d'origine, aux espaces près. */
+function djMergeOrphans(chunks){
+  var out = [], i, c, w, prevW, nextW;
+  for(i = 0; i < chunks.length; i++){
+    c = chunks[i]; w = djWordCount(c);
+    if(w >= 8){ out.push(c); continue; }
+    prevW = out.length ? djWordCount(out[out.length - 1]) : -1;
+    nextW = i + 1 < chunks.length ? djWordCount(chunks[i + 1]) : -1;
+    if(prevW >= 0 && prevW + w <= 80){
+      out[out.length - 1] = out[out.length - 1] + " " + c;
+    } else if(nextW >= 0 && w + nextW <= 80){
+      chunks[i + 1] = c + " " + chunks[i + 1];
+    } else if(prevW >= 0){
+      out[out.length - 1] = out[out.length - 1] + " " + c;
+    } else if(nextW >= 0){
+      chunks[i + 1] = c + " " + chunks[i + 1];
+    } else {
+      out.push(c);
+    }
+  }
+  return out;
 }
 
 /* Rendu du read d'une leçon : "À retenir" (si L.keys, 2 à 4 phrases),
