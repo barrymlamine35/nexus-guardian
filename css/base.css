@@ -126,3 +126,7 @@ button.parcours-card.done .pc-foot{color:var(--green);}
 #navlamp .navcone{position:absolute;left:50%;transform:translateX(-50%);top:2px;width:64px;height:44px;background:linear-gradient(to bottom,rgba(0,209,255,.34),rgba(0,209,255,0));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);pointer-events:none;}
 body.gaming #bottomnav, body.gaming #topbar{display:none;}
 body.gaming main{padding-bottom:20px;}
+/* ---------- journal des erreurs (Profil) ---------- */
+.errlog{list-style:none;margin:10px 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.errlog li{font-size:13px;line-height:1.45;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;word-break:break-word}
+.errlog .err-meta{color:var(--mut);font-size:12px}
