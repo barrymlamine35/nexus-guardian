@@ -142,8 +142,22 @@ var DJ_ABBR = ["m.", "mme", "mlle", "me", "dr", "pr", "st", "ste",
    elles. AT-15, KA-08, AM-02, CI-04 dépassent 250 mots et seraient repliées ;
    KEC-04 (247 mots) et WS-03 (233 mots) dépendent aussi mais totalisent
    <= 250 mots : hors seuil de repli, listées ici à titre documentaire et
-   pour le cas où le seuil baisserait un jour. */
-var DJ_NO_FOLD = { "AT-15": true, "KA-08": true, "AM-02": true, "CI-04": true, "KEC-04": true, "WS-03": true };
+   pour le cas où le seuil baisserait un jour.
+   Audit complet 2026-12-01 (chantier B, round « polish ») : les 332 leçons
+   >250 mots restantes ont été auditées une à une (filtre script + examen
+   manuel de 161 leçons) ; 63 dépendantes de plus, ajoutées ci-dessous —
+   l'exercice (bonne réponse QCM ou ordre des étapes) ne se répond qu'avec
+   le dernier paragraphe. Total replié : 269 (336 >250 mots − 67 exclues). */
+var DJ_NO_FOLD = { "AT-15": true, "KA-08": true, "AM-02": true, "CI-04": true, "KEC-04": true, "WS-03": true,
+  "AML-08": true, "AR-08": true, "AR-11": true, "AR-12": true, "AT-06": true, "AT-07": true, "AT-11": true,
+  "C101-25": true, "CE-09": true, "CE-11": true, "CI-01": true, "CI-05": true, "DC-01": true, "DC-02": true, "DC-08": true,
+  "DOS-10": true, "DOS-11": true, "DSU-10": true, "DSU-12": true, "DSU-13": true, "DSU-16": true, "DSU-19": true, "DSU-20": true,
+  "FL-04": true, "FL-16": true, "FL-18": true, "FZ-01": true, "FZ-10": true, "HH-02": true, "HN-02": true, "HN-06": true,
+  "HT-02": true, "HT-06": true, "HT-12": true, "HT-13": true, "HT-14": true, "HU-01": true, "IF-08": true,
+  "IPL-03": true, "IPL-04": true, "IPL-10": true, "IPL-14": true, "IRE-01": true, "IRE-03": true, "IRE-06": true,
+  "IRE-07": true, "IRE-08": true, "IRE-11": true, "IRE-12": true, "IRE-14": true, "IRE-15": true,
+  "KA-10": true, "KA-12": true, "KEC-05": true, "LO-13": true, "PW-06": true, "QQ-01": true,
+  "THAW-09": true, "TTT-02": true, "TTT-03": true, "X86-01": true, "XNU-02": true, "XNU-10": true };
 
 function djWordCount(s){
   var t = String(s == null ? "" : s).replace(/^\s+|\s+$/g, "");
@@ -271,6 +285,20 @@ function djMergeOrphans(chunks){
   return out;
 }
 
+/* ---------- GRAS DES TERMES CLÉS (round « polish », 2026-12-01) --------
+   Convention : dans les données, un terme clé s'écrit **terme**. Le rendu
+   transforme chaque paire **...** en <b>...</b> APRÈS esc() — les ** ne
+   sont donc jamais interprétés comme du HTML, et un ** non apparié reste
+   du texte brut. Règle : terme non vide, sans * intérieur, sans saut de
+   ligne. Cas connu : le CVE masqué CVE-202*-3*4** (RT-04 §1) n'a pas de
+   paire fermante : il traverse djBold intact, sans <b>.
+   Appliqué UNIQUEMENT aux paragraphes read des leçons Dojo, dans
+   djLessonReadHtml — pas aux QCM, pas aux why, pas aux aides, pas aux
+   puces « À retenir » (esc() seul). */
+function djBold(s){
+  return String(s).replace(/\*\*([^\*\n]+)\*\*/g, "<b>$1</b>");
+}
+
 /* Rendu du read d'une leçon : "À retenir" (si L.keys, 2 à 4 phrases),
    paragraphes découpés à 60 mots, et — seulement si la leçon dépasse
    250 mots et ne fait pas partie de DJ_NO_FOLD — dernier paragraphe
@@ -290,10 +318,10 @@ function djLessonReadHtml(L){
     if(fold && i === L.read.length - 1){
       html += '<details class="dj-more"><summary>Aller plus loin ('
         + djWordCount(L.read[i]) + ' mots)</summary>';
-      chunks.forEach(function(c){ html += "<p>" + esc(c) + "</p>"; });
+      chunks.forEach(function(c){ html += "<p>" + djBold(esc(c)) + "</p>"; });
       html += "</details>";
     } else {
-      chunks.forEach(function(c){ html += "<p>" + esc(c) + "</p>"; });
+      chunks.forEach(function(c){ html += "<p>" + djBold(esc(c)) + "</p>"; });
     }
   }
   return html;
