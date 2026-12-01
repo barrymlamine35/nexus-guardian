@@ -28,6 +28,14 @@ function fbErrMsg(e){
   return M[(e && e.code) || ""] || "Quelque chose n'a pas marché. Réessaie.";
 }
 function authShowErr(msg){ var e = $("authErr"); if(e) e.textContent = msg || ""; }
+/* Verse les erreurs Firebase dans le journal local (Profil) — lecture
+   seule, aucun envoi réseau. */
+function fbLog(msg){
+  try{ if(typeof NGErrorLog !== "undefined" && NGErrorLog && NGErrorLog.log) NGErrorLog.log("firebase", msg); }catch(e){}
+}
+function fbLogErr(prefix, e){
+  fbLog(prefix + (e && e.code ? " (" + e.code + ")" : ""));
+}
 var EYE_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.9 5.9A9.6 9.6 0 0 1 12 5.8c6 0 9.5 6.2 9.5 6.2a17.6 17.6 0 0 1-2.9 3.5M6.1 8A16.9 16.9 0 0 0 2.5 12S6 18.2 12 18.2c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function authSetPassVisible(visible){
@@ -59,6 +67,7 @@ function initAuth(){
   if(typeof firebase==="undefined" || !firebase.auth){
     show("auth");
     authShowErr("Pas de connexion : la connexion demande internet. Ta progression est conservée sur cet appareil — reconnecte-toi pour entrer dans le jeu.");
+    fbLog("Connexion impossible : Firebase non chargé (pas de réseau ou script bloqué).");
     var m = $("authMsg");
     if(m){ m.innerHTML = '<button class="btn" id="authRetry" type="button">Réessayer</button>';
       $("authRetry").addEventListener("click", function(){ location.reload(); }); }
@@ -67,6 +76,7 @@ function initAuth(){
   try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); }catch(e){
     show("auth");
     authShowErr("Pas de connexion : la connexion demande internet. Ta progression est conservée sur cet appareil — reconnecte-toi pour entrer dans le jeu.");
+    fbLog("Connexion impossible : initialisation Firebase échouée.");
     return;
   }
   firebase.auth().onAuthStateChanged(function(user){
@@ -105,6 +115,7 @@ $("authForm").addEventListener("submit", function(ev){
     settled = true;
     authBusy(false);
     authShowErr("La connexion ne répond pas. Vérifie ta connexion internet puis réessaie.");
+    fbLog("Connexion : le serveur ne répond pas après 15 s.");
   }, 15000);
   try{
     var auth = firebase.auth();
@@ -123,6 +134,7 @@ $("authForm").addEventListener("submit", function(ev){
       settled = true;
       clearTimeout(timer);
       authBusy(false); authShowErr(fbErrMsg(e));
+      fbLogErr("Connexion : " + fbErrMsg(e), e);
     });
   }catch(e){
     if(settled) return;
@@ -130,6 +142,7 @@ $("authForm").addEventListener("submit", function(ev){
     clearTimeout(timer);
     authBusy(false);
     authShowErr("La connexion n'a pas pu démarrer. Vérifie ta connexion internet puis réessaie.");
+    fbLog("Connexion : démarrage impossible.");
   }
 });
 $("authForgot").addEventListener("click", function(){
@@ -139,7 +152,7 @@ $("authForgot").addEventListener("click", function(){
   firebase.auth().sendPasswordResetEmail(email).then(function(){
     authShowErr("");
     toast("E-mail de réinitialisation envoyé à " + email + ".");
-  }).catch(function(e){ authShowErr(fbErrMsg(e)); });
+  }).catch(function(e){ authShowErr(fbErrMsg(e)); fbLogErr("Mot de passe oublié : " + fbErrMsg(e), e); });
 });
 /* Bouton démo sur l'écran de connexion : créé ici, en JS, pour ne pas
    toucher au shell — la démo ne demande ni Firebase ni connexion, elle

@@ -25,6 +25,11 @@ var syncTimer = null;
 var syncSkipNextSave = false;
 var syncCloudKnownFlag = false;
 var syncCloudHasProgressFlag = false;
+/* Verse les échecs de synchro dans le journal local (Profil) — lecture
+   seule, aucun envoi réseau. */
+function syncLogErr(msg){
+  try{ if(typeof NGErrorLog !== "undefined" && NGErrorLog && NGErrorLog.log) NGErrorLog.log("firebase", msg); }catch(e){}
+}
 try{
   var _sm = JSON.parse(localStorage.getItem(SYNC_META_KEY) || "null");
   if(_sm && typeof _sm.ts === "number") syncMeta.ts = _sm.ts;
@@ -64,12 +69,12 @@ function syncWriteNow(){
   try{
     db = firebase.firestore();
     stamp = firebase.firestore.FieldValue.serverTimestamp();
-  }catch(e){ syncState = "error"; syncRefreshStatusLine(); return Promise.resolve(false); }
+  }catch(e){ syncState = "error"; syncRefreshStatusLine(); syncLogErr("Synchro cloud : écriture impossible (Firestore indisponible)."); return Promise.resolve(false); }
   syncState = "pending"; syncRefreshStatusLine();
   var doc = { data: payload, updatedAtMs: ts, updatedAt: stamp, version: 1 };
   var p = null;
   try{ p = db.collection("saves").doc(syncUser.uid).set(doc); }catch(e){
-    syncState = "error"; syncRefreshStatusLine(); return Promise.resolve(false);
+    syncState = "error"; syncRefreshStatusLine(); syncLogErr("Synchro cloud : écriture impossible (envoi refusé)."); return Promise.resolve(false);
   }
   return Promise.resolve(p).then(function(){
     syncMeta.cloudTs = ts; syncMetaWrite();
@@ -77,7 +82,7 @@ function syncWriteNow(){
     if(syncMeta.ts > syncMeta.cloudTs) syncScheduleWrite();
     return true;
   }).catch(function(){
-    syncState = "error"; syncRefreshStatusLine(); return false;
+    syncState = "error"; syncRefreshStatusLine(); syncLogErr("Synchro cloud : écriture impossible (réseau ou droits)."); return false;
   });
 }
 /* Hook appelé depuis save() (js/core/state.js) après chaque écriture locale. */
@@ -101,15 +106,15 @@ function syncOnAuth(user){
   syncUser = user || null;
   if(!user){ syncState = "off"; syncRefreshStatusLine(); return Promise.resolve(false); }
   if(guestMode){ syncState = "off"; syncRefreshStatusLine(); return Promise.resolve(false); }
-  if(!syncAvailable()){ syncState = "error"; syncRefreshStatusLine(); return Promise.resolve(false); }
+  if(!syncAvailable()){ syncState = "error"; syncRefreshStatusLine(); syncLogErr("Synchro cloud : Firestore indisponible à la connexion."); return Promise.resolve(false); }
   syncState = "pending"; syncRefreshStatusLine();
   var db = null;
   try{ db = firebase.firestore(); }catch(e){
-    syncState = "error"; syncRefreshStatusLine(); return Promise.resolve(false);
+    syncState = "error"; syncRefreshStatusLine(); syncLogErr("Synchro cloud : Firestore indisponible à la connexion."); return Promise.resolve(false);
   }
   var p = null;
   try{ p = db.collection("saves").doc(user.uid).get(); }catch(e){
-    syncState = "error"; syncRefreshStatusLine(); return Promise.resolve(false);
+    syncState = "error"; syncRefreshStatusLine(); syncLogErr("Synchro cloud : lecture impossible."); return Promise.resolve(false);
   }
   return Promise.resolve(p).then(function(doc){
     syncCloudKnownFlag = true;
@@ -125,7 +130,7 @@ function syncOnAuth(user){
     var d = null;
     try{ d = doc.data(); }catch(e){ d = null; }
     if(!d || typeof d.data !== "string" || typeof d.updatedAtMs !== "number"){
-      syncState = "error"; syncRefreshStatusLine(); return false;
+      syncState = "error"; syncRefreshStatusLine(); syncLogErr("Synchro cloud : sauvegarde cloud illisible."); return false;
     }
     var cloudTs = d.updatedAtMs;
     var localTs = syncMeta.ts || 0;
@@ -148,7 +153,7 @@ function syncOnAuth(user){
     if(cloudTs > localTs){
       var obj = null;
       try{ obj = JSON.parse(d.data); }catch(e){ obj = null; }
-      if(!validateSave(obj)){ syncState = "error"; syncRefreshStatusLine(); return false; }
+      if(!validateSave(obj)){ syncState = "error"; syncRefreshStatusLine(); syncLogErr("Synchro cloud : sauvegarde cloud invalide."); return false; }
       var snd = S.sound;
       S = normalizeState(obj);
       S.sound = snd;
@@ -167,7 +172,7 @@ function syncOnAuth(user){
     syncState = "ok"; syncRefreshStatusLine();
     return false;
   }).catch(function(){
-    syncState = "error"; syncRefreshStatusLine(); return false;
+    syncState = "error"; syncRefreshStatusLine(); syncLogErr("Synchro cloud : lecture impossible (réseau ou droits)."); return false;
   });
 }
 function syncCloudKnown(){ return syncCloudKnownFlag; }
