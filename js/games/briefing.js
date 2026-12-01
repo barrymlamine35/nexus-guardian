@@ -130,6 +130,6 @@ function resumeGame(){
 }
 function quitGame(){
   msClearType();
-  sheet('<h3>Quitter la mission ?</h3><p>Ta partie est sauvegardée : tu la retrouveras sur l\'accueil avec le bouton Reprendre.</p><div class="sbtns"><button class="btn primary big" id="qYes">Quitter</button><button class="btn big" onclick="closeSheet()">Continuer la partie</button></div>');
+  sheet('<h3>Quitter la mission ?</h3><p>Ta partie est sauvegardée : tu la retrouveras sur l\'accueil avec le bouton Reprendre.</p><div class="sbtns"><button class="btn primary big" id="qYes">Quitter</button><button class="btn big" data-close>Continuer la partie</button></div>');
   $("qYes").addEventListener("click", function(){ closeSheet(); show("hub"); });
 }

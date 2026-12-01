@@ -64,7 +64,7 @@ var M1V = {
       { txt:"Laisser agir encore un peu, pour identifier tous les destinataires", pts:0, pen:5, conseq:"À 03:20, pendant que tu observes, un message part au fournisseur pour lui demander de valider un changement de compte bancaire. Observer un compte de paiement compromis, ça se paie comptant." }
     ],
     justq:"Quel indice justifie de tout révoquer, et pas seulement le mot de passe ?",
-    justopts:["La règle de transfert survit à un changement de mot de passe, et une session déjà ouverte reste ouverte", "L'alerte est arrivée à 03:14, en pleine nuit", "Nadia travaille à la comptabilité depuis longtemps"],
+    justopts:["La règle de transfert survit à un changement de mot de passe, et une session déjà ouverte reste ouverte", "L'alerte est arrivée à 03:14, en pleine nuit : une alerte nocturne prouve à elle seule que le compte est compromis", "Nadia travaille à la comptabilité depuis longtemps, depuis des années, tout le monde le sait"],
     justok:0,
     dec2q:"Le virement de 48 000 € vers « Transports Delmas » part à 8 h. Ses coordonnées bancaires ont été modifiées cette nuit. Tu fais quoi ?",
     dec2:[
@@ -99,7 +99,7 @@ var M1V = {
       { txt:"Isoler tout le site d'Atlas", pts:8, pen:5, conseq:"Tout le site est isolé, expéditions comprises — alors que le segment Entrepôt n'avait aucun signe de compromission. Les camions restent à quai pour rien : contenir large rassure, contenir juste protège." }
     ],
     justq:"Quel indice justifie d'isoler plus large que le seul poste de Kevin ?",
-    justopts:["Les tentatives de connexion SMB de CE-12 vers douze postes de son segment", "La clé USB était étiquetée « Salaires 2026 »", "Kevin a déjà cliqué sur un e-mail piégé par le passé"],
+    justopts:["Les tentatives de connexion SMB de CE-12 vers douze postes de son segment", "La clé USB était étiquetée « Salaires 2026 » : c'est la preuve ici", "Kevin a déjà cliqué sur un e-mail piégé par le passé, c'est lui le point faible"],
     justok:0,
     dec2q:"Kevin est au téléphone, un peu honteux. Tu lui réponds quoi ?",
     dec2:[
@@ -276,7 +276,7 @@ function renderM1A(){
     html += nightBarHtml();
     html += '<div class="stepct">Phase 2 · Corrélation</div>';
     html += '<div class="card"><div class="mentor"><div class="ava">MB</div><div><div class="who">Cdt. Meckuine Barry</div><div class="txt">« <span class="ms-tw typing" id="m1Tw"></span> »</div></div></div></div>';
-    var cq2Opts = ["Le processus parent de PowerShell est WINWORD.EXE, et le document joint à cet e-mail a été ouvert sur CE-07", "L'alerte PowerShell est la plus récente des trois", "L'objet de l'e-mail contient le mot URGENT, comme beaucoup d'alertes"];
+    var cq2Opts = ["Le processus parent de PowerShell est WINWORD.EXE, et le document joint à cet e-mail a été ouvert sur CE-07", "L'alerte PowerShell est la plus récente des trois, et la plus récente est toujours celle qui explique les deux autres ici", "L'objet de l'e-mail contient le mot URGENT, comme beaucoup d'alertes, presque toutes, en fait"];
     html += '<div class="jq">Quel indice relie l\'e-mail de 22:41 à l\'alerte de 03:09 ?</div><div class="jopts">';
     qcmOrderFor(m1, "m1Order_corrq", 3).forEach(function(oi){ html += '<button data-cq2="'+oi+'">'+cq2Opts[oi]+'</button>'; });
     html += '</div>';
@@ -328,12 +328,12 @@ function renderM1A(){
     html += '<div class="stepct">Phase 3 · Décision n°1 — conséquence</div>';
     html += '<div class="conseq ms-enter">'+(m1.d1Timeout ? "Le chrono est tombé à zéro : sans décision, l'observation s'est imposée d'elle-même. " : "")+consA[m1.d1]+'</div>';
     if(m1.d1Just < 0){
-      var djOpts = ["Le processus parent : WINWORD.EXE a lancé PowerShell — un document Office ne fait pas ça tout seul", "L'heure : 03h09, tout l'entrepôt dort", "Le volume inhabituel de la sauvegarde de 03:00"];
+      var djOpts = ["Le processus parent : WINWORD.EXE a lancé PowerShell — un document Office ne fait pas ça tout seul", "L'heure : 03h09, tout l'entrepôt dort, et rien de légitime ne se lance jamais au milieu de la nuit", "Le volume inhabituel de la sauvegarde de 03:00 : une sauvegarde plus grosse que d'habitude, c'est forcément une exfiltration déguisée ici"];
       html += '<div class="jq">Quel indice défend ton choix ?</div><div class="jopts">';
       qcmOrderFor(m1, "m1Order_dj", 3).forEach(function(oi){ html += '<button data-dj="'+oi+'">'+djOpts[oi]+'</button>'; });
       html += '</div>';
     } else if(m1.d1Mind < 0){
-      var dmOpts = ["Si un second poste montre le même processus parent, j'élargis le confinement", "Rien : une décision prise ne se discute plus", "Si Inès insiste assez fort au téléphone"];
+      var dmOpts = ["Si un second poste montre le même processus parent, j'élargis le confinement", "Rien : une décision prise ne se discute plus, jamais, pour personne", "Si Inès insiste assez fort au téléphone, encore et encore"];
       html += '<div class="jq">Qu\'est-ce qui te ferait changer d\'avis ?</div><div class="jopts">';
       qcmOrderFor(m1, "m1Order_dm", 3).forEach(function(oi){ html += '<button data-dm="'+oi+'">'+dmOpts[oi]+'</button>'; });
       html += '</div>';

@@ -2,13 +2,13 @@
 /* ================= EPREUVE DIFFEREE — CLINIQUE SAINT-ROCH ================= */
 var DELAYED_Q = [
   { q:"Clinique Saint-Roch, 03h47. Le compte d'une infirmière enchaîne 280 échecs de connexion, puis une réussite depuis une adresse inconnue. Pas de MFA sur ce compte.",
-    opts:["Faux positif : elle a oublié son mot de passe", "Vrai positif : une force brute qui vient de réussir", "On attend la relève sans rien noter"],
+    opts:["Faux positif : elle a oublié son mot de passe, comme souvent", "Vrai positif : une force brute qui vient de réussir", "On attend la relève sans rien noter"],
     ok:1, why:"Même schéma qu'à Atlas, autre décor : rafale d'échecs puis réussite depuis une IP inconnue, sans MFA. La notion a voyagé — c'est exactement ce que cette épreuve vérifie." },
   { q:"Un e-mail « Direction — mettez à jour vos identifiants » arrive de direction@clinique-saintroch.example. Le vrai domaine de la clinique est clinique-saint-roch.example. Quel indice décide ?",
-    opts:["L'objet parle d'identifiants", "Le domaine expéditeur n'est pas celui de la clinique", "L'e-mail est arrivé la nuit"],
+    opts:["L'objet parle d'identifiants : c'est forcément une attaque, c'est sûr", "Le domaine expéditeur n'est pas celui de la clinique", "L'e-mail est arrivé la nuit, à une heure impossible pour la direction"],
     ok:1, why:"Le domaine d'abord : un tiret et un mot en moins, et ce n'est plus la clinique. L'urgence et l'heure ne prouvent rien toutes seules." },
   { q:"À la clinique, les dossiers patients sont sur le même réseau que le Wi-Fi des visiteurs. La bonne décision ?",
-    opts:["Tout bloquer : plus de Wi-Fi, plus de dossiers", "Ne rien changer : le Wi-Fi a un mot de passe", "Segmenter : isoler les dossiers patients dans leur propre zone (VLAN)"],
+    opts:["Tout bloquer : plus de Wi-Fi, plus de dossiers, plus rien du tout, jamais", "Ne rien changer : le Wi-Fi a un mot de passe, ça suffit largement", "Segmenter : isoler les dossiers patients dans leur propre zone (VLAN)"],
     ok:2, why:"La segmentation cloisonne sans casser le service : les visiteurs gardent leur Wi-Fi, les dossiers patients deviennent inaccessibles depuis ce réseau." }
 ];
 var delayed = null;

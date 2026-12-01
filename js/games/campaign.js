@@ -57,7 +57,7 @@ function bindUpgrades(root){
       var u = UPGRADES.filter(function(x){ return x.id===b.getAttribute("data-upg"); })[0];
       if(!u || S.campaign.upgrades.indexOf(u.id)>=0) return;
       if(S.credits < u.cost){ toast("Pas assez de crédits ("+u.cost+" requis)."); sndBad(); return; }
-      sheet('<h3>Installer : '+u.name+' ?</h3><p>'+u.txt+'</p><p>Coût : <b style="color:var(--txt)">'+u.cost+' crédits</b> · Solde après installation : <b style="color:var(--txt)">'+(S.credits-u.cost)+'</b>. L\'amélioration reste en place pour toute la suite de la campagne.</p><div class="sbtns"><button class="btn primary big" id="upgYes">Installer</button><button class="btn big" onclick="closeSheet()">Pas maintenant</button></div>');
+      sheet('<h3>Installer : '+u.name+' ?</h3><p>'+u.txt+'</p><p>Coût : <b style="color:var(--txt)">'+u.cost+' crédits</b> · Solde après installation : <b style="color:var(--txt)">'+(S.credits-u.cost)+'</b>. L\'amélioration reste en place pour toute la suite de la campagne.</p><div class="sbtns"><button class="btn primary big" id="upgYes">Installer</button><button class="btn big" data-close>Pas maintenant</button></div>');
       $("upgYes").addEventListener("click", function(){
         S.credits -= u.cost; S.campaign.upgrades.push(u.id);
         if(u.id==="sauvegardes" && unlockDex("backup")){}

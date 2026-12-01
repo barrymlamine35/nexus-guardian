@@ -1,23 +1,23 @@
 "use strict";
 /* ================= MINI-JEU 2 : CHASSE AU PHISHING ================= */
 var PH_JUST = {
-  1:{ q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : atlas-l0gistics, avec un zéro à la place du o", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 },
-  3:{ q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le PDG écrit depuis un domaine qui n'existe pas chez Atlas et exige un virement secret", "Le PDG ne signe pas de son prénom"], jok:1 },
-  4:{ q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est atlas-logistic, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 }
+  1:{ q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : atlas-l0gistics, avec un zéro à la place du o", "L'e-mail est arrivé tôt le matin, bien avant l'ouverture des bureaux", "L'objet contient le mot URGENT, comme dans les vrais messages"], jok:0 },
+  3:{ q:"Quel indice justifie ton choix ?", opts:["Le message est très court, ce qui est typique des messages internes urgents", "Le PDG écrit depuis un domaine qui n'existe pas chez Atlas et exige un virement secret", "Le PDG ne signe pas de son prénom, ce qui est inhabituel"], jok:1 },
+  4:{ q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi, donc un message un autre jour est forcément faux", "Le ton est familier, donc suspect, car les vrais messages sont toujours formels", "L'adresse est atlas-logistic, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 }
 };
 /* Acte 2 — justifications de la variante 1 (les variantes 2 et 3 sont
    réécrites dans startPhish, comme pour PH_JUST). */
 var A2_PH_JUST = {
-  1:{ q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : univ-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 },
-  3:{ q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret", "La Présidente ne signe pas de son prénom"], jok:1 },
-  4:{ q:"Quel indice justifie ton choix ?", opts:["Inès écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est univ-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 }
+  1:{ q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : univ-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin, ce qui prouve qu'il vient d'un autre fuseau horaire", "L'objet contient le mot URGENT en majuscules, comme les vrais messages"], jok:0 },
+  3:{ q:"Quel indice justifie ton choix ?", opts:["Le message est très court, sans aucun détail, ce qui prouve qu'il a été écrit à la hâte par un attaquant", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret", "La Présidente ne signe pas de son prénom, ce qui est plutôt inhabituel pour elle"], jok:1 },
+  4:{ q:"Quel indice justifie ton choix ?", opts:["Inès écrit d'habitude le lundi, donc ce message arrivé en milieu de semaine ne peut pas venir d'elle", "Le ton est familier, donc suspect, car les vrais messages sont toujours formels", "L'adresse est univ-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 }
 };
 /* Acte 5 — justifications de la variante 1 (spec §15.7 ; variantes 2 et 3
    réécrites dans startPhish, comme pour PH_JUST). */
 var A5_PH_JUST = {
-  1:{ q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : mairie-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 },
-  3:{ q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret", "Le Maire ne signe pas de son prénom"], jok:1 },
-  4:{ q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est mairie-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 }
+  1:{ q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : mairie-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin, bien avant l'ouverture des bureaux", "L'objet contient le mot URGENT en majuscules, une technique que seuls les attaquants utilisent"], jok:0 },
+  3:{ q:"Quel indice justifie ton choix ?", opts:["Le message est très court, sans formule de politesse ni signature, ce qui est suspect", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret", "Le Maire ne signe pas de son prénom, mais c'est aussi le cas dans la plupart de ses vrais messages internes"], jok:1 },
+  4:{ q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi, donc un message un autre jour est forcément faux", "Le ton est familier, donc suspect, car les vrais messages internes ne sont jamais familiers, même entre collègues proches", "L'adresse est mairie-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 }
 };
 var ph = null;
 function startPhish(resume, opts){
@@ -36,44 +36,44 @@ function startPhish(resume, opts){
   /* Justifications alignées sur les domaines de la variante en cours */
   if(gid==="ph5"){
     if(ph.variant===1){
-      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : m4irie-nexus, avec un 4 à la place du a", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
-      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret de 45 000 €", "Le Maire ne signe pas de son prénom"], jok:1 };
-      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Yanis écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est mairie-nexsu, lettres inversées, et la pièce jointe est un .zip inattendu"], jok:2 };
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : m4irie-nexus, avec un 4 à la place du a", "L'e-mail est arrivé tôt le matin, avant le lever du jour", "L'objet contient le mot URGENT, comme dans les vrais messages"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court et ne donne aucun détail, ce qui prouve qu'il a été rédigé à la hâte", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret de 45 000 €", "Le Maire ne signe pas de son prénom, ce qui arrive aussi dans ses vrais messages"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Yanis écrit d'habitude le lundi, donc pas en milieu de semaine", "Le ton est familier, donc suspect, comme souvent entre collègues", "L'adresse est mairie-nexsu, lettres inversées, et la pièce jointe est un .zip inattendu"], jok:2 };
     } else if(ph.variant===2){
-      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : mairie-nexsu, avec des lettres inversées", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
-      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret de 38 700 €", "Le Maire ne signe pas de son prénom"], jok:1 };
-      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Nadia écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est m4irie-nexus, avec un 4 à la place du a, et la pièce jointe est un .zip inattendu"], jok:2 };
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : mairie-nexsu, avec des lettres inversées", "L'e-mail est arrivé tôt le matin, bien avant l'ouverture des bureaux", "L'objet contient le mot URGENT, en majuscules partout"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court, sans formule de politesse, ce qui prouve qu'il a été écrit à la hâte par un attaquant étranger", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret de 38 700 €", "Le Maire ne signe pas de son prénom, mais c'est pareil dans tous ses vrais messages, même urgents"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Nadia écrit d'habitude le lundi, donc ce message arrivé en milieu de semaine ne peut vraiment pas venir d'elle", "Le ton est familier, donc suspect, car aucun vrai message interne n'est jamais familier", "L'adresse est m4irie-nexus, avec un 4 à la place du a, et la pièce jointe est un .zip inattendu"], jok:2 };
     } else {
-      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : mairie-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
-      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret", "Le Maire ne signe pas de son prénom"], jok:1 };
-      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est mairie-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 };
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : mairie-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin, bien avant l'ouverture des bureaux", "L'objet contient le mot URGENT en majuscules, une technique que seuls les attaquants utilisent"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court, sans formule de politesse ni signature, ce qui est suspect", "Le Maire écrit depuis un domaine qui n'existe pas à la mairie et exige un virement secret", "Le Maire ne signe pas de son prénom, mais c'est aussi le cas dans la plupart de ses vrais messages internes"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi, donc un message un autre jour est forcément faux", "Le ton est familier, donc suspect, car les vrais messages internes ne sont jamais familiers, même entre collègues proches", "L'adresse est mairie-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 };
     }
   } else if(gid==="phish2"){
     if(ph.variant===1){
-      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : unIv-nexus, avec un I majuscule à la place du l", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
-      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret de 21 600 €", "La Présidente ne signe pas de son prénom"], jok:1 };
-      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Yanis écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est univ-nexsu, lettres inversées, et la pièce jointe est un .zip inattendu"], jok:2 };
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : unIv-nexus, avec un I majuscule à la place du l", "L'e-mail est arrivé tôt le matin, à une heure où personne ne travaille", "L'objet contient le mot URGENT, comme dans les vrais messages"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court, sans aucun détail, ce qui prouve qu'il a été écrit à la hâte", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret de 21 600 €", "La Présidente ne signe pas de son prénom, ce qui arrive aussi dans ses vrais messages"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Yanis écrit d'habitude le lundi, donc pas en milieu de semaine", "Le ton est familier, donc suspect, comme souvent entre collègues", "L'adresse est univ-nexsu, lettres inversées, et la pièce jointe est un .zip inattendu"], jok:2 };
     } else if(ph.variant===2){
-      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : univ-nexsu, avec des lettres inversées", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
-      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret de 27 400 €", "La Présidente ne signe pas de son prénom"], jok:1 };
-      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Nadia écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est unIv-nexus, avec un I majuscule, et la pièce jointe est un .zip inattendu"], jok:2 };
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : univ-nexsu, avec des lettres inversées", "L'e-mail est arrivé tôt le matin, comme toujours", "L'objet contient le mot URGENT en majuscules, comme les vrais messages"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court et ne donne aucun détail, ce qui prouve qu'il a été rédigé à la hâte", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret de 27 400 €", "La Présidente ne signe pas de son prénom, mais c'est aussi le cas dans la plupart de ses vrais messages internes urgents"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Nadia écrit d'habitude le lundi, donc un message un autre jour est forcément faux", "Le ton est familier, donc suspect, car les vrais messages internes ne sont jamais familiers, même entre collègues proches", "L'adresse est unIv-nexus, avec un I majuscule, et la pièce jointe est un .zip inattendu"], jok:2 };
     } else {
-      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : univ-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
-      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret", "La Présidente ne signe pas de son prénom"], jok:1 };
-      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Inès écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est univ-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 };
+      PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : univ-nexu5, avec un 5 à la place du s", "L'e-mail est arrivé tôt le matin, ce qui prouve qu'il vient d'un autre fuseau horaire", "L'objet contient le mot URGENT en majuscules, comme les vrais messages"], jok:0 };
+      PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court, sans aucun détail, ce qui prouve qu'il a été écrit à la hâte par un attaquant", "La Présidente écrit depuis un domaine qui n'existe pas à l'université et exige un virement secret", "La Présidente ne signe pas de son prénom, ce qui est plutôt inhabituel pour elle"], jok:1 };
+      PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Inès écrit d'habitude le lundi, donc ce message arrivé en milieu de semaine ne peut pas venir d'elle", "Le ton est familier, donc suspect, car les vrais messages sont toujours formels", "L'adresse est univ-nexu, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 };
     }
   } else if(ph.variant===1){
-    PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : atlas-log1stics, avec un 1 à la place du i", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
-    PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le PDG écrit depuis un domaine qui n'existe pas chez Atlas et exige un virement secret de 18 400 €", "Le PDG ne signe pas de son prénom"], jok:1 };
-    PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Yanis écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est atlas-logistcs, lettres inversées, et la pièce jointe est un .zip inattendu"], jok:2 };
+    PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : atlas-log1stics, avec un 1 à la place du i", "L'e-mail est arrivé tôt le matin, ce qui prouve qu'il vient d'un autre fuseau horaire", "L'objet contient le mot URGENT en majuscules, comme les vrais messages"], jok:0 };
+    PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court, sans aucun détail, ce qui prouve qu'il a été écrit à la hâte par un attaquant", "Le PDG écrit depuis un domaine qui n'existe pas chez Atlas et exige un virement secret de 18 400 €", "Le PDG ne signe pas de son prénom, ce qui arrive aussi dans ses vrais messages"], jok:1 };
+    PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Yanis écrit d'habitude le lundi, donc un message arrivé en milieu de semaine ne vient pas de lui", "Le ton est familier, donc suspect, car les vrais messages sont toujours formels", "L'adresse est atlas-logistcs, lettres inversées, et la pièce jointe est un .zip inattendu"], jok:2 };
   } else if(ph.variant===2){
-    PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : atlas-l0gistcs, avec un zéro et des lettres inversées", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
-    PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le PDG écrit depuis un domaine qui n'existe pas chez Atlas et exige un virement secret de 24 900 €", "Le PDG ne signe pas de son prénom"], jok:1 };
-    PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Nadia écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est atIas-logistics, avec un I majuscule, et la pièce jointe est un .zip inattendu"], jok:2 };
+    PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : atlas-l0gistcs, avec un zéro et des lettres inversées", "L'e-mail est arrivé tôt le matin, bien avant l'ouverture des bureaux", "L'objet contient le mot URGENT en majuscules, une technique que seuls les attaquants utilisent"], jok:0 };
+    PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court et ne donne aucun détail, ce qui prouve qu'il a été rédigé à la hâte", "Le PDG écrit depuis un domaine qui n'existe pas chez Atlas et exige un virement secret de 24 900 €", "Le PDG ne signe pas de son prénom, mais c'est aussi le cas dans la plupart de ses vrais messages internes"], jok:1 };
+    PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Nadia écrit d'habitude le lundi, donc un message un autre jour est forcément faux", "Le ton est familier, donc suspect, car les vrais messages internes ne sont jamais familiers, même entre collègues proches", "L'adresse est atIas-logistics, avec un I majuscule, et la pièce jointe est un .zip inattendu"], jok:2 };
   } else {
-    PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : atlas-l0gistics, avec un zéro à la place du o", "L'e-mail est arrivé tôt le matin", "L'objet contient le mot URGENT"], jok:0 };
-    PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court", "Le PDG écrit depuis un domaine qui n'existe pas chez Atlas et exige un virement secret", "Le PDG ne signe pas de son prénom"], jok:1 };
-    PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi", "Le ton est familier, donc suspect", "L'adresse est atlas-logistic, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 };
+    PH_JUST[1] = { q:"Quel indice justifie ton choix ?", opts:["Le domaine expéditeur : atlas-l0gistics, avec un zéro à la place du o", "L'e-mail est arrivé tôt le matin, bien avant l'ouverture des bureaux", "L'objet contient le mot URGENT, comme dans les vrais messages"], jok:0 };
+    PH_JUST[3] = { q:"Quel indice justifie ton choix ?", opts:["Le message est très court, ce qui est typique des messages internes urgents", "Le PDG écrit depuis un domaine qui n'existe pas chez Atlas et exige un virement secret", "Le PDG ne signe pas de son prénom, ce qui est inhabituel"], jok:1 };
+    PH_JUST[4] = { q:"Quel indice justifie ton choix ?", opts:["Karim écrit d'habitude le lundi, donc un message un autre jour est forcément faux", "Le ton est familier, donc suspect, car les vrais messages sont toujours formels", "L'adresse est atlas-logistic, sans le s final, et la pièce jointe est un .zip inattendu"], jok:2 };
   }
   S.inProgress = { game:gid, data:ph }; save();
   show("phish");
@@ -173,7 +173,7 @@ function renderMail(){
     at.addEventListener("click", function(){
       if(!m.legit && !ph.clicked[i]){
         ph.clicked[i] = true; phSave(); sndBad();
-        sheet('<h3>Pièce jointe ouverte…</h3><p>Le fichier « '+esc(m.attach)+' » se lance. L\'antivirus hurle, le poste est isolé du réseau. C\'est exactement ce que l\'attaquant voulait.</p><div class="sbtns"><button class="btn primary big" onclick="closeSheet()">Compris</button></div>');
+        sheet('<h3>Pièce jointe ouverte…</h3><p>Le fichier « '+esc(m.attach)+' » se lance. L\'antivirus hurle, le poste est isolé du réseau. C\'est exactement ce que l\'attaquant voulait.</p><div class="sbtns"><button class="btn primary big" data-close>Compris</button></div>');
       } else if(!m.legit){
         toast("Ce poste est déjà isolé. Décide du sort de l'e-mail.");
       }
@@ -201,9 +201,14 @@ function renderMail(){
 function askPhJust(i){
   var j = PH_JUST[i];
   var html = '<h3>Raisonnement</h3><p>'+j.q+'</p><div class="sbtns">';
-  qcmOrderFor(ph.justOrder || (ph.justOrder={}), i, j.opts.length).forEach(function(oi){ html += '<button class="btn big" style="text-align:left;justify-content:flex-start" onclick="phJustAnswer('+i+','+oi+')">'+esc(j.opts[oi])+'</button>'; });
+  qcmOrderFor(ph.justOrder || (ph.justOrder={}), i, j.opts.length).forEach(function(oi){ html += '<button class="btn big" style="text-align:left;justify-content:flex-start" data-ph-just-i="'+i+'" data-ph-just-oi="'+oi+'">'+esc(j.opts[oi])+'</button>'; });
   html += '</div>';
   sheet(html);
+  /* Point 5 (2026-12-01) : justifications branchées après injection —
+     remplace le gestionnaire onclick phJustAnswer(i, oi) en ligne. */
+  document.querySelectorAll("#sheet [data-ph-just-i]").forEach(function(b){
+    b.addEventListener("click", function(){ phJustAnswer(+b.getAttribute("data-ph-just-i"), +b.getAttribute("data-ph-just-oi")); });
+  });
 }
 function phJustAnswer(i, oi){
   ph.just[i] = (oi === PH_JUST[i].jok);
@@ -216,7 +221,7 @@ function clickTrappedLink(i, m){
   }
   if(ph.clicked[i]){ toast("Compte déjà compromis sur cet e-mail."); return; }
   ph.clicked[i] = true; phSave(); sndBad();
-  sheet('<h3>Compte compromis</h3><p>Tu viens de saisir tes identifiants sur un faux site. Le compte d\'Atlas Logistics est aux mains de l\'attaquant. Signale l\'e-mail pour protéger les autres.</p><div class="sbtns"><button class="btn primary big" onclick="closeSheet()">Compris</button></div>');
+  sheet('<h3>Compte compromis</h3><p>Tu viens de saisir tes identifiants sur un faux site. Le compte d\'Atlas Logistics est aux mains de l\'attaquant. Signale l\'e-mail pour protéger les autres.</p><div class="sbtns"><button class="btn primary big" data-close>Compris</button></div>');
 }
 function finishPhish(){
   var mails = ph.emails || EMAILS;
